@@ -151,17 +151,25 @@ function Console({ token, flash }: { token: string; flash: (k: 'ok' | 'err', t: 
 
   // every request below is scoped to the selected festival (X-Festival)
   useEffect(() => {
+    let active = true
     setLoaded(null)
     setFestival(slug)
     admin.bundle(slug).then(
       (b) => {
+        if (!active) return
         loadFestivalBundle(b)
+        // Keep the console's selection across reloads without relying on a visitor preview
+        // to overwrite the last successfully opened visitor festival.
+        const url = new URL(location.href)
+        url.searchParams.set('f', slug)
+        history.replaceState(null, '', url.pathname + url.search + url.hash)
         setLoaded(slug)
         if (b.festival.status === 'draft') setTab('setup')
         else setTab((t) => (t === 'setup' ? 'announcements' : t))
       },
-      (e) => flash('err', errText(e)),
+      (e) => { if (active) flash('err', errText(e)) },
     )
+    return () => { active = false }
   }, [admin, slug, flash])
 
   if (creating)
