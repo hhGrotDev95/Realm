@@ -48,11 +48,20 @@ Auch dort kann ein neuer gültiger Einladungslink geöffnet werden.
 Das iOS-Target enthält `App.entitlements` mit
 `applinks:realm-staging.heidlhannes95.workers.dev`. `RealmUniversalLinkOrigin`
 in der Info.plist und `VITE_PUBLIC_APP_URL` müssen dazu passen; der native
-Asset-Build bricht bei Abweichung ab. Der vorbereitete neue App-Build ist **9**;
-der zuvor am iPhone bestätigte Build 8 enthält diese Funktion noch nicht.
+Asset-Build bricht bei Abweichung ab. Build 9 (Version 1.0) ist als sauberes
+Release-Archiv erstellt und mit `codesign --verify --deep --strict` geprüft.
+Die 53 gebündelten Webdateien waren bytegleich. Das signierte App-Entitlement
+enthält exakt die oben genannte Domain; das Provisionierungsprofil enthält
+Associated Domains. Der automatische
+Distributionsexport wurde als `TestFlight Internal Only` geprüft, einschließlich
+`testFlightInternalTestingOnly=true` und `get-task-allow=false`; der Upload war
+erfolgreich. Apples Verarbeitung wurde nach dem Upload begonnen; Verfügbarkeit und
+Installation auf dem iPhone sind noch nicht bestätigt. Build 8 bleibt der bestätigte Gerätestand und enthält diese Funktion
+noch nicht.
 
-Der Worker bedient `/.well-known/apple-app-site-association` vor dem SPA-Fallback
-als öffentliches JSON für GET/HEAD, ohne Login, Weiterleitung oder Datenbankzugriff.
+Der Worker ist so implementiert, dass `/.well-known/apple-app-site-association`
+vor dem SPA-Fallback als öffentliches JSON für GET/HEAD ohne Login, Weiterleitung
+oder Datenbankzugriff bedient wird.
 `APP_LINKS_APP_ID` ist nur in `env.staging` gesetzt. Der Wert
 `WWD3BX28GT.app.realm.festival` wurde am signierten Build-8-Archiv als
 `application-identifier` geprüft. Ohne gültige Konfiguration antwortet der Worker
@@ -61,10 +70,13 @@ und Einladungscode; nichtleere Fragmente werden ausgeschlossen. Die genauere
 Validierung verbleibt zusätzlich in der App. Die Datei enthält keine Passkeys-
 oder `webcredentials`-Freigabe.
 
-Vor einem echten Gerätetest müssen die Associated-Domains-Capability und das
-Signierungsprofil den neuen Anspruch enthalten, die AASA-Datei auf Staging
-veröffentlicht sein und der passende neue Build über TestFlight installiert sein.
-Eine Datei im Repository oder ein Simulatorbuild beweist diese Verknüpfung nicht.
+Der signierte Build 9 und sein Profil enthalten den Associated-Domains-Anspruch.
+PR #60/#61 sind integriert; main-CI und öffentliche Staging-Nachprüfung bestanden.
+Der AASA-Endpunkt liefert das benötigte JSON für GET/HEAD und Apples Bot.
+Apples CDN hält bei der Nachprüfung noch eine ältere 404-Fehlerantwort aus der
+Zeit vor dem Deployment. Daher sind CDN-Aktualisierung und tatsächliche
+App-Aktivierung weiterhin offen. Erst nach gültiger CDN-Zuordnung Build 9 über
+TestFlight installieren und die Linköffnung am Gerät prüfen.
 Apples CDN und die Geräte halten Zuordnungen im Cache; verzögerte Aktivierung ist
 getrennt von App-Routingfehlern zu diagnostizieren. Keine bestehende App löschen,
 nur um den Cache neu zu laden; Profildaten und Outbox müssen erhalten bleiben.

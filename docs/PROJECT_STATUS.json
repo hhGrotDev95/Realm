@@ -1,7 +1,7 @@
 {
   "projectName": "Realm · Winter 2027",
-  "reviewedAt": "2026-12-02",
-  "reviewedHandoff": "## Native Einladungslinks und Festivalwechsel (02.12.2026, Codex)",
+  "reviewedAt": "2026-12-03",
+  "reviewedHandoff": "## Build 9 hochgeladen und Einladungslinks integriert (03.12.2026, Codex)",
   "releaseDate": "2027-01-22",
   "reviewedGateStates": {
     "A1": false,
@@ -42,8 +42,8 @@
   ],
   "nextActions": [
     {
-      "title": "Direkte Einladungslinks am iPhone aktivieren und prüfen",
-      "text": "Routing, native Bridge und Domain-Dokument sind implementiert. Als Nächstes folgen die finalen Prüfungen, veröffentlichte Domain-Zuordnung und ein passender TestFlight-Build 9. Danach geschlossene und geöffnete App mit zwei Testfestivals prüfen.",
+      "title": "Apple-Zuordnung abwarten, dann iPhone-Links prüfen",
+      "text": "Build 9 ist signiert und intern hochgeladen. Staging liefert das korrekte Domain-JSON, Apples CDN noch eine ältere Fehlerantwort. Nach aktualisiertem CDN und TestFlight-Verfügbarkeit installieren und Links bei geschlossener/geöffneter App sowie zwischen zwei Festivals prüfen.",
       "owner": "Entwicklung + Hannes"
     },
     {
@@ -223,13 +223,19 @@
       "url": "https://github.com/hhGrotDev95/Realm/blob/codex/realm-universal-links/docs/UNIVERSAL_LINKS.md",
       "description": "Verhalten, Domain-Zuordnung, Prüfungen und verbleibende Aktivierungsschritte.",
       "group": "Dokumentation"
+    },
+    {
+      "label": "GitHub · Einladungslinks PR #61",
+      "url": "https://github.com/hhGrotDev95/Realm/pull/61",
+      "description": "Integrierte Universal Links, bestätigte CI und Freigabe zur Staging-Veröffentlichung.",
+      "group": "Code"
     }
   ],
   "recent": [
     {
-      "date": "2026-12-02",
-      "title": "Direkte Einladungslinks im Code vorbereitet",
-      "summary": "Das verlinkte Festival und die Crew-Einladung werden vor dem bewussten Beitritt geöffnet. Neue Links ersetzen keine frühere Zustimmung; Festivaldaten bleiben getrennt. Build 9 ist vorbereitet, echte iPhone-Aktivierung und Veröffentlichung stehen noch aus."
+      "date": "2026-12-03",
+      "title": "Einladungslinks integriert, Build 9 intern hochgeladen",
+      "summary": "PR #60/#61 integriert; volle CI einschließlich Chromium/Firefox/WebKit bestanden. Staging und öffentliche Apple-Datei sind nachgeprüft. Build 9 intern hochgeladen; Apples CDN-Aktualisierung, TestFlight-Verfügbarkeit und iPhone-Linktests fehlen noch."
     },
     {
       "date": "2026-12-02",
@@ -273,12 +279,12 @@
     }
   ],
   "device": {
-    "label": "Build 8 über TestFlight · Kalender online/offline geprüft",
-    "summary": "Build 8 über TestFlight installiert. Laut Hannes Profil/Favoriten erhalten; Kalendereditor, Abbruch/Wiederöffnung, Speichern mit richtigen Angaben, Offline-Speichern nach App-Neuöffnung und Plan-Dateiexport als .ics bestanden. Netz wiederhergestellt. Universal Links, native Erinnerungen und vollständige A2b-/B4-Abnahme bleiben offen; Simulator-UI und iOS-16.4-Laufzeit unbestätigt."
+    "label": "Build 8 bestätigt · Build 9 intern hochgeladen",
+    "summary": "Build 8 bleibt laut Hannes installiert: Profil/Favoriten und Kalender online/offline einschließlich Plan-Dateiexport geprüft. Build 9 mit Einladungslinks ist signiert und intern hochgeladen; Hannes meldet ihn noch in Verarbeitung oder nicht sichtbar. Installation und Link-Aktivierung fehlen. Native Erinnerungen, Simulator-UI, iOS-16.4-Laufzeit und vollständige A2b-/B4-Abnahme bleiben offen."
   },
   "web": {
     "label": "Web-Stand separat nachprüfbar",
-    "summary": "Zuletzt dokumentierter Web-Stand: aca4ff48 nach PR #59. Kalender-Erweiterung 805a7eb8 liegt in offenem PR #60; Build 8 ist ein getrenntes natives TestFlight-Artefakt. Kein neuer Web-Deploy; /development weist die tatsächliche Website aus.",
+    "summary": "Staging liefert den sauberen Quellstand 728f8f2d mit Kalender und Einladungslinks. Der automatische Upload bestand, sein erster Asset-Check scheiterte; die spätere vollständige öffentliche Nachprüfung ist grün. Die Domain-Datei ist korrekt erreichbar, Apples CDN hält noch eine ältere Fehlerantwort. /development zeigt den tatsächlichen Web-Commit.",
     "url": "https://realm-staging.heidlhannes95.workers.dev/development"
   },
   "gateOverrides": {
@@ -290,7 +296,7 @@
     "A2b": {
       "state": "in-progress",
       "owner": "Entwicklung",
-      "note": "Build 8 bleibt der bestätigte TestFlight-Stand einschließlich Kalender-/Offline-Teilprüfung. Universal Links sind für Build 9 implementiert, aber Domain-Aktivierung und echte Cold-/Warm-Gerätetests noch offen. Native Erinnerungen, Simulator-UI und weitere B4-Fälle fehlen weiterhin."
+      "note": "Build 8 bleibt am Gerät bestätigt. Build 9 mit Universal Links ist signiert und intern hochgeladen; Profil/Entitlement und öffentliches Domain-JSON geprüft. Apples CDN-Aktualisierung sowie echte Cold-/Warm-Gerätetests fehlen. Native Erinnerungen und weitere B4-Fälle bleiben offen."
     },
     "A3": {
       "state": "blocked",

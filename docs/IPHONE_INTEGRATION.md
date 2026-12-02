@@ -10,8 +10,10 @@ wurde für diese Integration weder geändert noch gebaut.
 - Capacitor Core/CLI/iOS sind auf **8.5.3** festgelegt; Swift Package Manager
   bindet dieselbe Version. Das Xcode-Projekt liegt unter `ios/App/`.
 - Ursprünglich als lokale Entwicklungs-ID angelegt: `app.realm.festival`,
-  Anzeigename **Realm**, Version 1.0/Build 1. Der aktuelle interne TestFlight-
-  Stand ist Version 1.0/Build 8. Mindestziel **iOS 16.4**, passend zum expliziten
+  Anzeigename **Realm**, Version 1.0/Build 1. Build 8 ist weiterhin der zuletzt
+  bestätigte iPhone-Installationsstand. Build 9 wurde intern hochgeladen;
+  Verfügbarkeit und Installation sind noch unbestätigt.
+  Mindestziel **iOS 16.4**, passend zum expliziten
   Safari-16.4-Buildziel und der bestehenden Web-CSS. Die Bundle-ID ist im Realm-
   App-Store-Connect-Eintrag registriert. Build 8 wurde mit automatischer
   Distributionssignierung als TestFlight Internal Only hochgeladen und laut Hannes
@@ -496,10 +498,28 @@ Planimport in einen Kalender, Simulator-UI und iOS-16.4-Laufzeit bleiben unbest�
 A2b/B4 bleiben offen. Als Nächstes folgen Universal Links und native Erinnerungen.
 
 
-### Einladungslinks · Build 9 vorbereitet
+### Einladungslinks · Build 9 hochgeladen, Verarbeitung offen
 
 Der native Link-Einstieg und das serverseitige AASA-Dokument sind implementiert;
 [UNIVERSAL_LINKS.md](UNIVERSAL_LINKS.md) beschreibt Hosts, Einmalverarbeitung,
-Festival-/Sitzungsgrenzen und den Geräteablauf. Build 8 enthält dies noch nicht.
-Kompilierung und simulierte Bridge-Fälle ersetzen weder die Signierungs- und
-Domain-Aktivierung noch den TestFlight-Gerätenachweis.
+Festival-/Sitzungsgrenzen und den Geräteablauf. Build 9 (Version 1.0) wurde aus
+einem sauberen Quellstand als Release-Archiv erstellt; `codesign --verify --deep --strict`
+bestand und alle 53 gebündelten Webdateien waren bytegleich. Das signierte App-Entitlement enthält
+`applinks:realm-staging.heidlhannes95.workers.dev`; das Provisionierungsprofil
+gestattet Associated Domains. Der automatische
+Distributionsexport wurde als `TestFlight Internal Only` geprüft, mit
+`testFlightInternalTestingOnly=true` und `get-task-allow=false`; der Upload war
+erfolgreich und wird von Apple verarbeitet.
+Build 8 enthält diese Funktion nicht; Build 9 ist noch nicht als verfügbar oder
+auf dem iPhone installiert bestätigt.
+
+PR #60 und #61 sind nach vollständig grüner PR-CI und ausdrücklicher Freigabe
+integriert. Main-CI bestand; Staging liefert den erwarteten Quellstand. Der erste
+Pipeline-Asset-Check scheiterte, die spätere vollständige öffentliche Nachprüfung
+bestand. AASA liefert inzwischen korrektes JSON für GET/HEAD und Apples Bot.
+Apples CDN hält noch eine ältere Fehlerantwort aus der Zeit vor dem Deployment;
+CDN-Aktualisierung und iPhone-Linköffnung bleiben offen. Erst danach Build 9
+installieren. Der vollständige lokale Live-Lauf einschließlich Konsolen-Reload
+und die Einladungsfälle in Chromium, Firefox und WebKit bestehen. Der letzte
+Browserlauncher-Fix ändert nur eine Testdatei, keinen ausgelieferten App-Code.
+Build- und Simulatorprüfungen ersetzen den TestFlight-Gerätenachweis nicht.
