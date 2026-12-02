@@ -55,3 +55,22 @@ Die abschließenden iPhone-Tests erfolgen über TestFlight. Ein Simulator-Ergebn
 allein schließt A2b/B4 oder die Store-Gates nicht ab.
 
 [Apple: Auf simulierten oder physischen Geräten ausführen](https://developer.apple.com/documentation/xcode/running-your-app-on-simulated-or-physical-devices)
+
+## Lokaler Nachweis vom 02.12.2026
+
+Xcode 27.2 kompiliert Build 8 aus sauberem `805a7eb8` erfolgreich. Die offizielle
+arm64-Laufzeit iOS 27.2 (24B8117) ist installiert; eine separate QA-Instanz wurde
+angelegt und die App installiert. Der anschließende Start scheiterte mit
+`NSMachErrorDomain -308 (ipc/mig) server died`. Ein isoliertes XCUITest-Projekt
+kompiliert; der erste Testlauf scheiterte an demselben Launcherfehler vor Ausführung
+der UI-Assertions. Nach gezieltem Neustart startete der App-Prozess direkt; der
+XCUITest-Runner begann anschließend einen Test, blieb aber vor der ersten
+abgeschlossenen Assertion beim App-Start hängen. Der isolierte Lauf wurde nach
+begrenzter Wartefrist beendet, nur die QA-Instanz heruntergefahren. Beide XCResult-
+Verzeichnisse sind unvollständig und kein Simulator-UI-Funktionstest ist bestanden.
+
+Die Browserbedienungs-Schnittstelle für DeviceHub/Safari war in dieser Sitzung
+zusätzlich wiederholt nicht erreichbar. Unabhängig davon bestätigt Hannes Build 8
+über TestFlight auf seinem iPhone: Profil/Favoriten erhalten, Editorangaben geprüft,
+Abbrechen und Wiederöffnung erfolgreich. Tatsächliches Speichern und weitere
+Offline-Fälle bleiben offen.

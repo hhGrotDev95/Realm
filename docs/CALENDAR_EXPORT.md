@@ -48,6 +48,23 @@ Prüfergebnisse und Veröffentlichungsstand stehen in der jüngsten Übergabe in
 `REALM_PROGRESS.md`. Browser-Tests simulieren die native Bridge und ersetzen weder
 die Systemoberfläche noch den tatsächlichen Import. A2b/B4 bleiben offen.
 
+## Ergänzung: Build 8
+
+Commit `805a7eb8` enthält den direkten Editor. Xcode-Simulatorbuild, signiertes
+Release-Archiv, Payload-/Transportprüfungen und 17 Chromium-Kalenderfälle sind
+bestanden. Das App-Store-Connect-Paket ist als TestFlight Internal Only erfolgreich
+hochgeladen und von Apple zur Verarbeitung angenommen. Hannes bestätigt die
+TestFlight-Installation und erhaltene Profildaten/Favoriten sowie Titel/Datum/Uhrzeit
+im Editor, stillen Abbruch und Wiederöffnung. Tatsächliches Speichern sowie
+Plan-/Offline-Fälle bleiben offen.
+
+Die neue Simulator-Instanz installierte die App, ihr Start meldete jedoch einen
+Systemdienstfehler (`-308`). Dieser Simulatorlauf belegt daher keinen nativen Editorablauf;
+die getrennte iPhone-Rückmeldung bestätigt Editor/Abbruch, aber noch kein Speichern.
+Bridge-Mocks und Kompilierung ersetzen diese Nachweise nicht.
+Weitere Details und verbleibende Schritte stehen in `IOS_SIMULATOR.md` und der
+jüngsten Übergabe in `REALM_PROGRESS.md`.
+
 ## Nächster Gerätetermin
 
 1. Build 7 ist als Update installiert; Profil/Favoriten sind laut Hannes erhalten.

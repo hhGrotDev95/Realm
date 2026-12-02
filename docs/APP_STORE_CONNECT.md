@@ -4,12 +4,12 @@
 
 ## Geprüfter Status
 
-- Der App-Eintrag **Realm** wurde in App Store Connect angelegt: iOS, Primärsprache Deutsch, Bundle-ID `app.realm.festival`, SKU `realm-ios`, Version 1.0 „In Vorbereitung zur Übermittlung“. Keine neue Vereinbarung akzeptiert; noch kein Build hochgeladen.
+- Der App-Eintrag **Realm** wurde in App Store Connect angelegt: iOS, Primärsprache Deutsch, Bundle-ID `app.realm.festival`, SKU `realm-ios`, Version 1.0 „In Vorbereitung zur Übermittlung“. Keine neue Vereinbarung akzeptiert. Nach ausdrücklicher Nutzerfreigabe wurde Build 8 erfolgreich als **TestFlight Internal Only** hochgeladen; Xcode bestätigt „Uploaded package is processing“ und „EXPORT SUCCEEDED“. Hannes bestätigt inzwischen die Installation von Build 8 über TestFlight sowie erhaltene Profildaten/Favoriten und Kalendereditor/Abbruch/Wiederöffnung.
 - In der App-Liste wird ein offener Händlerstatus für eine EU-Einreichung angezeigt.
-- Lokal ist eine gültige Apple-Development-Signierungsidentität vorhanden. Eine lokale Apple-Distribution-Identität wurde nicht gefunden. Das blockiert Cloud-Signing nicht allein und belegt keine Distributionsbereitschaft.
-- Development-Build 7 ist signiert, über Build 6 installiert und normal gestartet. Das bisherige Geräteprofil wurde wiederverwendet; alle 53 Webdateien stimmen mit der gebauten App überein. Hannes bestätigt erhaltenes Profil/Favoriten und das Einzelact-Systemmenü samt stillem Abbruch und Wiederöffnung. iOS bietet darin keinen Kalenderimport an; der direkte Importweg bleibt offen.
+- Die Vorprüfung fand lokal die vorhandene Apple-Development-Identität. Xcodes anschließende automatische Distributionssignierung und der erfolgreiche interne Upload belegen den tatsächlich verwendbaren Apple-Verteilweg.
+- Historischer Ausgangspunkt: Development-Build 7 erhielt die Profildaten und öffnete die Kalenderdatei im Systemmenü, dort erschien jedoch kein Kalenderziel. Dies war der Anlass für den direkten Einzelact-Editor in Build 8.
 - Native Version `1.0`; Bundle-ID `app.realm.festival`; natives Staging-Backend: <https://realm-staging.heidlhannes95.workers.dev>.
-- PR 60 mit Kalendercode `c5455503` ist offen; CI: 5 Checks grün. Unabhängiger Reviewer am 02.12.2026 ohne Befunde.
+- PR #60 enthält jetzt den direkten Kalendereditor im Commit `805a7eb8`. Der frühere Datei-Code `c5455503` hatte fünf grüne CI-Jobs; für `805a7eb8` wurde bislang kein neuer GitHub-Lauf beobachtet. Aktuelle lokale Nachweise: Xcode-Simulatorbuild, signiertes Release-Archiv, Kalender-/ICS-/Transporttests, 17 Chromium-Kalenderfälle, 18 Chromium-Smoke-Abläufe, 603 Übersetzungen und 15 Portaltests. Firefox/WebKit blieben wegen lokaler Browserinstallation offen. Unabhängiger Review ohne Implementierungsbefund; ein Browsertest-Wartefehler wurde korrigiert.
 
 ## Ablauf
 
@@ -32,8 +32,15 @@ Die eigentlichen Runtime-Tests können im [Xcode-Simulator](IOS_SIMULATOR.md)
 stattfinden. Sie benötigen kein USB-iPhone. Nach Prüfung des Quellstands folgt
 `npm run ios:sync`, dann in Xcode **Product → Archive** mit dem iOS-Geräteziel.
 Das Archiv vor Distribution auf Version/Build, Quellmetadaten, eingebettete Assets,
-Signatur und Privacy-Manifest prüfen. Die lokale Development-Identität allein
-belegt noch keine erfolgreiche App-Store-Distribution.
+Signatur und Privacy-Manifest prüfen. Das Release-Archiv aus sauberem `805a7eb8` wurde mit der vorhandenen Development-Identität
+gebaut und seine Signatur geprüft. Alle 53 Webdateien stimmen mit Ausgabe und Archiv
+überein. Für den ausdrücklich freigegebenen Upload hat Xcode die automatische
+Distributionssignierung erfolgreich durchgeführt. Version 1.0/Build 8 ist intern
+hochgeladen; Hannes hat anschließend die erfolgreiche TestFlight-Installation bestätigt.
+
+Für diesen Staging-Build wurde nach ausdrücklicher Nutzerfreigabe **TestFlight Internal Only**
+gewählt. Er kann nicht für externe Tests oder eine öffentliche Store-Einreichung
+verwendet werden. Ein späterer Release benötigt einen neuen passenden Build.
 
 Im Organizer führt **TestFlight & App Store** zur normalen Distribution.
 **TestFlight Internal Only** ist eine gesonderte Auswahl für ausschließlich interne
@@ -51,3 +58,34 @@ Build über Apples TestFlight-App. Backend-Deployments bleiben separat.
 - [App-Eintrag erstellen](https://developer.apple.com/help/app-store-connect/create-an-app-record/add-a-new-app/)
 - [Builds hochladen](https://developer.apple.com/help/app-store-connect/manage-builds/upload-builds)
 - [TestFlight-Überblick](https://developer.apple.com/help/app-store-connect/test-a-beta-version/testflight-overview/)
+
+Die abschließende Gruppen-/Testerzuweisung konnte in dieser Sitzung nicht verifiziert werden: Die Bedienungsschnittstelle für Safari und den Ersatzbrowser lief wiederholt in Timeouts. Kein Uploadfehler; Apple hat das Paket angenommen. Beim nächsten Zugang denselben App-Eintrag und Build 8 prüfen, nicht erneut mit derselben Buildnummer hochladen.
+
+### Rückmeldung zur Verarbeitung
+
+Nach „Export-Compliance fehlt“ beantwortete Hannes die Verschlüsselungsfrage und
+meldete anschließend **„Bereit zum Testen“**. Dies ist eine Nutzerbestätigung,
+keine zusätzlich durch Browserautomation beobachtete Statusansicht. Die technische
+Bestandsprüfung fand System-HTTPS/Keychain, SHA-256 über Web Crypto bzw. Apple
+CommonCrypto und Zufallsfunktionen; eingebettet sind nur Capacitor/Cordova, keine
+zusätzliche Verschlüsselungsbibliothek wurde gefunden. Es handelt sich um eine
+gezielte Bestandsprüfung, nicht um vollständiges Reverse Engineering.
+
+[Apple: Verschlüsselung ausschließlich im Betriebssystem](https://developer.apple.com/help/app-store-connect/reference/app-information/export-compliance-documentation-for-encryption)
+
+Nach Bestandsprüfung und Eigentümerbestätigung ist
+`ITSAppUsesNonExemptEncryption=false` für künftige Builds in der Quell-Info.plist
+hinterlegt. Der bereits hochgeladene Build 8 enthält diesen Schlüssel noch nicht;
+dessen Angabe wurde in App Store Connect beantwortet. Neue SDKs oder
+Verschlüsselungsfunktionen erfordern eine neue Prüfung. Der nächste Upload muss
+eine höhere Buildnummer als 8 verwenden.
+
+### TestFlight-Gerätebestätigung
+
+Hannes bestätigt **Build 8 installiert** und anschließend **Alles klappt, Daten
+ erhalten** für Profil/Favoriten, Einzelact-Editor mit Titel/Datum/Uhrzeit, Abbrechen
+und Wiederöffnung ohne Fehler. Es wurde ausdrücklich noch kein Termin im privaten
+Kalender gespeichert. Tatsächliches Speichern und weitere Plan-/Offline-Fälle
+bleiben offen. Die fehlgeschlagene Browsersteuerung verhindert keinen erfolgreichen
+Verteilnachweis: Upload ist technisch belegt, Installation und Bedienung sind als
+Nutzerrückmeldung dokumentiert.
