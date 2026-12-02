@@ -462,3 +462,19 @@ Build. Systemdialog, verfügbares Kalenderziel, tatsächlicher Import und Offlin
 Verhalten müssen am nächsten Gerätetermin belegt werden. Build 6 bleibt der letzte
 installierte Stand, A2b/B4 bleiben offen. Aktuelle automatische Prüfungen und
 PR-Stand stehen im jüngsten Fortschrittsprotokoll.
+
+## Kalenderexport · Build 7 und Apple-Zugang 2. Dezember 2026
+
+Anschließend hat Hannes den Gerätetest wieder aufgenommen und das iPhone per USB
+verbunden. Build 7 aus sauberem `c5455503` ist mit dem vorhandenen Realm-Profil
+signiert, über Build 6 installiert und normal gestartet. Signatur, Geräteaufnahme
+im Profil und 53 identische gebündelte Webdateien sind geprüft. Gerät: iPhone 17
+Pro Max, inzwischen iOS 27.3 Beta. Der erste Buildversuch mit manueller Signierung
+scheiterte, weil das bestehende Profil von Xcode verwaltet wird; automatische
+Signierung mit demselben Team/Profil bestand ohne neue Zertifikate.
+
+Unabhängiger Review des Kalenderpakets ohne Befunde; ICS-/Transporttests und
+Diff-Prüfung erneut bestanden. Erhalt von Profil/Favoriten und die Kalender-
+Bedienabläufe sind zur Nutzerprüfung offen; kein Importerfolg oder A2b-/B4-Abschluss.
+App Store Connect ist erreichbar, die Bundle-ID vorhanden, aber noch kein
+App-Eintrag oder TestFlight-Upload angelegt. [Weiterer Ablauf](APP_STORE_CONNECT.md).

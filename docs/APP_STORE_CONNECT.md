@@ -1,0 +1,27 @@
+# App Store Connect und TestFlight
+
+**Stand: 02.12.2026**
+
+## Geprüfter Status
+
+- Safari-Anmeldung bei App Store Connect erfolgreich. Die App-Liste ist leer; der Dialog „Neue App“ ist erreichbar und die bestehende Bundle-ID `app.realm.festival` auswählbar. Es wurde kein App-Eintrag erstellt und keine Vereinbarung akzeptiert.
+- In der App-Liste wird ein offener Händlerstatus für eine EU-Einreichung angezeigt.
+- Lokal ist eine gültige Apple-Development-Signierungsidentität vorhanden. Eine lokale Apple-Distribution-Identität wurde nicht gefunden. Das blockiert Cloud-Signing nicht allein und belegt keine Distributionsbereitschaft.
+- Development-Build 7 ist signiert, über Build 6 installiert und normal gestartet. Das bisherige Geräteprofil wurde wiederverwendet; alle 53 Webdateien stimmen mit der gebauten App überein. Kalenderabläufe und Erhalt des bisherigen Nutzerzustands müssen noch am Gerät bestätigt werden.
+- Native Version `1.0`; Bundle-ID `app.realm.festival`; natives Staging-Backend: <https://realm-staging.heidlhannes95.workers.dev>.
+- PR 60 mit Kalendercode `c5455503` ist offen; CI: 5 Checks grün. Unabhängiger Reviewer am 02.12.2026 ohne Befunde.
+
+## Ablauf
+
+1. Einmalig einen iOS-App-Eintrag mit App-Name, Primärsprache, Bundle-ID und SKU anlegen. Vorschläge, noch nicht bestätigt: Name `Realm`, Sprache `DE`, SKU `realm-ios`. Der Eintrag ist die dauerhafte App-Identität in App Store Connect.
+2. Für TestFlight einen signierten Release-Archiv-Build erstellen, validieren und zu App Store Connect hochladen. Nach der Verarbeitung den Build einer internen TestFlight-Gruppe zuweisen. Erst danach kann er von den eingeladenen internen Testern in TestFlight installiert werden.
+3. Für Updates denselben App-Eintrag weiterverwenden und jeweils eine höhere Buildnummer hochladen. Kein neues App-Record pro Update.
+4. Eine öffentliche App-Store-Einreichung ist ein eigener, späterer Freigabeschritt. Dafür müssen unter anderem Store-Metadaten, Datenschutzangaben, Altersfreigabe und Supportinformationen bereitstehen; Betreiber- und EU-Händlerstatus sind ebenfalls zu klären. Der derzeit offene Händlerstatus ist noch kein Nachweis der Einreichungsbereitschaft.
+
+TestFlight verteilt App-Builds zum Testen; es deployt das Backend nicht. Der angegebene Build nutzt Staging, dessen Bereitstellung ist separat zu behandeln. Der lokale Development-Profilstatus ersetzt weder ein signiertes Release-Archiv noch dessen Validierung und Upload.
+
+## Apple-Hilfe
+
+- [App-Eintrag erstellen](https://developer.apple.com/help/app-store-connect/create-an-app-record/add-a-new-app/)
+- [Builds hochladen](https://developer.apple.com/help/app-store-connect/manage-builds/upload-builds)
+- [TestFlight-Überblick](https://developer.apple.com/help/app-store-connect/test-a-beta-version/testflight-overview/)

@@ -1,7 +1,7 @@
 {
   "projectName": "Realm · Winter 2027",
   "reviewedAt": "2026-12-02",
-  "reviewedHandoff": "## A2b: Kalenderexport im Code vorbereitet (02.12.2026, Codex)",
+  "reviewedHandoff": "## Apple-Zugang geprüft und iPhone-Build 7 installiert (02.12.2026, Codex)",
   "releaseDate": "2027-01-22",
   "reviewedGateStates": {
     "A1": false,
@@ -24,7 +24,7 @@
   },
   "schedule": {
     "label": "Zeitplan unter Druck",
-    "summary": "Die November-Prüf- und Betatermine sind verstrichen; vollständige Zielgeräteabnahme und TestFlight-Verteilung sind nicht belegt. Build 6 bleibt der zuletzt geprüfte iPhone-Stand. Kalenderexport wird im Code vorbereitet; Geräteimport, Universal Links und native Erinnerungen bleiben offen. Januarziel und Store-Einreichung sind gefährdet und keine Zusage."
+    "summary": "Die November-Prüf- und Betatermine sind verstrichen. Apple-Zugang ist jetzt belegt und Kalender-Build 7 auf dem iPhone installiert. Kalenderabnahme, vollständige Zielgeräteprüfung und TestFlight-Verteilung fehlen weiterhin. Januarziel und Store-Einreichung sind gefährdet und keine Zusage."
   },
   "foundation": [
     {
@@ -37,18 +37,18 @@
     },
     {
       "title": "Releasegrenzen",
-      "text": "Sitzungspaket auf Build 5 und Text-/Link-Teilen auf Build 6 geprüft. Kalenderexport im Code vorbereitet; tatsächlicher Import am iPhone, Universal Links, native Erinnerungen und Geräte-/Store-Abnahme bleiben offen."
+      "text": "Sitzungspaket auf Build 5 und Text-/Link-Teilen auf Build 6 geprüft. Kalender-Build 7 ist installiert; tatsächlicher Import, Universal Links, native Erinnerungen und Geräte-/Store-Abnahme bleiben offen."
     }
   ],
   "nextActions": [
     {
       "title": "Kalenderexport am iPhone abnehmen",
-      "text": "Nach der Codevorbereitung einen neuen signierten Testbuild erstellen und Plan/Einzelact, Systemmenü, Abbruch, Offline und tatsächlichen Kalenderimport prüfen. Danach Universal Links und native Erinnerungen. Wrapped-Bilder bleiben nachrangig.",
+      "text": "Build 7 ist installiert und gestartet. Profil/Favoriten bestätigen, dann Plan/Einzelact, Systemmenü, Abbruch, Offline und tatsächlichen Import prüfen. Danach Universal Links und native Erinnerungen.",
       "owner": "Entwicklung + Hannes"
     },
     {
-      "title": "Apple-Konto, Identität und Rechtstexte klären",
-      "text": "Apple-Mitgliedschaft laut Hannes eingerichtet. App Store Connect verlangt noch die Bestätigung aktualisierter Bedingungen durch den Kontoinhaber; anschließend Zugang, Team und öffentliche Betreiberidentität verifizieren.",
+      "title": "App-Eintrag und internen TestFlight-Build vorbereiten",
+      "text": "App Store Connect ist angemeldet, die App-Liste leer und die bestehende Bundle-ID auswählbar. App-Eintrag, Distributionsprüfung und TestFlight-Upload folgen; öffentliche Betreiberidentität und angezeigter EU-Händlerstatus bleiben offen.",
       "owner": "Hannes"
     },
     {
@@ -60,7 +60,7 @@
   "ownerTasks": [
     {
       "title": "Apple-Konto und Betreiberidentität verifizieren",
-      "text": "Apple-Mitgliedschaft laut Hannes eingerichtet. App Store Connect verlangt noch die Bestätigung aktualisierter Bedingungen durch den Kontoinhaber; anschließend Zugang, Team und öffentliche Betreiberidentität verifizieren."
+      "text": "App Store Connect ist angemeldet, die App-Liste leer und die bestehende Bundle-ID auswählbar. App-Eintrag, Distributionsprüfung und TestFlight-Upload folgen; öffentliche Betreiberidentität und angezeigter EU-Händlerstatus bleiben offen."
     },
     {
       "title": "Beta-Tester:innen und Support benennen",
@@ -191,13 +191,13 @@
     {
       "label": "Apple Developer Account",
       "url": "https://developer.apple.com/account/",
-      "description": "Ausstehende Bedingungen als Kontoinhaber prüfen und bestätigen.",
+      "description": "Team, Mitgliedschaft und bestehende App-Identität prüfen.",
       "group": "Betrieb"
     },
     {
       "label": "App Store Connect",
       "url": "https://appstoreconnect.apple.com/",
-      "description": "Nach Bestätigung der Bedingungen Kontozugang und TestFlight vorbereiten.",
+      "description": "Zugang geprüft; App-Eintrag und TestFlight-Verteilung noch vorzubereiten.",
       "group": "Betrieb"
     },
     {
@@ -205,13 +205,30 @@
       "url": "https://github.com/hhGrotDev95/Realm/blob/main/docs/SHARING.md",
       "description": "Verhalten, Gerätebelege und Grenzen der Teilen-/Kopierfunktionen.",
       "group": "Dokumentation"
+    },
+    {
+      "label": "GitHub · PR #60",
+      "url": "https://github.com/hhGrotDev95/Realm/pull/60",
+      "description": "Kalenderexport mit nativer Dateiübergabe; offen, nicht gemergt.",
+      "group": "Code"
+    },
+    {
+      "label": "App Store Connect und TestFlight",
+      "url": "https://github.com/hhGrotDev95/Realm/blob/codex/realm-calendar-prep/docs/APP_STORE_CONNECT.md",
+      "description": "Geprüfter Zugang, einmaliger App-Eintrag und Ablauf künftiger Build-Uploads.",
+      "group": "Dokumentation"
     }
   ],
   "recent": [
     {
       "date": "2026-12-02",
+      "title": "Apple-Zugang geprüft, Build 7 installiert",
+      "summary": "App Store Connect ist erreichbar, Bundle-ID vorhanden. Kalendercode unabhängig ohne Befunde geprüft; Build 7 signiert, als Update installiert und gestartet. Geräteabläufe noch offen; kein Store-Upload."
+    },
+    {
+      "date": "2026-12-02",
       "title": "Kalenderexport im Code vorbereitet",
-      "summary": "Feste Festivalzeit, korrekte ICS-Sonderzeichen und native Dateiübergabe ergänzt. Heute nur Code/Vorbereitung: kein Gerätetest, keine neue Installation, keine Store-Freigabe."
+      "summary": "Zunächst nur Code vorbereitet: feste Festivalzeit, korrekte ICS-Sonderzeichen und native Dateiübergabe. Danach wurde auf Nutzerwunsch Build 7 installiert; die Kalenderabnahme bleibt offen."
     },
     {
       "date": "2026-11-17",
@@ -240,24 +257,24 @@
     }
   ],
   "device": {
-    "label": "iPhone Build 6 · Teilen und Kopieren geprüft",
-    "summary": "17.11.: Home/Crew-Teilen, Abbrechen, korrekter Einladungslink samt Safari-Ziel, Recovery-Code-Kopie, Offline-Linkkopie und vorhandener Wrapped-Text bestätigt. Netz/Zeiteinstellung zurückgestellt. Bildkarten für Wrapped noch nicht umgesetzt; weitere A2b-/B4-Fälle offen."
+    "label": "iPhone Build 7 · Kalenderprüfung offen",
+    "summary": "02.12.: Build 7 aus sauberem c5455503 signiert, über Build 6 installiert und gestartet; vorhandenes Geräteprofil und 53 identische Webdateien geprüft. Profil/Favoriten und Kalenderabläufe zur Nutzerprüfung offen. Frühere Sitzung-/Teilen-Prüfungen ersetzen keine neue Gesamtabnahme."
   },
   "web": {
     "label": "Web-Stand separat nachprüfbar",
-    "summary": "Zuletzt dokumentiert: sauberer Commit aca4ff48 nach PR #59. Dieses Kalenderpaket ist zunächst Codevorbereitung; /development weist die tatsächlich veröffentlichte Website aus. Build 6 ist ein getrenntes natives Artefakt.",
+    "summary": "Zuletzt dokumentiert: sauberer Commit aca4ff48 nach PR #59. Kalendercode c5455503 liegt in offenem PR #60; Build 7 ist ein separates installiertes Geräteartefakt. /development weist die tatsächlich veröffentlichte Website aus.",
     "url": "https://realm-staging.heidlhannes95.workers.dev/development"
   },
   "gateOverrides": {
     "A1": {
-      "state": "blocked",
+      "state": "in-progress",
       "owner": "Hannes",
-      "note": "Apple-Mitgliedschaft laut Hannes eingerichtet. App Store Connect verlangt noch die Bestätigung aktualisierter Bedingungen durch den Kontoinhaber; anschließend Zugang, Team und öffentliche Betreiberidentität verifizieren."
+      "note": "App Store Connect ist angemeldet, die App-Liste leer und die bestehende Bundle-ID auswählbar. App-Eintrag, Distributionsprüfung und TestFlight-Upload folgen; öffentliche Betreiberidentität und angezeigter EU-Händlerstatus bleiben offen."
     },
     "A2b": {
       "state": "in-progress",
       "owner": "Entwicklung",
-      "note": "Sitzung auf Build 5 und Teilen/Clipboard auf Build 6 geprüft. Kalenderexport im Code vorbereitet, Geräteimport offen. Universal Links, Erinnerungen und weitere B4-Fälle fehlen; Wrapped-Bilder bleiben separat vorgemerkt."
+      "note": "Sitzung auf Build 5 und Teilen/Clipboard auf Build 6 geprüft. Kalender-Build 7 installiert; Geräteimport offen. Universal Links, Erinnerungen und weitere B4-Fälle fehlen; Wrapped-Bilder bleiben separat vorgemerkt."
     },
     "A3": {
       "state": "blocked",
@@ -272,7 +289,7 @@
     "B5": {
       "state": "blocked",
       "owner": "Hannes + Entwicklung",
-      "note": "Die November-Ziele sind verstrichen. Vollständige Zielgeräteprüfung, Store-Zugang und TestFlight-Verteilung sind nicht belegt; neuer Termin nach Klärung dieser Voraussetzungen."
+      "note": "Die November-Ziele sind verstrichen. Apple-Zugang jetzt belegt, App-Eintrag/Distributionsprüfung/TestFlight und vollständige Zielgeräteprüfung fehlen; neuer Termin nach Klärung dieser Voraussetzungen."
     },
     "C0": {
       "state": "blocked",

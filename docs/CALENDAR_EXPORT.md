@@ -33,17 +33,21 @@ Die Datei enthält Festival-/Act-Daten, keine Profil-, Recovery- oder Crew-Daten
 
 ## Stand vom 2. Dezember 2026
 
-Codevorbereitung auf `codex/realm-calendar-prep`, Basis `aca4ff48`.
-Es gibt keinen neuen signierten/auf dem iPhone installierten Build und keinen
-neuen Gerätenachweis. Build 6 bleibt der letzte installierte Stand. Automatische
+Codevorbereitung auf `codex/realm-calendar-prep`, Basis `aca4ff48`, veröffentlicht
+als PR #60 mit Quellstand `c5455503`. Nach dem zunächst reinen Codeauftrag wurde
+das iPhone angeschlossen: Realm 1.0 Build 7 ist mit vorhandenem Geräteprofil
+signiert, über Build 6 installiert und normal gestartet. Quellmetadaten nennen
+den sauberen Commit `c5455503`; alle 53 Webdateien stimmen mit der App überein.
+Unabhängiger Code-Review ohne Befunde. Die Installation belegt noch keine
+Kalenderabnahme; Systemmenü, Zustandserhalt und Import sind zur Nutzerprüfung offen.
 Prüfergebnisse und Veröffentlichungsstand stehen in der jüngsten Übergabe in
 `REALM_PROGRESS.md`. Browser-Tests simulieren die native Bridge und ersetzen weder
 die Systemoberfläche noch den tatsächlichen Import. A2b/B4 bleiben offen.
 
 ## Nächster Gerätetermin
 
-1. Einen neuen Testbuild mit gleicher App-/Signierungsidentität erstellen und
-   datenerhaltend installieren; Buildnummer, Quellstand und Artefakt festhalten.
+1. Build 7 ist als Update installiert; zuerst Erhalt von Profil und Favoriten
+   bestätigen. Buildnummer, Quellstand und Artefakt sind festgehalten.
 2. Mit ausdrücklich als Testdaten bezeichneten Acts Plan und Einzelact exportieren.
    Systemmenü, vollständigen Dateinamen und Rückkehr zur App prüfen. Abbrechen darf
    keine Erfolgs-/Fehlermeldung oder zweite Übergabe auslösen.

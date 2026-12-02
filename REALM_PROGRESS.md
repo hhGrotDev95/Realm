@@ -925,3 +925,45 @@ kein Merge, Staging-/Portal-Deploy oder Store-Release in diesem Paket. Nach Revi
 einen neuen signierten Testbuild vorbereiten und Systemdialog, Abbruch, Offline,
 Nachtzeiten sowie tatsächlichen Import am iPhone prüfen. Erst danach Universal
 Links und native Erinnerungen; Wrapped-Bilder bleiben nachrangig.
+
+
+## Apple-Zugang geprüft und iPhone-Build 7 installiert (02.12.2026, Codex)
+
+**Auftrag und Ergebnis:** Nach der Codevorbereitung meldet Hannes den Apple-Zugang
+als wieder nutzbar und verbindet sein iPhone. App Store Connect ist in Safari
+angemeldet; App-Liste leer, Neue-App-Dialog erreichbar und die bestehende Bundle-ID
+`app.realm.festival` auswählbar. Kein App-Eintrag erstellt, kein Build hochgeladen
+und keine Vereinbarung akzeptiert. Der angezeigte EU-Händlerstatus sowie
+öffentliche Betreiberidentität und Distributionsbereitschaft bleiben offen.
+[App-Eintrag und TestFlight-Ablauf](docs/APP_STORE_CONNECT.md) sind dokumentiert.
+
+**Build und Installation:** `ios:sync` aus sauberem `c5455503` bestanden. Realm 1.0
+Build 7 mit vorhandenem Realm-Team/Development-Profil signiert, Signatur geprüft,
+Gerät im Profil bestätigt und alle 53 Webdateien bytegleich in Ausgabe, Quellbundle
+und App. Installation als Update über Build 6 und normaler Start per `devicectl`
+erfolgreich; separate Geräteabfrage bestätigt Build 7. iPhone 17 Pro Max läuft
+inzwischen mit iOS 27.3 Beta. Kein Löschen der App oder Auslesen privater
+Kalendereinträge. Profil-/Favoritenerhalt ist noch vom Nutzer zu bestätigen.
+Der erste Buildversuch scheiterte am manuell gewählten Signiermodus für ein
+Xcode-verwaltetes Profil; mit automatischer Signierung und unverändert vorhandenem
+Profil bestand der Build. Keine neue Signierungsidentität eingerichtet.
+
+**Review und Grenzen:** Der diesmal erfolgreich abgeschlossene unabhängige
+Astra-Review von `aca4ff48..c5455503` enthält keine Befunde. ICS-/Exporttransporttests
+und `git diff --check` wurden dabei erneut bestanden. Der vorherige Review-Ausfall
+ist damit behoben. Die fünf CI-Jobs auf Kalendercode `c5455503` sind grün
+([Lauf 46930525655](https://github.com/hhGrotDev95/Realm/actions/runs/46930525655)).
+Luna hat den TestFlight-Leitfaden vorbereitet; Integration und Geräteoperationen
+beim Hauptagenten. Kalender-Systemmenü, Abbruch/Wiederholung, Offline und tatsächlicher
+Import bleiben zur Geräteprüfung offen. Installation/Start schließen A2b/B4 nicht ab.
+
+**Status und nächste Schritte:** Auf `codex/realm-calendar-prep`/offenem
+[PR #60](https://github.com/hhGrotDev95/Realm/pull/60); Dokumentationsnachtrag zur Veröffentlichung im bestehenden PR vorbereitet.
+Keine Zusammenführung, kein Staging-/Portal-Deploy oder Store-Upload.
+Releaseplan, Kalender-/iPhone-Leitfaden und Portalzusammenfassung aktualisiert;
+Portal-Build, alle 15 Portaltests und `git diff --check` bestanden. Weitere
+App-Suites nach diesem reinen Dokumentationsnachtrag nicht erneut ausgeführt;
+weiterhin 3/17 vollständige Gates. Als Nächstes Nutzerbeobachtung von Zustandserhalt
+und Kalender-Systemmenü, danach kontrollierter Import in einen Testkalender.
+App-Record und signiertes Release-Archiv für interne TestFlight-Verteilung sind
+separate nächste Schritte; Development-Build 7 belegt keinen TestFlight-Upload.

@@ -36,15 +36,19 @@ Die sichere native Ablage und Sitzungswechsel sind implementiert. Build 5 ist au
 Der Zeitplan ist **gefährdet**. Die Prüftermine vom 6. und 20. November sowie die
 Beta-/TestFlight-Ziele vom 27. und 30. November sind verstrichen; vollständige
 Zielgeräteabnahme und Beta-Verteilung sind weiterhin nicht belegt. A1, A2b, A3,
-B4, B5 und C0 bleiben offen. Zur Bestätigung der Apple-Bedingungen, nutzbarem
-Store-Zugang und öffentlicher Betreiberidentität liegt keine neue Rückmeldung vor.
+B4, B5 und C0 bleiben offen. App Store Connect ist inzwischen unter dem bestehenden
+Konto erreichbar; die App-Liste ist leer und `app.realm.festival` auswählbar.
+App-Eintrag, Distributionsprüfung und TestFlight fehlen weiterhin. Öffentliche
+Betreiberidentität und der angezeigte EU-Händlerstatus bleiben zu klären.
 
-Heute ist ausdrücklich nur Code und Vorbereitung beauftragt. Der Kalenderexport
-wird mit festivalgebundenen UTC-Zeiten, korrigierter ICS-Maskierung und nativer
-Dateiübergabe vorbereitet. Der Systemdialog und ein tatsächlicher Kalenderimport
-sind noch auf dem iPhone zu prüfen. Build 6 vom 17. November bleibt der zuletzt
-installierte und für Teilen/Clipboard geprüfte Stand. Details und tatsächliche
-Prüfergebnisse: [Kalenderexport](CALENDAR_EXPORT.md) und jüngste Übergabe.
+Nach der zunächst reinen Codevorbereitung hat Hannes das iPhone angeschlossen.
+Der Kalenderexport mit festivalgebundenen UTC-Zeiten, korrigierter ICS-Maskierung
+und nativer Dateiübergabe ist in Build 7 signiert, installiert und gestartet.
+Systemdialog, Zustandserhalt und tatsächlicher Kalenderimport sind noch auf dem
+iPhone zu prüfen. Build 6 vom 17. November bleibt der für Teilen/Clipboard
+abgenommene Stand. Details und tatsächliche Prüfergebnisse:
+[Kalenderexport](CALENDAR_EXPORT.md), [TestFlight-Vorbereitung](APP_STORE_CONNECT.md)
+und jüngste Übergabe.
 Das Januarziel bleibt ein Arbeitsziel; die vorgesehenen Einreichungs- und
 Veröffentlichungstermine sind keine Zusage.
 
