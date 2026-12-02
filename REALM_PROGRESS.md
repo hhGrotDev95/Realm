@@ -1006,3 +1006,39 @@ separate nächste Schritte; Development-Build 7 belegt keinen TestFlight-Upload.
 - **Zusätzlicher Regressionsbefund:** Der vollständige Live-Lauf erreichte die Veranstalter-Chatmoderation und scheiterte beim Neuladen: Die Konsole hatte ihre Festivalwahl zuvor nur indirekt durch die Besuchervorschau gespeichert. Seit Auswahl erst nach erfolgreichem Besucher-Boot gespeichert wird, konnte der Reload auf das Standardfestival zurückfallen. Die Konsole schreibt ihre bestätigte Auswahl jetzt selbst in `?f=…`, erhält den Hash und ignoriert überholte Bundle-Antworten. Der bestehende Live-Test prüft die URL vor dem Reload. Unabhängige Nachprüfung ohne Befund; erneuter vollständiger Lauf noch offen.
 - **Arbeitsstand:** `origin/main` vor Beginn abgerufen (`aca4ff48`). Eigener Branch `codex/realm-universal-links` enthält PR #60 (`3e2e6b24`) unverändert als Voraussetzung; keine fremden Arbeiten ersetzt. Ein lokaler Git-Dateisystemfehler unterbrach den Fast-forward und hinterließ eine leere Swift-Datei; alle betroffenen Inhalte wurden gegen Ausgangs-/Zielcommit geprüft, die leere Datei gesichert und ausschließlich aus dem vorhandenen Commit wiederhergestellt. Vor Implementierung war der Quellbaum exakt `3e2e6b24` und sauber. Umsetzung `c7f6e257` in [Entwurfs-PR #61](https://github.com/hhGrotDev95/Realm/pull/61), auf PR #60 gestapelt. Kein Merge/Deploy, kein signierter Build 9 oder Upload.
 - **Grenzen und nächster Schritt:** Build 8 bleibt der bestätigte iPhone-Stand. Mac-Foundation-Tests, Bridge-Mocks und Simulator-Kompilierung belegen keine echte iOS-Link-Aktivierung. Nach finalen Prüfungen und Veröffentlichung sind passendes Signierungsprofil/Capability, öffentliches AASA, TestFlight-Build 9 und Cold-/Warm-Linktests am iPhone nötig. Native Erinnerungen folgen danach. A1/A2b/B4/B5 bleiben offen; 3/17 Gates unverändert.
+
+
+## Admin-Bedienung und sichere Bearbeitungsabläufe (03.12.2026, Codex)
+
+- **Auftrag und Isolation:** Eigenständiges Admin-Bedienpaket in einer neuen
+  Arbeitskopie auf `codex/realm-admin-editing`, Basis `origin/main` `728f8f2d`.
+  Die bestehende iPhone-Arbeitskopie, Signierung, TestFlight, Backend und
+  Staging-Daten wurden nicht verändert. Kein Merge oder Deploy dieses Pakets.
+- **Ergebnis:** Übersicht mit vorhandenen Datenprüfungen und Audit-Vorgängen;
+  zentrale Entwurfsanzeige und Verwerfbestätigung bei Navigation, Festival- und
+  Datensatzwechseln sowie Abmelden; Browser-Unload-Warnung. Laufende Schreib- und
+  Importprüfvorgänge sperren Eingaben und Navigation. Fehler erhalten Texte;
+  auch bei einer inzwischen entfernten Meldung bleibt der Entwurf zum Kopieren.
+  Teilweises Speichern der Rechtstexte erhält den jeweils anderen Entwurf.
+  Importtextänderungen verlangen eine erneute Prüfung. Keine neue API oder Migration.
+- **Prüfstand vor PR-Veröffentlichung:** Web-Typprüfung und Build sowie die gesamte
+  `test:import`-Kette bestanden. Zehn neue Admin-Browserszenarien in lokalem Chrome
+  bestanden, einschließlich 320 px und ohne schwere/kritische axe-Befunde.
+  Alle 18 bestehenden Smoke-Szenarien bestanden auf eigenem Port. Owner-Build,
+  alle 15 Owner-Tests und `git diff --check` bestanden. Der umfassende
+  lokale Live-Lauf wurde nach Anpassung an die bewusste Entwurfsbestätigung neu
+  gestartet; sein vollständiges Ergebnis und Firefox/WebKit bleiben bis zum
+  Abschluss der aktuellen Läufe offen. CI enthält die neue Suite in drei Engines.
+- **Review und Grenzen:** Integrationsreview durch den Hauptagenten. In dieser
+  Seitenkonversation sind Subagenten ausgeschlossen; kein unabhängiger Agentenreview
+  behauptet. Keine dauerhafte Entwurfssicherung, keine Wiederanmeldung im offenen
+  Editor und kein Mehrbenutzer-Versionsabgleich. Ein unbekanntes Schreibergebnis
+  nach Netzabbruch wird nicht automatisch wiederholt. Browser-Unload-Schutz ist
+  keine Absicherung gegen mobile Prozessbeendigung.
+- **Status und Übernahme:** Quellpaket wird als separater PR-Entwurf bereitgestellt.
+  Gemeinsame Status-/Übergabedokumente bei der späteren Integration mit den offenen
+  Dokumentationsnachträgen #62/#63 abgleichen, ohne deren iPhone-/Deploybefunde zu
+  überschreiben. Releaseplan und 3/17 Freigabepunkte bleiben unverändert. Keine
+  Betreiberentscheidung erforderlich für diese lokale Umsetzung. Nach erfolgreicher
+  CI und Review folgt die bewusste Übernahme; Details und nächste Teilpakete in
+  [ADMIN_EDITING.md](docs/ADMIN_EDITING.md).

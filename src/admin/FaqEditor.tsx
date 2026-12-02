@@ -1,3 +1,4 @@
+import { useAdminDraft, useAdminEditing } from './Editing'
 import { Bot, Plus, Trash2 } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { adminApi, type AdminFaq } from '../api'
@@ -14,6 +15,9 @@ export function FaqEditor({ token, flash, slug, reload }: { token: string; flash
   const [items, setItems] = useState<AdminFaq[] | null>(null)
   const [edit, setEdit] = useState<AdminFaq | null>(null)
   const [busy, setBusy] = useState(false)
+  const { leave } = useAdminEditing()
+  const original = items?.find(f => f.id === edit?.id)
+  useAdminDraft('FAQ', !!edit && JSON.stringify(edit) !== JSON.stringify(original ? { ...original, source: original.source ?? '' } : EMPTY), busy)
   const [probe, setProbe] = useState('')
   const load = useCallback(() => admin.faq(slug).then(setItems, (e) => flash('err', errText(e))), [admin, slug, flash])
   useEffect(() => {
@@ -33,13 +37,13 @@ export function FaqEditor({ token, flash, slug, reload }: { token: string; flash
           <h2 className="admin-h" style={{ margin: 0 }}>
             FAQ ({items?.length ?? '…'})
           </h2>
-          <button className="btn secondary sm" onClick={() => setEdit({ ...EMPTY })}>
+          <button className="btn secondary sm" onClick={() => leave(() => setEdit({ ...EMPTY }))}>
             <Plus size={16} /> Neue Frage
           </button>
         </div>
         <div className="list">
           {(items ?? []).map((f) => (
-            <button key={f.id} className={`list-item ${edit?.id === f.id ? 'admin-sel' : ''}`} onClick={() => setEdit({ ...f, source: f.source ?? '' })}>
+            <button key={f.id} className={`list-item ${edit?.id === f.id ? 'admin-sel' : ''}`} onClick={() => { if (edit?.id !== f.id) leave(() => setEdit({ ...f, source: f.source ?? '' })) }}>
               <span className="grow">
                 <span style={{ fontWeight: 600, display: 'block' }}>{f.question}</span>
                 <span className="small faint">
@@ -151,6 +155,7 @@ export function FaqEditor({ token, flash, slug, reload }: { token: string; flash
                   className="btn secondary"
                   onClick={async () => {
                     if (!confirm('Diese Frage löschen?')) return
+                    setBusy(true)
                     try {
                       await admin.deleteFaq(slug, edit.id)
                       await load()
@@ -159,7 +164,7 @@ export function FaqEditor({ token, flash, slug, reload }: { token: string; flash
                       flash('ok', 'Gelöscht')
                     } catch (err) {
                       flash('err', errText(err))
-                    }
+                    } finally { setBusy(false) }
                   }}
                 >
                   <Trash2 size={16} /> Löschen

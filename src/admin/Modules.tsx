@@ -1,3 +1,4 @@
+import { useAdminDraft } from './Editing'
 import { useMemo, useState } from 'react'
 import { adminApi } from '../api'
 import { FESTIVAL } from '../data'
@@ -21,6 +22,7 @@ export function Modules({ token, flash, slug, reload }: { token: string; flash: 
     setState(next)
   }
   const dirty = MODULE_KEYS.some((k) => isEnabled(state, k) !== isEnabled(FESTIVAL.modules, k))
+  useAdminDraft('Module', dirty, busy)
   return (
     <form
       className="card"

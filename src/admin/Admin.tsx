@@ -12,6 +12,8 @@ import { AccessPanel, inviteFromUrl, SignIn, sessionState } from './Access'
 import { CommunityReports } from './CommunityReports'
 import { announcementDraft, announcementForm, announcementPatch, type AnnouncementDraft, type AnnouncementForm } from './announcementDraft'
 import { CreateFestival, ImportPanel, Settings, SetupWizard, StagesEditor } from './Setup'
+import { AdminEditing, useAdminDraft, useAdminEditing, useAdminForm } from './Editing'
+import { Overview } from './Overview'
 import { currentSlug } from '../festival'
 import { matchPlace, poiForUpdate } from '../updatePoi'
 import { night } from '../festivalTime'
@@ -19,7 +21,7 @@ import type { ModuleKey } from '../modules'
 import { ACTS, actById, DAYS, FESTIVAL, fmt, loadFestivalBundle, on, POIS, STAGES, stageById, type Act, type StageId, type TimetableChange, actTime } from '../data'
 
 const KEY = 'realm.admin'
-type Tab = 'legal' | 'access' | 'setup' | 'announcements' | 'timetable' | 'import' | 'stages' | 'map' | 'faq' | 'analytics' | 'chat' | 'branding' | 'modules' | 'settings'
+type Tab = 'overview' | 'legal' | 'access' | 'setup' | 'announcements' | 'timetable' | 'import' | 'stages' | 'map' | 'faq' | 'analytics' | 'chat' | 'branding' | 'modules' | 'settings'
 
 /** Parses "22:30" (or "01:30" after midnight) into festival-day minutes – the same night rule as everywhere (audit F15). */
 function parseTime(v: string): number | null {
@@ -32,6 +34,11 @@ function parseTime(v: string): number | null {
 }
 
 export default function Admin() {
+  return <AdminEditing><AdminSession /></AdminEditing>
+}
+
+function AdminSession() {
+  const { leave } = useAdminEditing()
   const [token, setToken] = useState<string | null>(() => {
     try {
       return sessionStorage.getItem(KEY)
@@ -39,6 +46,7 @@ export default function Admin() {
       return null
     }
   })
+  const [checkedToken, setCheckedToken] = useState<string | null>(null)
   const [msg, setMsg] = useState<{ kind: 'ok' | 'err'; text: string } | null>(null)
   const flash = useCallback((kind: 'ok' | 'err', text: string) => {
     setMsg({ kind, text })
@@ -47,13 +55,16 @@ export default function Admin() {
   // a stored session that expired, was revoked or never finished two-factor goes back to the sign-in
   useEffect(() => {
     if (!token || !online) return
+    let active = true
     sessionState(token).then((st) => {
-      if (st !== 'gone') return
+      if (!active) return
+      if (st !== 'gone') { setCheckedToken(token); return }
       try {
         sessionStorage.removeItem(KEY)
       } catch {}
       setToken(null)
     })
+    return () => { active = false }
   }, [token])
 
   if (!online)
@@ -80,15 +91,16 @@ export default function Admin() {
         />
       </AdminShell>
     )
+  if (checkedToken !== token) return <AdminShell><p role="status">Prüfe Sitzung …</p></AdminShell>
   return (
     <AdminShell
-      onLogout={() => {
+      onLogout={() => leave(() => {
         adminApi(token).logout().catch(() => {})
         try {
           sessionStorage.removeItem(KEY)
         } catch {}
         setToken(null)
-      }}
+      })}
       msg={msg}
     >
       <Console token={token} flash={flash} />
@@ -106,7 +118,7 @@ function AdminShell({ children, onLogout, msg }: { children: React.ReactNode; on
         <div className="grow">
           <h1 style={{ fontSize: 15, margin: 0, fontWeight: 700 }}>Realm · Veranstalter-Konsole</h1>
           <span className="tiny faint" style={{ display: 'block' }}>
-            Änderungen erscheinen in der App innerhalb einer Minute
+            Gespeicherte Inhalte erscheinen beim nächsten Abruf in App und Web.
           </span>
         </div>
         {onLogout && (
@@ -128,7 +140,8 @@ function AdminShell({ children, onLogout, msg }: { children: React.ReactNode; on
 const STATUS: Record<string, string> = { draft: 'Entwurf', published: 'Veröffentlicht', archived: 'Archiviert' }
 
 function Console({ token, flash }: { token: string; flash: (k: 'ok' | 'err', t: string) => void }) {
-  const [tab, setTab] = useState<Tab>('announcements')
+  const { leave } = useAdminEditing()
+  const [tab, setTab] = useState<Tab>('overview')
   const [festivals, setFestivals] = useState<{ slug: string; name: string; status: string }[]>([])
   const [slug, setSlug] = useState(currentSlug)
   const [loaded, setLoaded] = useState<string | null>(null)
@@ -142,10 +155,10 @@ function Console({ token, flash }: { token: string; flash: (k: 'ok' | 'err', t: 
   }, [loadList])
 
   /** Re-reads the selected festival after a change (stages, import, status). */
-  const reload = useCallback(async () => {
+  const reload = useCallback(async (preserveEditor = false) => {
     const b = await admin.bundle(slug)
     loadFestivalBundle(b)
-    setVersion((v) => v + 1)
+    if (!preserveEditor) setVersion((v) => v + 1)
     loadList()
   }, [admin, slug, loadList])
 
@@ -177,7 +190,7 @@ function Console({ token, flash }: { token: string; flash: (k: 'ok' | 'err', t: 
       <CreateFestival
         token={token}
         flash={flash}
-        onCancel={() => setCreating(false)}
+        onCancel={() => leave(() => setCreating(false))}
         onCreated={(s) => {
           setCreating(false)
           loadList()
@@ -191,7 +204,7 @@ function Console({ token, flash }: { token: string; flash: (k: 'ok' | 'err', t: 
       <div className="row" style={{ gap: 10, marginBottom: 14, flexWrap: 'wrap' }}>
         <label className="admin-field" style={{ marginBottom: 0, maxWidth: 360 }}>
           <span>Festival</span>
-          <select className="field" value={slug} onChange={(e) => setSlug(e.target.value)}>
+          <select className="field" value={slug} onChange={(e) => { const next = e.target.value; if (next !== slug) leave(() => setSlug(next)) }}>
             {!festivals.some((f) => f.slug === slug) && <option value={slug}>{slug}</option>}
             {festivals.map((f) => (
               <option key={f.slug} value={f.slug}>
@@ -200,7 +213,7 @@ function Console({ token, flash }: { token: string; flash: (k: 'ok' | 'err', t: 
             ))}
           </select>
         </label>
-        <button className="btn secondary" style={{ alignSelf: 'flex-end' }} onClick={() => setCreating(true)}>
+        <button className="btn secondary" style={{ alignSelf: 'flex-end' }} onClick={() => leave(() => setCreating(true))}>
           <Plus size={17} /> Neues Festival
         </button>
       </div>
@@ -214,6 +227,7 @@ function Console({ token, flash }: { token: string; flash: (k: 'ok' | 'err', t: 
 }
 
 const TABS: { id: Tab; label: string; icon: typeof Megaphone; draftOnly?: boolean; module?: ModuleKey }[] = [
+  { id: 'overview', label: 'Übersicht', icon: LayoutGrid },
   { id: 'setup', label: 'Einrichtung', icon: Wand2, draftOnly: true },
   { id: 'announcements', label: 'Meldungen', icon: Megaphone },
   { id: 'timetable', label: 'Live-Änderungen', icon: CalendarClock },
@@ -230,7 +244,9 @@ const TABS: { id: Tab; label: string; icon: typeof Megaphone; draftOnly?: boolea
   { id: 'access', label: 'Zugang', icon: KeyRound },
 ]
 
-function ConsoleTabs({ slug, tab, setTab, token, flash, reload }: { slug: string; tab: Tab; setTab: (t: Tab) => void; token: string; flash: (k: 'ok' | 'err', t: string) => void; reload: () => Promise<void> }) {
+function ConsoleTabs({ slug, tab, setTab: setTabRaw, token, flash, reload }: { slug: string; tab: Tab; setTab: (t: Tab) => void; token: string; flash: (k: 'ok' | 'err', t: string) => void; reload: () => Promise<void> }) {
+  const { leave } = useAdminEditing()
+  const setTab = (next: Tab) => { if (next !== tab) leave(() => setTabRaw(next)) }
   const draft = FESTIVAL.status === 'draft'
   // the setup wizard only exists for drafts; once published the same place shows the status
   if (tab === 'setup' && !draft) tab = 'settings'
@@ -264,6 +280,7 @@ function ConsoleTabs({ slug, tab, setTab, token, flash, reload }: { slug: string
           </button>
         ))}
       </nav>
+      {tab === 'overview' && <Overview token={token} slug={slug} open={setTab} />}
       {tab === 'setup' && <SetupWizard token={token} flash={flash} slug={slug} reload={reload} />}
       {tab === 'announcements' && (
         <div className="stack" style={{ gap: 16 }}>
@@ -277,8 +294,7 @@ function ConsoleTabs({ slug, tab, setTab, token, flash, reload }: { slug: string
           flash={flash}
           slug={slug}
           onDraft={(d) => {
-            setAnnDraft(d)
-            setTab('announcements')
+            leave(() => { setAnnDraft(d); setTabRaw('announcements') })
           }}
         />
       )}
@@ -330,6 +346,8 @@ function Announcements({ token, flash, draft, onDraftDone }: { token: string; fl
   useEffect(() => {
     load()
   }, [load])
+  const { canLeave } = useAdminEditing()
+  useAdminDraft('Meldung', JSON.stringify(form) !== JSON.stringify(editing?.before ?? EMPTY_FORM) || (!!editing && JSON.stringify(editing.stash) !== JSON.stringify(EMPTY_FORM)), busy)
   const validMin = form.valid ? Number(form.valid) : undefined
   // the app links an announcement to the map only when its place names exactly one point – show that here
   const placeMatch = matchPlace(form.place, POIS)
@@ -351,12 +369,11 @@ function Announcements({ token, flash, draft, onDraftDone }: { token: string; fl
             try {
               await admin.updateAnnouncement(editing.a.id, patch!)
               stopEditing()
-              flash('ok', 'Meldung geändert – die App zeigt sie beim nächsten Abruf (spätestens nach 1 Min.)')
+              flash('ok', 'Meldung geändert – die App zeigt sie beim nächsten erfolgreichen Abruf')
             } catch (e) {
-              // removed in the meantime (another tab, expiry): nothing left to edit
+              // Keep the text even when the server record has expired or was deleted elsewhere.
               if (e instanceof ApiError && e.status === 404) {
-                stopEditing()
-                flash('err', 'Diese Meldung gibt es nicht mehr – sie wurde entfernt oder ist abgelaufen.')
+                flash('err', 'Diese Meldung wurde entfernt oder ist abgelaufen. Deine Eingaben bleiben zum Kopieren erhalten.')
               } else flash('err', errText(e))
             }
             load()
@@ -461,7 +478,7 @@ function Announcements({ token, flash, draft, onDraftDone }: { token: string; fl
         </fieldset>
         {editing ? (
           <div className="row" style={{ gap: 8 }}>
-            <button type="button" className="btn secondary" disabled={busy} onClick={stopEditing}>
+            <button type="button" className="btn secondary" disabled={busy} onClick={() => { if (JSON.stringify(form) === JSON.stringify(editing.before) || canLeave()) stopEditing() }}>
               Abbrechen
             </button>
             <button className="btn primary grow" disabled={busy || invalid || !Object.keys(patch!).length}>
@@ -504,6 +521,7 @@ function Announcements({ token, flash, draft, onDraftDone }: { token: string; fl
                   aria-label={`„${a.title}“ bearbeiten`}
                   aria-pressed={editing?.a.id === a.id}
                   onClick={() => {
+                    if (editing && JSON.stringify(form) !== JSON.stringify(editing.before) && !canLeave()) return
                     const before = announcementForm(a)
                     setEditing({ a, before, stash: editing ? editing.stash : form })
                     setForm(before)
@@ -560,6 +578,7 @@ function MapLinkNote({ a }: { a: Announcement }) {
 const dayEn = (date: string) => new Date(`${date}T12:00:00Z`).toLocaleDateString('en-GB', { weekday: 'long', timeZone: 'UTC' })
 
 function Timetable({ token, flash, slug, onDraft }: { token: string; flash: (k: 'ok' | 'err', t: string) => void; slug: string; onDraft: (d: AnnouncementDraft) => void }) {
+  const { canLeave } = useAdminEditing()
   const admin = useMemo(() => adminApi(token), [token])
   const [day, setDay] = useState(0)
   const [changes, setChanges] = useState<TimetableChange[] | null>(null)
@@ -627,6 +646,7 @@ function Timetable({ token, flash, slug, onDraft }: { token: string; flash: (k: 
                 key={a.id}
                 className={`list-item ${edit?.id === a.id ? 'admin-sel' : ''}`}
                 onClick={() => {
+                  if (edit?.id !== a.id && !canLeave()) return
                   setEdit(a)
                   if (published?.actId !== a.id) setPublished(null)
                 }}
@@ -682,7 +702,7 @@ function Timetable({ token, flash, slug, onDraft }: { token: string; flash: (k: 
                   Date.now(),
                 )
                 setPublished(draft ? { actId: edit.id, draft: { ...draft, actId: edit.id } } : null)
-                load()
+                await load()
                 checkStale(edit.id, false)
               } catch (e) {
                 flash('err', errText(e))
@@ -693,7 +713,7 @@ function Timetable({ token, flash, slug, onDraft }: { token: string; flash: (k: 
                 await admin.revertChange(edit.id)
                 setPublished(null)
                 flash('ok', `${edit.artist}: Originalzeit wiederhergestellt`)
-                load()
+                await load()
                 checkStale(edit.id, true)
               } catch (e) {
                 flash('err', errText(e))
@@ -766,6 +786,7 @@ function ChangeForm({ act, change, interest, onSave, onRevert }: { act: Act; cha
   const [cancelled, setCancelled] = useState(change?.cancelled ?? false)
   const [note, setNote] = useState(change?.note ?? '')
   const [busy, setBusy] = useState(false)
+  useAdminForm('Auftritt', { start, end, stage, cancelled, note }, busy)
   const s = parseTime(start)
   const e = parseTime(end)
   const timeErr = s === null || e === null ? 'Zeit im Format HH:MM' : e <= s ? 'Ende muss nach dem Beginn liegen' : null

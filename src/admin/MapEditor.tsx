@@ -1,3 +1,4 @@
+import { useAdminDraft } from './Editing'
 import { ImageUp, MapPin, Plus, Trash2, X } from 'lucide-react'
 import { useMemo, useRef, useState } from 'react'
 import { adminApi } from '../api'
@@ -60,6 +61,7 @@ export function MapEditor({ token, flash, slug, reload }: { token: string; flash
   const [sel, setSel] = useState<string | null>(null)
   const [dirty, setDirty] = useState(false)
   const [busy, setBusy] = useState(false)
+  useAdminDraft('Karte', dirty, busy)
   const svg = useRef<SVGSVGElement>(null)
   const fileRef = useRef<HTMLInputElement>(null)
   const drag = useRef<{ id: string; moved: boolean } | null>(null)
@@ -145,12 +147,13 @@ export function MapEditor({ token, flash, slug, reload }: { token: string; flash
               const f = e.target.files?.[0]
               e.target.value = ''
               if (!f) return
+              setBusy(true)
               try {
                 setSiteMap(await readSiteMap(f))
                 setDirty(true)
               } catch (err) {
                 flash('err', errText(err))
-              }
+              } finally { setBusy(false) }
             }}
           />
           <button type="button" className="btn secondary sm" onClick={() => fileRef.current?.click()}>
