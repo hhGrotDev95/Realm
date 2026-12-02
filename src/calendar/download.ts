@@ -1,10 +1,8 @@
-import { registerPlugin } from '@capacitor/core'
 import { DAYS, FESTIVAL, stageById, type Act } from '../data'
 import { isNativeApp } from '../platform'
 import { buildIcs } from './ics'
-import { calendarFilename, exportCalendarFile, type CalendarExporter, type CalendarExportResult } from './export'
-
-const nativeCalendar = registerPlugin<CalendarExporter>('RealmCalendarExport')
+import { calendarFilename, exportCalendarFile, type CalendarExportResult } from './export'
+import { nativeCalendar } from './native'
 
 /** Creates an export snapshot. The user completes any import in their chosen calendar app. */
 export async function downloadIcs(acts: Act[], name = FESTIVAL.name): Promise<CalendarExportResult> {

@@ -23,7 +23,7 @@ Start des Downloads. In der iPhone-Hülle stellt `RealmCalendarExport` eine echt
 temporäre Datei dem iOS-Systemmenü zur Verfügung. Erst dessen Ergebnis beendet
 die wartende Aktion. Abbrechen bleibt still; Fehler erzeugen eine übersetzte
 Fehlermeldung. Es gibt keinen automatischen zweiten Download nach Abbruch/Fehler.
-Die App fordert keinen Kalenderzugriff an und schreibt keine Kalendereinträge.
+Der Dateiexport fordert keinen Kalenderzugriff an und schreibt keine Kalendereinträge.
 Ein erfolgreich abgeschlossenes Systemmenü belegt eine Übergabe, keinen Import.
 
 Der native Code begrenzt Größe und Dateinamen, hält die Datei bis zum Dialogende
@@ -55,9 +55,9 @@ die Systemoberfläche noch den tatsächlichen Import. A2b/B4 bleiben offen.
 2. Mit ausdrücklich als Testdaten bezeichneten Acts Plan und Einzelact exportieren.
    Systemmenü, vollständigen Dateinamen und Rückkehr zur App prüfen. Abbrechen darf
    keine Erfolgs-/Fehlermeldung oder zweite Übergabe auslösen.
-3. **Auf dem geprüften iPhone fehlt Kalender/Hinzufügen im Systemmenü.**
-   Der Import-Teilumfang bleibt offen. Als nächsten Codeschritt einen gezielten
-   nativen Importweg prüfen; die vorhandene Dateiübergabe allein erfüllt ihn nicht.
+3. Ab Build 8 den separaten Button „Zum Kalender hinzufügen“ prüfen: vorausgefüllter
+   Editor, Speichern, stiller Abbruch, interaktives Schließen und Wiederöffnung.
+   Build 7 hat diesen Button noch nicht; die Dateiübergabe bleibt separat.
 4. Einen separaten Testkalender verwenden. Titel, Bühne, Datum, Nachtwechsel und
    Beginn/Ende vergleichen; enthaltene Erinnerung und Verhalten bei erneutem Import
    festhalten. Keine privaten Kalendereinträge auslesen oder dokumentieren.
@@ -67,13 +67,31 @@ die Systemoberfläche noch den tatsächlichen Import. A2b/B4 bleiben offen.
 6. Nur selbst erzeugte Testtermine nach Rücksprache bereinigen. Beobachtungen mit
    Gerät/OS/Build festhalten; kein Gate allein durch Build oder Browsermock abhaken.
 
-## Geplanter direkter Import
+## Direkter Einzelact-Editor
 
-Der nächste enge Schritt ist ein zusätzlicher Einzelact-Editor mit
-`EKEventEditViewController` auf iOS 17 und neuer. Apple erlaubt damit das
-nutzerbestätigte Hinzufügen ohne Kalender-Leseberechtigung. Nur das Delegate-Ergebnis
-`saved` darf als gespeichert gelten; Abbrechen bleibt still. Auf iOS 16.4 bleibt
-der Dateiexport verfügbar. Diese Erweiterung ist noch nicht implementiert.
+Auf iOS 17 und neuer erscheint im Act-Detail zusätzlich „Zum Kalender hinzufügen“.
+`getCapabilities` prüft die Unterstützung; bei fehlender Bridge, Fehler oder älterem
+iOS bleibt nur der Dateiexport. `addEvent` öffnet `EKEventEditViewController` mit
+Titel, Bühne/Ort, Genre/Festival, Start/Ende, Festivalzeitzone und einer editierbaren
+15-Minuten-Erinnerung. ICS und Editor verwenden denselben Zeitresolver.
+
+Der Systemeditor übernimmt das nutzerbestätigte Hinzufügen ohne Kalender-Lesezugriff
+und ohne angeforderte Kalenderberechtigung. Realm liest keine bestehenden Termine
+oder Kalender aus. Erst das Delegate-Ergebnis `saved` erzeugt „Termin im Kalender
+gespeichert.“; Abbrechen, einschließlich interaktivem Schließen, bleibt still.
+Fehler erlauben einen neuen Versuch, ohne automatischen Datei-Download. Dateiübergabe
+und Editor teilen eine native Präsentationssperre. Beide Aktionen sind während einer
+laufenden Aktion im Act-Detail deaktiviert. Alle neuen Texte sind deutsch/englisch.
+
+Jeder erneute bestätigte Editoraufruf kann einen weiteren Termin anlegen; Realm führt
+keine Duplikatprüfung oder spätere Synchronisierung aus. Der Hinweis an der Aktion
+benennt den einzelnen Termin und die fehlende Aktualisierung. Auf iOS 16.4 bleibt
+nur der Dateiexport verfügbar.
+
+Die Bereinigung alter temporärer Exportdateien liest deren Änderungszeit ausschließlich
+im App-Container. Das App-Manifest deklariert dafür
+`NSPrivacyAccessedAPICategoryFileTimestamp` mit Grund `C617.1`. Es ersetzt keine
+Datenschutzangaben zur gesamten App in App Store Connect.
 
 Ein Plan mit mehreren Acts braucht eine eigene Entscheidung: direktes Schreiben
 über EventKit verlangt eine Schreibberechtigung und eine verständliche Behandlung

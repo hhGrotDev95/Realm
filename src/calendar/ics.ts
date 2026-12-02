@@ -38,7 +38,8 @@ function expectedWall(date: string, minutes: number) {
   return { y: value.getUTCFullYear(), m: value.getUTCMonth() + 1, d: value.getUTCDate(), h: value.getUTCHours(), min: value.getUTCMinutes() }
 }
 
-function utcTime(date: string, minutes: number, timezone: string): string {
+/** Resolve a festival wall time to the same unambiguous UTC instant used by exports. */
+export function festivalEpoch(date: string, minutes: number, timezone: string): number {
   const expected = expectedWall(date, minutes)
   const epoch = instant(date, minutes, timezone)
   const actual = wall(new Date(epoch), timezone)
@@ -59,7 +60,11 @@ function utcTime(date: string, minutes: number, timezone: string): string {
     return candidateWall.y === expected.y && candidateWall.m === expected.m && candidateWall.d === expected.d && candidateWall.h === expected.h && candidateWall.min === expected.min
   })
   if (matches.length > 1) throw new RangeError(`Ambiguous festival wall time: ${date} + ${minutes} minutes in ${timezone}`)
-  const value = new Date(epoch)
+  return epoch
+}
+
+function utcTime(date: string, minutes: number, timezone: string): string {
+  const value = new Date(festivalEpoch(date, minutes, timezone))
   return `${value.getUTCFullYear()}${pad(value.getUTCMonth() + 1)}${pad(value.getUTCDate())}T${pad(value.getUTCHours())}${pad(value.getUTCMinutes())}${pad(value.getUTCSeconds())}Z`
 }
 

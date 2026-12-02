@@ -1,7 +1,7 @@
 {
   "projectName": "Realm · Winter 2027",
   "reviewedAt": "2026-12-02",
-  "reviewedHandoff": "## Apple-Zugang geprüft und iPhone-Build 7 installiert (02.12.2026, Codex)",
+  "reviewedHandoff": "## Nativer Kalendereditor und TestFlight-Vorbereitung (02.12.2026, Codex)",
   "releaseDate": "2027-01-22",
   "reviewedGateStates": {
     "A1": false,
@@ -42,14 +42,14 @@
   ],
   "nextActions": [
     {
-      "title": "Direkten Kalenderimport ergänzen",
-      "text": "Build 7 erhält laut Hannes Profil/Favoriten und zeigt das Einzelact-Systemmenü samt stillem Abbruch/Wiederöffnung. iOS bietet kein Kalenderziel an. Nächster Codeschritt: gezielter nativer Importweg; danach Planexport, Offline und tatsächlichen Import prüfen.",
+      "title": "Kalendereditor virtuell und über TestFlight prüfen",
+      "text": "Der direkte Einzelact-Editor ist ab iOS 17 implementiert; Xcode-Simulator-Kompilierung bestanden. Speichern/Abbrechen im Simulator und die spätere iPhone-Abnahme über TestFlight folgen. Planexport bleibt eine Kalenderdatei.",
       "owner": "Entwicklung + Hannes"
     },
     {
-      "title": "App-Eintrag und internen TestFlight-Build vorbereiten",
-      "text": "App Store Connect ist angemeldet, die App-Liste leer und die bestehende Bundle-ID auswählbar. App-Eintrag, Distributionsprüfung und TestFlight-Upload folgen; öffentliche Betreiberidentität und angezeigter EU-Händlerstatus bleiben offen.",
-      "owner": "Hannes"
+      "title": "Build 8 für TestFlight vorbereiten",
+      "text": "Realm ist als iOS-App in App Store Connect angelegt (Version 1.0, Deutsch, vorhandene Bundle-ID). Release-Archiv, Distribution und TestFlight-Upload folgen. Öffentliche Betreiberidentität und EU-Händlerstatus bleiben offen.",
+      "owner": "Entwicklung + Hannes"
     },
     {
       "title": "Bestätigte Winterdaten beschaffen",
@@ -60,7 +60,7 @@
   "ownerTasks": [
     {
       "title": "Apple-Konto und Betreiberidentität verifizieren",
-      "text": "App Store Connect ist angemeldet, die App-Liste leer und die bestehende Bundle-ID auswählbar. App-Eintrag, Distributionsprüfung und TestFlight-Upload folgen; öffentliche Betreiberidentität und angezeigter EU-Händlerstatus bleiben offen."
+      "text": "Realm ist als iOS-App in App Store Connect angelegt (Version 1.0, Deutsch, vorhandene Bundle-ID). Release-Archiv, Distribution und TestFlight-Upload folgen. Öffentliche Betreiberidentität und EU-Händlerstatus bleiben offen."
     },
     {
       "title": "Beta-Tester:innen und Support benennen",
@@ -197,7 +197,7 @@
     {
       "label": "App Store Connect",
       "url": "https://appstoreconnect.apple.com/",
-      "description": "Zugang geprüft; App-Eintrag und TestFlight-Verteilung noch vorzubereiten.",
+      "description": "Realm-App-Eintrag angelegt; TestFlight-Upload und Verteilung noch offen.",
       "group": "Betrieb"
     },
     {
@@ -209,7 +209,7 @@
     {
       "label": "GitHub · PR #60",
       "url": "https://github.com/hhGrotDev95/Realm/pull/60",
-      "description": "Kalenderexport mit nativer Dateiübergabe; offen, nicht gemergt.",
+      "description": "Kalenderdatei und direkter iOS-Einzelact-Editor; offen, nicht gemergt.",
       "group": "Code"
     },
     {
@@ -220,6 +220,11 @@
     }
   ],
   "recent": [
+    {
+      "date": "2026-12-02",
+      "title": "Kalendereditor und App-Store-Eintrag vorbereitet",
+      "summary": "Einzelact-Editor ab iOS 17 implementiert, Xcode-Simulator-Kompilierung bestanden. Realm-App-Eintrag angelegt; noch kein TestFlight-Upload. Simulator-Laufzeittests folgen."
+    },
     {
       "date": "2026-12-02",
       "title": "Apple-Zugang geprüft, Build 7 installiert",
@@ -269,12 +274,12 @@
     "A1": {
       "state": "in-progress",
       "owner": "Hannes",
-      "note": "App Store Connect ist angemeldet, die App-Liste leer und die bestehende Bundle-ID auswählbar. App-Eintrag, Distributionsprüfung und TestFlight-Upload folgen; öffentliche Betreiberidentität und angezeigter EU-Händlerstatus bleiben offen."
+      "note": "Realm ist als iOS-App in App Store Connect angelegt (Version 1.0, Deutsch, vorhandene Bundle-ID). Release-Archiv, Distribution und TestFlight-Upload folgen. Öffentliche Betreiberidentität und EU-Händlerstatus bleiben offen."
     },
     "A2b": {
       "state": "in-progress",
       "owner": "Entwicklung",
-      "note": "Sitzung auf Build 5, Teilen/Clipboard auf Build 6 geprüft. Build 7: Zustandserhalt und Einzelact-Dateiübergabe teilweise bestätigt, aber kein Kalenderziel angeboten. Direkter Import, Plan/Offline, Universal Links, Erinnerungen und weitere B4-Fälle offen."
+      "note": "Sitzung auf Build 5, Teilen/Clipboard auf Build 6 geprüft. Build 7: Zustandserhalt und Einzelact-Dateiübergabe bestätigt, aber kein Kalenderziel. Build-8-Code ergänzt direkten Einzelact-Editor ab iOS 17; native Laufzeitabnahme und TestFlight-Gerätetest noch offen. Plan/Offline, Universal Links, Erinnerungen und weitere B4-Fälle offen."
     },
     "A3": {
       "state": "blocked",

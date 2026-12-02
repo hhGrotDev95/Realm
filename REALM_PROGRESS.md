@@ -971,3 +971,14 @@ Importweg prüfen und ergänzen; anschließend kontrollierter Import in einen
 Testkalender sowie Planexport und Offline-Prüfung.
 App-Record und signiertes Release-Archiv für interne TestFlight-Verteilung sind
 separate nächste Schritte; Development-Build 7 belegt keinen TestFlight-Upload.
+
+
+## Nativer Kalendereditor und TestFlight-Vorbereitung (02.12.2026, Codex)
+
+- Nutzerauftrag: Weiterentwicklung mit Astra-Orchestrator, virtuelle Xcode-Tests und künftige Geräteverteilung über App Store Connect/TestFlight; kein weiterer USB-Gerätebuild.
+- Ergänzt: zusätzlicher Einzelact-Editor über EventKitUI ab iOS 17, gemeinsamer UTC/Zeitresolver mit ICS, strikte native Payloadgrenzen, stille Abbrüche, bestätigtes Speichern, Fehler-/Wiederholungsweg und gemeinsame native Präsentationssperre. Deutscher/englischer Button und Hinweis; Dateiexport bleibt verfügbar. Planweitergabe bleibt eine Datei.
+- Buildnummer 8, App-Privacy-Manifest für den belegten FileTimestamp-Grund C617.1, in Xcode-Ressourcen eingebunden. Keine Kalender-Leseberechtigung angefordert. Simulator-Kompilierung mit Xcode 27.2 erfolgreich; gebautes Bundle Version 1.0/8, Deployment-Target 16.4, Manifest vorhanden, keine Kalender-Berechtigungskeys.
+- App Store Connect: Realm-App-Eintrag angelegt (iOS, Deutsch, vorhandene Bundle-ID, SKU realm-ios). Version 1.0 in Vorbereitung. Noch kein TestFlight-Upload, keine neue Vereinbarung und keine öffentliche Einreichung. Simulator-Laufzeitdownload läuft; tatsächliche native Laufzeittests und Release-Archiv noch offen.
+- Unabhängiger Implementierungsreview ohne Codebefund. Ein Fehler im neuen Missing-Bridge-Browsertest wurde gefunden und korrigiert. Aktuelle integrierte Test-/Buildnachweise werden nach Abschluss ergänzt.
+- Umfang: Kalender-TS/Swift, Act-Ansicht und Übersetzungen, fokussierte Tests, Xcode-Ressource/Buildnummer, Kalender-/Simulator-/Connect-Dokumentation und Portalstatus. Branch codex/realm-calendar-prep erhält den offenen PR #60; Basis origin/main aca4ff48, ungemergte Vorgänger erhalten. Änderungen derzeit lokal, kein Merge/Deploy, kein neues iPhone-Artefakt installiert.
+- Nächste Schritte: laufende Builds/Tests und Simulatorprüfung abschließen, geprüften Quellstand veröffentlichen, Release-Archiv für TestFlight bereitstellen. iOS16.4-Runtimepfad, TestFlight-Installation und vollständige Zielgeräteabnahme bleiben eigene Nachweise. A2b/B4/B5 und Store-Gates bleiben offen; 3/17 Freigabepunkte unverändert.
