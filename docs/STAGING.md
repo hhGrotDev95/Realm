@@ -9,7 +9,7 @@ Die Vorschau verwendet Testdaten und eine eigene D1-Datenbank `realm-staging` (b
 
 ## Architektur
 
-Ein Cloudflare Worker liefert den Vite-Produktionsbuild und die bestehende Hono-API aus. `assets.run_worker_first = ["/api/*"]` schützt API-Routen einschließlich 404-Antworten vor dem SPA-Fallback. Die stündliche Datenbereinigung bleibt aktiv. Die Demo-Festivals kommen aus den vorhandenen Migrationen.
+Ein Cloudflare Worker liefert den Vite-Produktionsbuild und die bestehende Hono-API aus. `assets.run_worker_first` enthält `/api/*` und `/.well-known/apple-app-site-association`, damit API-Routen einschließlich 404-Antworten und die Apple-App-Zuordnung vor dem SPA-Fallback verarbeitet werden. Die stündliche Datenbereinigung bleibt aktiv. Die Demo-Festivals kommen aus den vorhandenen Migrationen.
 
 `.env.staging` enthält nur den öffentlichen Origin. Der API-Client hängt `/api/...` selbst an; deshalb darf dort kein zusätzliches `/api` stehen. Tokens gehören ausschließlich in Cloudflare-Secrets beziehungsweise in die lokale Wrangler-Anmeldung.
 
@@ -50,6 +50,7 @@ npm --prefix worker run deploy:staging -- --dry-run
 npm --prefix worker run migrate:staging
 npm --prefix worker run deploy:staging
 npm run check:staging -- https://realm-staging.heidlhannes95.workers.dev
+npm run check:app-links -- https://realm-staging.heidlhannes95.workers.dev WWD3BX28GT.app.realm.festival
 ```
 
 `build:staging` erzeugt zusätzlich die Statusseite. Sie zeigt ausdrücklich an, wenn der Build aus einem veränderten Arbeitsverzeichnis stammt. Der Staging-Check liest nur Daten: App-Shell, Service Worker, Manifest/Asset, Festival-Dokument und API-404. Er ersetzt weder Browser-/Mehrbenutzertests noch einen Lasttest.

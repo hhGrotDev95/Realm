@@ -1,6 +1,6 @@
 import { m as motion } from 'framer-motion'
 import { CalendarPlus, ChevronRight, Megaphone, Footprints, Heart, LogOut, MapPin, MessageCircle, Navigation, Share2, UserPlus, Users } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { on, ACTS, fmt, POIS, stageById, walkMinutes, type PoiCat, type StageId } from '../data'
 import { fairMeetingPoint } from '../meet'
 import { isMeetupActive, useApp } from '../store'
@@ -15,6 +15,35 @@ export function Crew() {
   if (online && !crewRef) return <CrewOnboarding />
   if (online && crewRef?.pending) return <CrewPending name={crewRef.name} />
   return <CrewHome key={crew.name} />
+}
+
+function InvitationCard() {
+  const { pendingJoin, crewRef, joinCrew, requireIdentity, set, netOnline } = useApp()
+  const [busy, setBusy] = useState(false)
+  if (!pendingJoin) return null
+  const alreadyJoined = crewRef?.code === pendingJoin
+  return (
+    <section className="card" aria-label={t('Einladung')}>
+      <span className="label next">{t('Einladung')}</span>
+      <div style={{ fontWeight: 600, fontSize: 17, margin: '6px 0 14px' }}>
+        {alreadyJoined ? t('Du bist bereits in dieser Crew.') : t('Du wurdest in eine Crew eingeladen')}
+      </div>
+      {crewRef && !alreadyJoined && <p className="small muted">
+        {t('Verlasse zuerst deine aktuelle Crew oder ziehe deine offene Anfrage zurück, um dieser Einladung beizutreten.')}
+      </p>}
+      {!netOnline && !crewRef && <p className="small muted">{t('Die Einladung bleibt gespeichert. Zum Beitreten brauchst du eine Verbindung.')}</p>}
+      <div className="row" style={{ gap: 8 }}>
+        {!crewRef && <button className="btn primary" disabled={busy || !netOnline} onClick={() => {
+          const code = pendingJoin
+          requireIdentity(t('Deine Crew sieht dich mit diesem Namen.'), async () => {
+            setBusy(true)
+            try { await joinCrew(code) } finally { setBusy(false) }
+          })
+        }}>{t('Beitreten')}</button>}
+        <button className="btn ghost" disabled={busy} onClick={() => set('pendingJoin', null)}>{t('Ignorieren')}</button>
+      </div>
+    </section>
+  )
 }
 
 function CrewHome() {
@@ -48,6 +77,7 @@ function CrewHome() {
   return (
     <main className="screen" ref={ref}>
       <div className="stack">
+        <InvitationCard />
         {!guest.nickname && (
           <motion.button {...stagger(0)} className="alert info" onClick={() => requireIdentity(t('Deine Crew sieht dich mit diesem Namen.'), () => {})}>
             <span className="grow">
@@ -341,6 +371,7 @@ function CrewPending({ name }: { name: string }) {
   return (
     <main className="screen">
       <div className="stack">
+        <InvitationCard />
         <motion.div {...stagger(0)} className="hero">
           <span className="label next">{t('Crew')}</span>
           <h1>{t('Anfrage gesendet')}</h1>
@@ -358,9 +389,10 @@ function CrewPending({ name }: { name: string }) {
 }
 
 function CrewOnboarding() {
-  const { createCrew, joinCrew, requireIdentity, pendingJoin, set } = useApp()
+  const { createCrew, joinCrew, requireIdentity, pendingJoin } = useApp()
   const [name, setName] = useState('')
   const [code, setCode] = useState(pendingJoin ?? '')
+  useEffect(() => { if (pendingJoin) setCode(pendingJoin) }, [pendingJoin])
   const [busy, setBusy] = useState(false)
   const run = (fn: () => Promise<void>) =>
     requireIdentity(t('Deine Crew sieht dich mit diesem Namen.'), async () => {
@@ -377,20 +409,7 @@ function CrewOnboarding() {
           <p className="meta">{t('Seht, wer wo ist, plant Meetups und schreibt euch – ohne Account, ohne E-Mail.')}</p>
         </motion.div>
 
-        {pendingJoin && (
-          <motion.section {...stagger(1)} className="card">
-            <span className="label next">{t('Einladung')}</span>
-            <div style={{ fontWeight: 600, fontSize: 17, margin: '6px 0 14px' }}>{t('Du wurdest in eine Crew eingeladen')}</div>
-            <div className="row" style={{ gap: 8 }}>
-              <button className="btn primary" disabled={busy} onClick={() => run(() => joinCrew(pendingJoin))}>
-                {t('Beitreten')}
-              </button>
-              <button className="btn ghost" onClick={() => set('pendingJoin', null)}>
-                {t('Ignorieren')}
-              </button>
-            </div>
-          </motion.section>
-        )}
+        <InvitationCard />
 
         <motion.form
           {...stagger(2)}

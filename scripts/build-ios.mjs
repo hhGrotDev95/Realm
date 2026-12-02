@@ -1,13 +1,16 @@
 import { execFileSync } from 'node:child_process'
-import { writeFile } from 'node:fs/promises'
+import { readFile, writeFile } from 'node:fs/promises'
 import { fileURLToPath } from 'node:url'
 import { build, loadEnv } from 'vite'
-import { nativeBuildConfig } from './ios-config.mjs'
+import { assertNativeLinkConfig, nativeBuildConfig } from './ios-config.mjs'
 
 const root = fileURLToPath(new URL('../', import.meta.url))
 // Reuse Realm staging, but keep native output separate from the website's dist/.
 const mode = 'staging'
 const { apiUrl, publicAppUrl } = nativeBuildConfig({ ...loadEnv(mode, root, 'VITE_'), ...process.env })
+assertNativeLinkConfig(publicAppUrl,
+  await readFile(new URL('../ios/App/App/Info.plist', import.meta.url), 'utf8'),
+  await readFile(new URL('../ios/App/App/App.entitlements', import.meta.url), 'utf8'))
 const commit = execFileSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).trim()
 const dirty = !!execFileSync('git', ['status', '--porcelain'], { cwd: root, encoding: 'utf8' }).trim()
 await build({

@@ -1,4 +1,10 @@
 export const EN_CORE: Record<string, string> = {
+  "Zurück zum letzten Festival": "Back to the last festival",
+  "Festivalwechsel nicht möglich: Deine Änderungen konnten nicht gespeichert werden. Öffne den Einladungslink später erneut.": "Cannot switch festivals: your changes could not be saved. Open the invitation link again later.",
+  "Crew-Einladungen sind für dieses Festival deaktiviert.": "Crew invitations are disabled for this festival.",
+  "Du bist bereits in dieser Crew.": "You are already in this crew.",
+  "Verlasse zuerst deine aktuelle Crew oder ziehe deine offene Anfrage zurück, um dieser Einladung beizutreten.": "Leave your current crew or withdraw your pending request before joining this invitation.",
+  "Die Einladung bleibt gespeichert. Zum Beitreten brauchst du eine Verbindung.": "Your invitation is saved. You need a connection to join.",
   "Home": "Home",
   "Line-up": "Line-up",
   "Map": "Map",

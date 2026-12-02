@@ -1192,6 +1192,7 @@ try {
     await visitor.getByText('Ausgeblendet – von mehreren gemeldet').waitFor({ timeout: 15000 })
     if (await visitor.getByText('Billige Tickets').count()) throw new Error('hidden spam still visible')
     await visitor.keyboard.press('Escape')
+    if (new URL(org.url()).searchParams.get('f') !== 'testwiese-festival') throw new Error('console selection missing from URL before reload')
     await org.reload()
     await org.getByRole('tab', { name: 'Chat-Moderation' }).click()
     const row = org.locator('.list-item', { hasText: 'Billige Tickets' })

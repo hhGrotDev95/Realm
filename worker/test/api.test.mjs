@@ -20,7 +20,7 @@ await run([
   'd1', 'execute', 'realm', '--local', '--persist-to', persist, '--command',
   "INSERT INTO festivals (id, slug, name, status, created_at, updated_at) VALUES ('fdraft', 'geheim', 'Geheimfestival', 'draft', 0, 0), ('farch', 'vorbei', 'Vorbei Fest', 'archived', 0, 0)",
 ])
-const server = spawn('npx', ['wrangler', 'dev', '--local', '--port', String(PORT), '--persist-to', persist, '--var', 'ADMIN_TOKEN:test-admin-token', '--var', 'ALLOWED_ORIGINS:https://realm.app,capacitor://localhost', '--test-scheduled'], { stdio: 'ignore', detached: true })
+const server = spawn('npx', ['wrangler', 'dev', '--local', '--port', String(PORT), '--persist-to', persist, '--var', 'ADMIN_TOKEN:test-admin-token', '--var', 'ALLOWED_ORIGINS:https://realm.app,capacitor://localhost', '--var', 'APP_LINKS_APP_ID:WWD3BX28GT.app.realm.festival', '--test-scheduled'], { stdio: 'ignore', detached: true })
 
 for (let i = 0; ; i++) {
   try {
@@ -65,6 +65,31 @@ const test = async (name, fn) => {
 }
 
 try {
+  await test('serves public AASA JSON with invite-only app link scope', async () => {
+    const get = await fetch(BASE + '/.well-known/apple-app-site-association')
+    assert.equal(get.status, 200)
+    assert.match(get.headers.get('content-type') ?? '', /^application\/json/)
+    assert.equal(get.headers.get('location'), null)
+    assert.match(get.headers.get('cache-control') ?? '', /public/)
+    const body = await get.text()
+    assert.deepEqual(JSON.parse(body), {
+      applinks: {
+        details: [{
+          appIDs: ['WWD3BX28GT.app.realm.festival'],
+          components: [
+            { '#': '?*', exclude: true },
+            { '/': '/', '?': { f: '??*', join: '????-????' } },
+          ],
+        }],
+      },
+    })
+    const head = await fetch(BASE + '/.well-known/apple-app-site-association', { method: 'HEAD' })
+    assert.equal(head.status, 200)
+    assert.equal(await head.text(), '')
+    // The local HTTP runtime may stream GET without Content-Length; HEAD describes its body.
+    assert.equal(head.headers.get('content-length'), String(Buffer.byteLength(body)))
+  })
+
   let lea, ben, crew
 
   await test('legal texts (Welle 7): platform and festival, in the festival document; going live needs them', async () => {

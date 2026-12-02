@@ -26,10 +26,11 @@ preview_urls = false
 [env.staging.assets]
 directory = "../dist"
 not_found_handling = "single-page-application"
-run_worker_first = ["/api/*"]
+run_worker_first = ["/api/*", "/.well-known/apple-app-site-association"]
 
 [env.staging.vars]
 ALLOWED_ORIGINS = "https://realm-staging.heidlhannes95.workers.dev,capacitor://localhost"
+APP_LINKS_APP_ID = "WWD3BX28GT.app.realm.festival"
 
 [[env.staging.d1_databases]]
 binding = "DB"

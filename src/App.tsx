@@ -66,7 +66,7 @@ export function AppBar({ floating }: { floating?: boolean }) {
 }
 
 export default function App() {
-  const { tab, setTab, toastMsg, meetups, declined, now, phase, sheet, closeSheet, outbox, netOnline, online } = useApp()
+  const { tab, setTab, toastMsg, meetups, declined, now, phase, sheet, closeSheet, outbox, netOnline, online, pendingJoin, set } = useApp()
   useEffect(() => {
     const h = (e: KeyboardEvent) => e.key === 'Escape' && closeSheet()
     window.addEventListener('keydown', h)
@@ -87,6 +87,10 @@ export default function App() {
           </div>
         )}
         {tab !== 'map' && <AppBar />}
+        {pendingJoin && !on('crew') && <div className="card" role="status">
+          <p>{t('Crew-Einladungen sind für dieses Festival deaktiviert.')}</p>
+          <button className="btn ghost" onClick={() => set('pendingJoin', null)}>{t('Ignorieren')}</button>
+        </div>}
         {/* enter-only transition: exit animations could stall while live data re-renders the old tab */}
         <motion.div
             key={tab}

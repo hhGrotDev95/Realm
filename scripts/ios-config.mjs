@@ -11,3 +11,13 @@ export function nativeBuildConfig(env) {
   }
   return { apiUrl: origin('VITE_API_URL'), publicAppUrl: origin('VITE_PUBLIC_APP_URL') }
 }
+
+/** Fail the build if shared URLs and the signed/native association point to different hosts. */
+export function assertNativeLinkConfig(publicAppUrl, infoPlist, entitlements) {
+  const nativeOrigins = [...infoPlist.matchAll(/<key>RealmUniversalLinkOrigin<\/key>\s*<string>([^<]+)<\/string>/g)]
+  const domains = [...entitlements.matchAll(/<string>applinks:([^<]+)<\/string>/g)]
+  if (nativeOrigins.length !== 1 || domains.length !== 1 || nativeOrigins[0][1] !== publicAppUrl ||
+      domains[0][1] !== new URL(publicAppUrl).host) {
+    throw new Error('Public invitation URL, native link origin and associated domain must match')
+  }
+}
