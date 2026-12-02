@@ -5,6 +5,7 @@ import { checkBrand, HEX } from '../../src/theme/contrast'
 import { powBits, verify } from '../../src/pow'
 import { MAX_END, MAX_START, validTimeZone } from '../../src/festivalTime'
 import { checkPassword, checkTotp, hashPassword, newTotpSecret } from './accounts'
+import { APP_LINKS_PATH, appLinksResponse } from './appLinks'
 import { HttpError, normalizeCode, randomCode, randomId, randomToken, sha256, v } from './util'
 
 export interface Env {
@@ -12,6 +13,7 @@ export interface Env {
   ALLOWED_ORIGINS: string
   /** Organizer secret (`wrangler secret put ADMIN_TOKEN`); admin routes are disabled without it. */
   ADMIN_TOKEN?: string
+  APP_LINKS_APP_ID?: string
 }
 
 type Guest = { id: string; nickname: string | null; color: string }
@@ -101,6 +103,8 @@ const REPORT_MAX_LIFE = 4 * 60 * MIN
 const SEVERITIES = ['info', 'warning'] as const
 
 const app = new Hono<App>()
+
+app.on(['GET', 'HEAD'], APP_LINKS_PATH, (c) => appLinksResponse(c.env.APP_LINKS_APP_ID, c.req.method))
 
 app.use('/api/*', async (c, next) => {
   const allowed = c.env.ALLOWED_ORIGINS.split(',').map((s) => s.trim())

@@ -79,6 +79,9 @@ jobs:
       - name: Verify deployment and source commit
         if: steps.current.outputs.deploy == 'true'
         run: npm run check:staging -- https://realm-staging.heidlhannes95.workers.dev "$(git rev-parse HEAD)"
+      - name: Verify iPhone app association
+        if: steps.current.outputs.deploy == 'true'
+        run: npm run check:app-links -- https://realm-staging.heidlhannes95.workers.dev WWD3BX28GT.app.realm.festival
       - name: Preview links
         if: steps.current.outputs.deploy == 'true'
         run: |

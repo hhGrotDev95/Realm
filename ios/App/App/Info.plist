@@ -22,6 +22,8 @@
 	<string>$(MARKETING_VERSION)</string>
 	<key>CFBundleVersion</key>
 	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>RealmUniversalLinkOrigin</key>
+	<string>https://realm-staging.heidlhannes95.workers.dev</string>
 	<key>LSRequiresIPhoneOS</key>
 	<true/>
 	<!-- Current crypto inventory and owner confirmation: docs/APP_STORE_CONNECT.md. -->

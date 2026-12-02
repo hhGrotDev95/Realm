@@ -12,7 +12,7 @@
     "migrate:staging": "wrangler d1 migrations apply realm-staging --env staging --remote",
     "deploy:staging": "wrangler deploy --env staging --upload-source-maps=false",
     "typecheck": "tsc -p .",
-    "test": "node test/api.test.mjs && node test/migration.test.mjs",
+    "test": "node --experimental-strip-types --no-warnings test/appLinks.test.mts && node test/api.test.mjs && node test/migration.test.mjs",
     "announce": "node scripts/announce.mjs"
   },
   "dependencies": {

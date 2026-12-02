@@ -5,6 +5,8 @@ import { mergeConfirmedChat, mergeOutbox } from './outboxMerge'
 import { api, ApiError, execute, online, opId, privacyKey, retryable, setToken, type Announcement, type CrewState, type OutboxOp, type RemoteReport, type Session } from './api'
 import { lang, t } from './i18n'
 import { isNativeApp, publicAppUrl } from './platform'
+import { invitationCodeFromSearch, invitationPath, type Invitation } from './invitations'
+import { subscribeInvitations } from './nativeInvitations'
 import { clearSecureSessions, commitSession, hydrateSession, nativeSessionCredentials, serializeSession } from './secureSession'
 import { ageSince } from './aging'
 import { pollDelay, POLL_ACTIVE_MS } from './sync'
@@ -149,10 +151,9 @@ function load(): Persisted {
     if (raw) state = hydrateSession(key, fromStorage(raw, state))
   } catch {}
   // invite links: /?join=ABCD-EFGH
-  const join = new URLSearchParams(location.search).get('join')
+  const join = invitationCodeFromSearch(location.search, FESTIVAL.slug)
   if (join) {
     state.pendingJoin = join
-    history.replaceState(null, '', location.pathname)
   }
   if (state.session) setToken(state.session.token)
   return state
@@ -309,7 +310,16 @@ export function AppProvider({ children }: { children: ReactNode }) {
       throw e
     }
   }
-  const [tab, setTabRaw] = useState<Tab>('home')
+  const [tab, setTabRaw] = useState<Tab>(() => s.pendingJoin && on('crew') ? 'crew' : 'home')
+  const [incomingInvitation, setIncomingInvitation] = useState<Invitation | null>(null)
+  useEffect(() => {
+    return subscribeInvitations(invitation => {
+      // Cancel consent attached to the superseded invitation, even during an async identity save.
+      pending.current = null
+      identityActionRevision.current++
+      setIncomingInvitation(invitation)
+    })
+  }, [])
   const [stack, setStack] = useState<SheetState[]>([])
   const [toastMsg, setToast] = useState<Ctx['toastMsg']>(null)
   const [focusPoi, setFocusPoi] = useState<string | null>(null)
@@ -328,6 +338,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     return () => window.clearInterval(id)
   }, [s.clockMode])
   const pending = useRef<(() => void) | null>(null)
+  const identityActionRevision = useRef(0)
   const toastTimer = useRef<number>(0)
 
   const toast: Ctx['toast'] = useCallback((msg, action) => {
@@ -347,7 +358,15 @@ export function AppProvider({ children }: { children: ReactNode }) {
     written.current = value
     const ls = storage()
     const res = ls ? save(ls, storageKey(), value, { evictable: () => otherBundleKeys(ls, FESTIVAL.slug), slim: () => serializeSession(slimmed(s)) }) : 'failed'
-    if (res !== 'failed') saveWarned.current = false
+    if (res !== 'failed') {
+      saveWarned.current = false
+      // Keep the festival selector; remove the invitation only after it has been saved.
+      if (s.pendingJoin && invitationCodeFromSearch(location.search, FESTIVAL.slug) === s.pendingJoin) {
+        const url = new URL(location.href)
+        url.searchParams.delete('join')
+        history.replaceState(null, '', url.pathname + url.search + url.hash)
+      }
+    }
     else if (!saveWarned.current) {
       saveWarned.current = true
       toast(t('Speicher des Geräts voll oder gesperrt – Änderungen gehen beim Schließen verloren'))
@@ -473,6 +492,33 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const sRef = useRef(s)
   sRef.current = s
+  useEffect(() => {
+    if (!incomingInvitation) return
+    if (sessionFailure) {
+      // Reboot the fail-closed session screen with the latest URL intact for a later retry.
+      location.assign(invitationPath(incomingInvitation))
+      return
+    }
+    if (authBusy || authLock.current) return
+    if (incomingInvitation.festival === FESTIVAL.slug) {
+      setS(p => ({ ...p, pendingJoin: incomingInvitation.code }))
+      setTabRaw(on('crew') ? 'crew' : 'home')
+      setStack([])
+      setIncomingInvitation(null)
+      return
+    }
+    // A tenant switch reloads the bundled app. Persist the current tenant first, including
+    // its outbox, but never move its credentials or state to the invited festival.
+    const ls = storage()
+    const value = serializeSession(sRef.current)
+    const result = ls ? save(ls, storageKey(), value, { evictable: () => otherBundleKeys(ls, FESTIVAL.slug), slim: () => serializeSession(slimmed(sRef.current)) }) : 'failed'
+    if (result === 'failed') {
+      toast(t('Festivalwechsel nicht möglich: Deine Änderungen konnten nicht gespeichert werden. Öffne den Einladungslink später erneut.'))
+      setIncomingInvitation(null)
+      return
+    }
+    location.assign(invitationPath(incomingInvitation))
+  }, [incomingInvitation, authBusy, sessionFailure, toast])
 
   const [netOnline, setNetOnline] = useState(() => navigator.onLine)
   const flushing = useRef(false)
@@ -757,7 +803,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const openSheet = useCallback((sh: SheetState) => setStack((st) => (!sh || JSON.stringify(st[st.length - 1]) === JSON.stringify(sh) ? st : [...st, sh])), [])
   const closeSheet = useCallback(() => {
     // Cancelling identity must also cancel the action it was requested for.
-    if (stack[stack.length - 1]?.kind === 'identity') pending.current = null
+    if (stack[stack.length - 1]?.kind === 'identity') {
+      pending.current = null
+      identityActionRevision.current++
+    }
     setStack((st) => st.slice(0, -1))
   }, [stack])
 
@@ -774,6 +823,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       if (authLock.current) return
       if (s.signedOut) { openSheet({ kind: 'restore' }); return }
       if (s.guest.nickname && (!online || s.session)) return then()
+      identityActionRevision.current++
       pending.current = then
       setStack((st) => [...st, { kind: 'identity', reason }])
     }
@@ -937,10 +987,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
         }
       },
       joinCrew: async (code) => {
+        const ownerToken = sRef.current.session?.token
+        const epoch = authEpoch.current
         try {
           const c = await api.joinCrew(code)
-          setS((p) => ({ ...p, crewRef: c, pendingJoin: null }))
-          sRef.current = { ...sRef.current, crewRef: c }
+          if (authLock.current || authEpoch.current !== epoch || sRef.current.session?.token !== ownerToken) return
+          setS((p) => ({ ...p, crewRef: c, pendingJoin: p.pendingJoin === code ? null : p.pendingJoin }))
+          sRef.current = { ...sRef.current, crewRef: c, pendingJoin: sRef.current.pendingJoin === code ? null : sRef.current.pendingJoin }
           await refresh()
           toast(c.pending ? t('Anfrage gesendet – wer „{name}“ verantwortet, gibt dich frei', { name: c.name }) : t('Willkommen bei „{name}“', { name: c.name }))
         } catch (e) {
@@ -1138,6 +1191,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       },
       setPhase: (phase) => setS((p) => ({ ...p, phase, clockMode: 'demo' })),
       setNickname: async (nickname, color) => {
+        const actionRevision = identityActionRevision.current
+        const action = pending.current
         if (online) {
           try {
             if (s.session) await api.updateMe(nickname, color)
@@ -1147,12 +1202,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
           }
         }
         setS((p) => ({ ...p, guest: { ...p.guest, nickname, color } }))
-        const fn = pending.current
+        if (actionRevision !== identityActionRevision.current) return
         pending.current = null
         setStack((st) => st.filter((x) => x?.kind !== 'identity'))
-        if (fn) {
+        if (action) {
           const token = sRef.current.session?.token
-          setTimeout(() => { if (!authLock.current && !sRef.current.signedOut && sRef.current.session?.token === token) fn() }, 280)
+          setTimeout(() => {
+            if (identityActionRevision.current === actionRevision && !authLock.current && !sRef.current.signedOut && sRef.current.session?.token === token) action()
+          }, 280)
         }
       },
       secure: async (how) => {

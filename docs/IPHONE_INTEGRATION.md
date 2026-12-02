@@ -494,3 +494,12 @@ Speichern nach Flugmodus/WLAN aus und App-Neuöffnung sowie Plan-Dateiexport als
 `.ics` über „In Dateien sichern“. Das Netz ist wiederhergestellt. Alarmzustellung,
 Planimport in einen Kalender, Simulator-UI und iOS-16.4-Laufzeit bleiben unbestätigt.
 A2b/B4 bleiben offen. Als Nächstes folgen Universal Links und native Erinnerungen.
+
+
+### Einladungslinks · Build 9 vorbereitet
+
+Der native Link-Einstieg und das serverseitige AASA-Dokument sind implementiert;
+[UNIVERSAL_LINKS.md](UNIVERSAL_LINKS.md) beschreibt Hosts, Einmalverarbeitung,
+Festival-/Sitzungsgrenzen und den Geräteablauf. Build 8 enthält dies noch nicht.
+Kompilierung und simulierte Bridge-Fälle ersetzen weder die Signierungs- und
+Domain-Aktivierung noch den TestFlight-Gerätenachweis.

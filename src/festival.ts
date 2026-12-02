@@ -26,15 +26,18 @@ const safe = <T,>(fn: () => T, fallback: T): T => {
 export function currentSlug(): string {
   const fromUrl = new URLSearchParams(location.search).get('f')
   if (fromUrl && /^[a-z0-9-]{2,40}$/.test(fromUrl)) {
-    safe(() => localStorage.setItem(PICK_KEY, fromUrl), undefined)
     return fromUrl
   }
   return safe(() => localStorage.getItem(PICK_KEY), null) || DEFAULT_FESTIVAL
 }
 
 export function switchFestival(slug: string) {
-  safe(() => localStorage.setItem(PICK_KEY, slug), undefined)
   location.href = `${location.pathname}?f=${encodeURIComponent(slug)}`
+}
+
+export function previousFestivalSlug(): string | null {
+  const saved = safe(() => localStorage.getItem(PICK_KEY), null) || DEFAULT_FESTIVAL
+  return /^[a-z0-9-]{2,40}$/.test(saved) && saved !== currentSlug() ? saved : null
 }
 
 /** Guards the cache against partial or foreign documents. */
@@ -46,7 +49,7 @@ const isBundle = (b: unknown): b is FestivalBundle => {
 /** The published festival from the server, also kept as the offline copy. */
 async function fetchBundle(slug: string) {
   const b = await api.festival(slug)
-  if (!isBundle(b)) throw new Error(t('Festivaldaten unvollständig'))
+  if (!isBundle(b) || b.festival.slug !== slug) throw new Error(t('Festivaldaten unvollständig'))
   safe(() => localStorage.setItem(bundleKey(slug), JSON.stringify(b)), undefined)
   return b
 }
@@ -92,6 +95,7 @@ export async function bootFestival(): Promise<BootResult> {
   const cached = isBundle(stored) && stored.festival.slug === slug ? stored : null
   const fetchFresh = () => fetchBundle(slug)
   if (cached) {
+    safe(() => localStorage.setItem(PICK_KEY, slug), undefined)
     loadFestivalBundle(cached)
     const fresh = fetchFresh().then(
       (b) => {
@@ -105,6 +109,7 @@ export async function bootFestival(): Promise<BootResult> {
   }
   try {
     loadFestivalBundle(await fetchFresh())
+    safe(() => localStorage.setItem(PICK_KEY, slug), undefined)
     return { ok: true, fresh: Promise.resolve(false) }
   } catch (e) {
     return { ok: false, error: e instanceof Error ? e.message : t('Unbekannter Fehler') }

@@ -1,7 +1,7 @@
 {
   "projectName": "Realm · Winter 2027",
   "reviewedAt": "2026-12-02",
-  "reviewedHandoff": "## Kalender-Nachprüfung und aktueller CI-Nachweis (02.12.2026, Codex)",
+  "reviewedHandoff": "## Native Einladungslinks und Festivalwechsel (02.12.2026, Codex)",
   "releaseDate": "2027-01-22",
   "reviewedGateStates": {
     "A1": false,
@@ -42,9 +42,9 @@
   ],
   "nextActions": [
     {
-      "title": "Einladungslinks direkt in Realm öffnen",
-      "text": "Universal Links für den Staging-Host vorbereiten: Domain-Zuordnung, iOS-Berechtigung und Einstieg in das richtige Festival. App-Neustart und bereits geöffnete App getrennt prüfen; Crew-Beitritt weiterhin bewusst bestätigen.",
-      "owner": "Entwicklung"
+      "title": "Direkte Einladungslinks am iPhone aktivieren und prüfen",
+      "text": "Routing, native Bridge und Domain-Dokument sind implementiert. Als Nächstes folgen die finalen Prüfungen, veröffentlichte Domain-Zuordnung und ein passender TestFlight-Build 9. Danach geschlossene und geöffnete App mit zwei Testfestivals prüfen.",
+      "owner": "Entwicklung + Hannes"
     },
     {
       "title": "Native Erinnerungen ergänzen",
@@ -217,9 +217,20 @@
       "url": "https://github.com/hhGrotDev95/Realm/blob/codex/realm-calendar-prep/docs/APP_STORE_CONNECT.md",
       "description": "Geprüfter Zugang, einmaliger App-Eintrag und Ablauf künftiger Build-Uploads.",
       "group": "Dokumentation"
+    },
+    {
+      "label": "Native Einladungslinks",
+      "url": "https://github.com/hhGrotDev95/Realm/blob/codex/realm-universal-links/docs/UNIVERSAL_LINKS.md",
+      "description": "Verhalten, Domain-Zuordnung, Prüfungen und verbleibende Aktivierungsschritte.",
+      "group": "Dokumentation"
     }
   ],
   "recent": [
+    {
+      "date": "2026-12-02",
+      "title": "Direkte Einladungslinks im Code vorbereitet",
+      "summary": "Das verlinkte Festival und die Crew-Einladung werden vor dem bewussten Beitritt geöffnet. Neue Links ersetzen keine frühere Zustimmung; Festivaldaten bleiben getrennt. Build 9 ist vorbereitet, echte iPhone-Aktivierung und Veröffentlichung stehen noch aus."
+    },
     {
       "date": "2026-12-02",
       "title": "Build 8: Kalender online und offline geprüft",
@@ -279,7 +290,7 @@
     "A2b": {
       "state": "in-progress",
       "owner": "Entwicklung",
-      "note": "Build 8 über TestFlight installiert. Laut Hannes Daten erhalten, Einzelact-Editor mit Speichern, Abbruch/Wiederöffnung, Offline-Speichern nach App-Neuöffnung und Plan-Datei bestanden. Universal Links, native Erinnerungen und weitere B4-Fälle offen. Simulator-UI-Lauf nicht vollständig belegt."
+      "note": "Build 8 bleibt der bestätigte TestFlight-Stand einschließlich Kalender-/Offline-Teilprüfung. Universal Links sind für Build 9 implementiert, aber Domain-Aktivierung und echte Cold-/Warm-Gerätetests noch offen. Native Erinnerungen, Simulator-UI und weitere B4-Fälle fehlen weiterhin."
     },
     "A3": {
       "state": "blocked",

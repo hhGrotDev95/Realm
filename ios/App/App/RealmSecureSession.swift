@@ -6,6 +6,7 @@ class RealmBridgeViewController: CAPBridgeViewController {
     private var auditTimer: Timer?
     #endif
     override func capacitorDidLoad() {
+        bridge?.registerPluginInstance(RealmAppLinksPlugin())
         bridge?.registerPluginInstance(RealmSecureSessionPlugin())
         bridge?.registerPluginInstance(RealmCalendarExportPlugin())
         #if DEBUG
