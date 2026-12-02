@@ -1,7 +1,7 @@
 {
   "projectName": "Realm · Winter 2027",
   "reviewedAt": "2026-12-03",
-  "reviewedHandoff": "## Admin-Bedienung und sichere Bearbeitungsabläufe (03.12.2026, Codex)",
+  "reviewedHandoff": "## Festivalposition und Wegeplanung im Adminportal (03.12.2026, Codex)",
   "releaseDate": "2027-01-22",
   "reviewedGateStates": {
     "A1": false,
@@ -58,8 +58,13 @@
     },
     {
       "title": "Admin-Bedienpaket prüfen und getrennt übernehmen",
-      "text": "Übersicht, Entwurfsschutz, getrennte Rechtstexte und Importprüfung sind vorbereitet. PR-CI und Review abschließen; beim Zusammenführen die parallelen Statusnachträge erhalten. Versionskonflikte zwischen mehreren Admins bleiben ein nächstes Paket.",
+      "text": "Übersicht, Entwurfsschutz, getrennte Rechtstexte und Importprüfung sind in PR #64 vorbereitet und geprüft. Separates Review und Übernahme stehen aus; parallele Statusnachträge erhalten. Versionskonflikte zwischen mehreren Admins bleiben offen.",
       "owner": "Entwicklung"
+    },
+    {
+      "title": "Geländekarte prüfen und bereitstellen",
+      "text": "Festivalposition, Kartenunterlage, Geländegrenzen, Sperren, Wege und Stand-Symbole sind im separaten Admin-Zweig umgesetzt. Browser-CI/Review abschließen, dann Migration und kompatiblen Worker/Web-Stand gemeinsam übernehmen. Echte Gelände- und Wegdaten fehlen; Besucher-GPS ist zurückgestellt.",
+      "owner": "Entwicklung + Hannes"
     }
   ],
   "ownerTasks": [
@@ -234,9 +239,20 @@
       "url": "https://github.com/hhGrotDev95/Realm/blob/codex/realm-admin-editing/docs/ADMIN_EDITING.md",
       "description": "Vorbereitetes Admin-Paket, aktuelle Grenzen und nächste Schritte; noch nicht veröffentlicht.",
       "group": "Dokumentation"
+    },
+    {
+      "label": "Festivalposition und Wegeplanung",
+      "url": "https://github.com/hhGrotDev95/Realm/blob/codex/realm-admin-map/docs/MAP_PLANNING.md",
+      "description": "Bedienung, Wegeprüfung, OSM-Datenfluss und Voraussetzungen für die spätere Veröffentlichung.",
+      "group": "Dokumentation"
     }
   ],
   "recent": [
+    {
+      "date": "2026-12-03",
+      "title": "Kartenplanung im getrennten Admin-Zweig",
+      "summary": "Koordinaten, OpenStreetMap, Umriss, Sperren, explizite Wege/Ortszugänge und Stand-Symbole umgesetzt. Lokale Geometrie-, API-, Migrations-, Admin- und Smoke-Prüfungen bestanden; vollständige Live-Nachprüfung und Browser-CI laufen noch. Noch kein Merge/Deploy oder neuer iPhone-Build."
+    },
     {
       "date": "2026-12-03",
       "title": "Admin-Bedienpaket separat vorbereitet",
@@ -294,7 +310,7 @@
   },
   "web": {
     "label": "Web-Stand separat nachprüfbar",
-    "summary": "Dokumentierter Web-Stand nach den Kalender- und Einladungs-Merges: main 728f8f2d. Der öffentliche Prüfstand wird separat unter /development ausgewiesen. Das neue Admin-Bedienpaket ist ein ungemergter Entwurf und noch nicht auf Staging.",
+    "summary": "Dokumentierter Web-Stand nach den Kalender- und Einladungs-Merges: main 728f8f2d. Der öffentliche Prüfstand wird separat unter /development ausgewiesen. Das neue Admin-Bedienpaket ist ein ungemergter Entwurf und noch nicht auf Staging. Das darauf aufbauende Kartenpaket ist ebenfalls ein separater Entwurf mit einer additiven Datenbankmigration.",
     "url": "https://realm-staging.heidlhannes95.workers.dev/development"
   },
   "gateOverrides": {

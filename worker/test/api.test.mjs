@@ -697,6 +697,31 @@ try {
     assert.equal(cleared.pois.length, after.pois.length)
   })
 
+  await test('map plans: validated atomic review, tenant isolation and legacy invalidation', async () => {
+    const put = body => api('PUT', '/api/admin/festivals/nordlicht/map', 'test-admin-token', body, null)
+    const doc = () => api('GET', '/api/festivals/nordlicht', null, undefined, null).then(r => r.data)
+    const before = await doc(), stages = before.stages.map(({ id, x, y }) => ({ id, x, y }))
+    const pois = [{ id: 'a', cat: 'info', name: 'Alpha', x: 100, y: 200 }, { id: 'b', cat: 'info', name: 'Beta', x: 900, y: 200 }]
+    const plan = { version: 1, verified: true, geo: { lat: 50.1, lng: 14.4, widthMeters: 1000 }, boundary: [{ x: 0, y: 0 }, { x: 1000, y: 0 }, { x: 1000, y: 940 }, { x: 0, y: 940 }], barriers: [[{ x: 500, y: 0 }, { x: 500, y: 600 }]], nodes: [{ id: 'n1', x: 100, y: 200 }, { id: 'n2', x: 100, y: 700 }, { id: 'n3', x: 900, y: 700 }, { id: 'n4', x: 900, y: 200 }], edges: [{ from: 'n1', to: 'n2', blocked: false }, { from: 'n2', to: 'n3', blocked: false }, { from: 'n3', to: 'n4', blocked: false }], access: [{ poi: 'a', node: 'n1' }, { poi: 'b', node: 'n4' }], styles: { a: { icon: 'coffee', color: '#000000' } } }
+    assert.equal((await put({ mapPlan: plan })).status, 400, 'review needs complete pins')
+    assert.equal((await put({ mapPlan: plan, stages: [...stages, stages[0]], pois })).status, 400)
+    assert.equal((await put({ mapPlan: { ...plan, version: 99 }, stages, pois })).status, 400)
+    const unsafe = { ...plan, edges: [...plan.edges, { from: 'n1', to: 'n4', blocked: false }] }
+    assert.equal((await put({ mapPlan: unsafe, stages, pois })).status, 400, 'wall crossing rejected')
+    assert.deepEqual((await doc()).pois, before.pois, 'rejected writes are atomic')
+    assert.equal((await put({ mapPlan: { ...unsafe, verified: false }, stages, pois })).status, 200, 'incomplete draft is allowed')
+    assert.equal((await put({ mapPlan: plan, stages, pois })).status, 200)
+    assert.deepEqual((await doc()).festival.mapPlan, plan)
+    assert.equal((await api('GET', '/api/festivals/realm-open-air', null)).data.festival.mapPlan, null, 'other festival unchanged')
+    assert.equal((await put({ stages: [stages[0]] })).status, 200)
+    assert.equal((await doc()).festival.mapPlan.verified, false, 'old client position write invalidates review')
+    assert.equal((await put({ mapPlan: plan, stages, pois })).status, 200)
+    assert.equal((await api('PUT', '/api/admin/festivals/nordlicht/stages', 'test-admin-token', { stages: before.stages }, null)).status, 200)
+    assert.equal((await doc()).festival.mapPlan.verified, false, 'stage editor invalidates review')
+    assert.equal((await put({ mapPlan: null, stages, pois: before.pois.filter(p => p.cat !== 'stage') })).status, 200)
+    assert.equal((await doc()).festival.mapPlan, null)
+  })
+
   await test('analytics: plan interest, community counts and FAQ-bot gaps – aggregated, small groups withheld', async () => {
     const A = 'test-admin-token'
     const N = 'nordlicht'

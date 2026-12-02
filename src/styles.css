@@ -571,3 +571,19 @@ select.field { appearance: none; }
   .admin-bar > button { grid-column: 2; justify-self: end; }
   .admin-main > .row > .admin-field { flex-basis: 100%; max-width: none !important; }
 }
+
+/* Map planning workspace: keep the canvas usable while the inspector scrolls independently. */
+.map-workbench { display: grid; gap: 16px; }
+.map-workbench-grid { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; align-items: start; }
+.map-editor-toolbar { display: flex; gap: 7px; flex-wrap: wrap; }
+.map-editor-surface { min-width: 0; position: sticky; top: 16px; }
+.map-editor-surface .map-editor-canvas { width: 100%; aspect-ratio: 1000 / 940; height: auto; overflow: hidden; touch-action: none; }
+.map-place-list { max-height: 260px; overflow: auto; margin-bottom: 12px; }
+.map-place-list button { width: 100%; text-align: left; gap: 8px; }
+.map-edge-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; border-bottom: 1px solid var(--line); padding: 7px 0; }
+.map-review-issues { border-left: 3px solid var(--warn); padding: 10px 14px; background: var(--bg-elev); border-radius: 8px; }
+.map-attribution { padding: 6px 8px; background: #17171d; color: #eee; font-size: 11px; line-height: 1.5; }
+.map-attribution a { color: #c4b5fd; text-decoration: underline; }
+.visitor-map-attribution { position: absolute; z-index: 8; bottom: calc(90px + env(safe-area-inset-bottom)); left: 8px; right: 68px; max-width: 480px; }
+.visitor-map-attribution:has([role=status]) { bottom: calc(98px + env(safe-area-inset-bottom)); }
+@media (max-width: 900px) { .map-workbench-grid { grid-template-columns: 1fr; } .map-editor-surface { position: static; } }

@@ -24,7 +24,7 @@ const deferred = () => { let resolve; const promise = new Promise(r => { resolve
 const errors = []
 const unknown = []
 const makeBundle = (slug, name) => structuredClone({ festival: { ...FESTIVAL, slug, name, status: 'published', modules: { ...FESTIVAL.modules }, updatedAt: 1 }, days: DAYS, stages: STAGES, acts: ACTS.map(({ change, ...act }) => act), pois: POIS, legal: { imprint: 'Festival Impressum', privacy: 'Festival Datenschutz', minAge: 16, platform: { imprint: 'Plattform Impressum', privacy: 'Plattform Datenschutz' } } })
-async function open() {
+async function open(map = false) {
   const context = await browser.newContext({ viewport: { width: 1200, height: 900 }, locale: 'de-DE' })
   context.setDefaultTimeout(10000)
   await context.addInitScript(promiseScrollIntoView)
@@ -34,7 +34,17 @@ async function open() {
     bundles: { 'realm-open-air': makeBundle('realm-open-air', 'Realm Test Nord'), nordlicht: makeBundle('nordlicht', 'Realm Test Süd') },
     faq: [{ id: 'one', question: 'Wo ist Wasser?', answer: 'Am Eingang.', category: 'Service', keywords: '', source: '', status: 'published', sort: 0, updatedAt: 1 }, { id: 'two', question: 'Wann ist Einlass?', answer: 'Ab 16 Uhr.', category: 'Service', keywords: '', source: '', status: 'published', sort: 1, updatedAt: 1 }], changes: [], announcements: [],
   }
-  await context.route(API + '/**', async route => {
+  fixture.tileCalls = []; fixture.tileFail = false
+  await context.route('https://tile.openstreetmap.org/**', route => {
+    fixture.tileCalls.push(route.request().url())
+    return fixture.tileFail ? route.abort('failed') : route.fulfill({ contentType: 'image/png', body: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64') })
+  })
+  if (map) {
+    const bundle = fixture.bundles['realm-open-air']
+    bundle.stages = []; bundle.acts = []; bundle.festival.siteMap = null; bundle.festival.mapPlan = null
+    bundle.pois = [{ id: 'a', cat: 'info', name: 'Alpha', detail: '', important: true, x: 100, y: 200 }, { id: 'b', cat: 'info', name: 'Beta', detail: '', important: true, x: 900, y: 200 }]
+  }
+  await context.route(API + '/**' , async route => {
     const request = route.request(), path = new URL(request.url()).pathname, method = request.method()
     const body = request.postDataJSON() ?? null, slug = request.headers()['x-festival'] ?? 'realm-open-air'
     fixture.calls.push({ path, method, body, slug })
@@ -63,7 +73,7 @@ async function open() {
     if (path.endsWith('/legal')) { Object.assign(fixture.bundles[slug].legal, body); return send(body) }
     if (path.endsWith('/faq') && method === 'GET') return send(fixture.faq)
     if (path.includes('/faq/') && method === 'PUT') { fixture.faq = fixture.faq.map(f => f.id === body.id ? body : f); return send(body) }
-    if (path.endsWith('/map')) return send({ stages: STAGES.length, pois: POIS.length })
+    if (path.endsWith('/map')) { const b = fixture.bundles[slug]; b.festival.mapPlan = body.mapPlan; if (body.siteMap !== undefined) b.festival.siteMap = body.siteMap; b.pois = [...body.pois, ...b.pois.filter(p => p.cat === 'stage')]; return send({ stages: body.stages.length, pois: body.pois.length }) }
     if (path.endsWith('/import')) return send({ dryRun: body.dryRun, mode: body.mode, written: !body.dryRun, summary: { rows: body.rows.length, created: 1, updated: 0, unchanged: 0, removed: 0, stagesCreated: 0 }, errors: [], warnings: [] })
     if (path.startsWith('/api/admin/timetable/')) { const actId = path.split('/').pop(); fixture.changes = [{ ...body, actId, start: body.start ?? null, end: body.end ?? null, stage: body.stage ?? null }]; return send(fixture.changes[0]) }
     unknown.push(`${method} ${path}`)
@@ -85,9 +95,10 @@ async function decision(page, action, accept) {
   await Promise.all([action(), next])
 }
 const hasUnloadWarning = page => page.evaluate(() => !window.dispatchEvent(new Event('beforeunload', { cancelable: true })))
-const step = async (label, run) => {
+const step = async (label, run, map = false) => {
+  if (process.env.ADMIN_CASE && !label.includes(process.env.ADMIN_CASE)) return
   console.log('→', label)
-  const env = await open()
+  const env = await open(map)
   try { await run(env); console.log('✓', label) } catch (error) { console.error(error); throw error } finally { await env.context.close() }
 }
 try {
@@ -228,6 +239,102 @@ try {
     assert.equal(await page.getByRole('button', { name: /– importieren/ }).count(), 0)
     assert.ok(fixture.calls.filter(c => c.path.endsWith('/import')).every(c => c.body.dryRun))
   })
+  await step('map: location, drawing, safe detour, icons, failed save and durable review', async ({ page, fixture }) => {
+    await tab(page, 'Karte')
+    assert.equal(fixture.tileCalls.length, 0)
+    assert.equal(await page.getByRole('button', { name: 'OpenStreetMap laden', exact: true }).isDisabled(), true)
+    await page.getByLabel('Koordinaten oder Kartenlink').fill('https://www.google.com/maps/@50.1,14.4,16z')
+    await page.getByRole('button', { name: 'Koordinaten auslesen' }).click()
+    assert.equal(await page.getByLabel('Breitengrad', { exact: true }).inputValue(), '50.1')
+    await page.getByRole('button', { name: 'Standort übernehmen' }).click()
+    await page.getByRole('link', { name: 'OpenStreetMap', exact: true }).waitFor()
+    await page.waitForFunction(() => document.querySelectorAll('[data-testid="map-tiles"] image').length > 0)
+    assert.ok(fixture.tileCalls.length > 0 && fixture.tileCalls.length < 50)
+    const at = async (x, y) => {
+      const canvas = page.getByLabel('Karte bearbeiten', { exact: true }); await canvas.scrollIntoViewIfNeeded()
+      const screen = await canvas.evaluate((svg, { x, y }) => { const p = new DOMPoint(x, y).matrixTransform(svg.getScreenCTM()); return { x: p.x, y: p.y } }, { x, y })
+      await page.mouse.click(screen.x, screen.y)
+    }
+    await page.getByRole('button', { name: 'Gelände umranden', exact: true }).click()
+    for (const [x, y] of [[10, 10], [990, 10], [990, 930], [10, 930]]) await at(x, y)
+    assert.equal(await page.getByRole('button', { name: /^Geländeecke \d/ }).count(), 4)
+    await page.getByRole('button', { name: 'Wand / Sperre zeichnen', exact: true }).click()
+    await at(500, 20); await at(500, 600)
+    await page.getByRole('button', { name: 'Wegpunkte verbinden', exact: true }).click()
+    for (const [x, y] of [[150, 200], [150, 700], [850, 700], [850, 200]]) await at(x, y)
+    assert.equal(await page.getByRole('button', { name: /^Wegpunkt w/ }).count(), 4)
+    const choose = async name => page.locator('.map-place-list').getByRole('button', { name: new RegExp(name) }).click()
+    await choose('Alpha'); await page.getByLabel('Zugang über Wegpunkt').selectOption('w1')
+    await page.getByLabel('Symbol').selectOption('coffee')
+    await choose('Beta'); await page.getByLabel('Zugang über Wegpunkt').selectOption('w4')
+    await page.getByLabel('Startort').selectOption('a'); await page.getByLabel('Zielort').selectOption('b')
+    await page.getByText('Testweg: 1800 m · ungefähr 26 Min.', { exact: true }).waitFor()
+    assert.equal(await page.getByTestId('route-preview').count(), 1)
+    const reviewed = page.getByLabel('Gelände, Zugänge und offene Wege vor Ort oder anhand eines freigegebenen Plans geprüft.')
+    await reviewed.check()
+    fixture.mode = 'failed'
+    await page.getByRole('button', { name: 'Karte speichern', exact: true }).click()
+    await page.getByText('Speichern fehlgeschlagen', { exact: true }).waitFor()
+    assert.equal(await reviewed.isChecked(), true)
+    assert.equal(await hasUnloadWarning(page), true)
+    fixture.mode = 'ok'
+    await page.getByRole('button', { name: 'Karte speichern', exact: true }).click()
+    await page.getByText('Karte gespeichert', { exact: true }).waitFor()
+    assert.equal(await hasUnloadWarning(page), false)
+    const stored = fixture.bundles['realm-open-air'].festival.mapPlan
+    assert.equal(stored.verified, true); assert.equal(stored.nodes.length, 4); assert.equal(stored.boundary.length, 4)
+    assert.equal(stored.styles.a.icon, 'coffee'); assert.equal(stored.barriers.length, 1)
+    await tab(page, 'Übersicht'); await tab(page, 'Karte')
+    assert.equal(await reviewed.isChecked(), true)
+    await page.getByRole('button', { name: 'Wegpunkt w2 – mit Pfeiltasten verschieben', exact: true }).locator('circle').last().click()
+    await page.getByRole('button', { name: 'w2 nach w3: Weg sperren', exact: true }).click()
+    assert.equal(await reviewed.isChecked(), false)
+    await page.getByLabel('Startort').selectOption('a'); await page.getByLabel('Zielort').selectOption('b')
+    await page.getByText('Kein durchgängiger geprüfter Weg zwischen diesen Orten.', { exact: true }).waitFor()
+    assert.equal(await page.getByTestId('route-preview').count(), 0)
+    await page.getByRole('button', { name: 'Rückgängig', exact: true }).click()
+    await page.getByText('Testweg: 1800 m · ungefähr 26 Min.', { exact: true }).waitFor()
+    await page.getByRole('button', { name: 'Wiederholen', exact: true }).click()
+    assert.equal(await page.getByTestId('route-preview').count(), 0)
+    await page.getByRole('button', { name: 'Rückgängig', exact: true }).click()
+    await page.getByRole('button', { name: 'Wegpunkte verbinden', exact: true }).click()
+    await page.getByRole('button', { name: 'Wegpunkt w1 – mit Pfeiltasten verschieben', exact: true }).locator('circle').last().click()
+    await page.getByRole('button', { name: 'Wegpunkt w4 – mit Pfeiltasten verschieben', exact: true }).locator('circle').last().click()
+    await page.getByText('Eine offene Wegverbindung verlässt das Gelände oder berührt eine Wand/Sperre.', { exact: true }).waitFor()
+    assert.equal(await reviewed.isDisabled(), true)
+    assert.equal(await page.getByTestId('route-preview').count(), 0)
+    await page.getByRole('button', { name: 'Rückgängig', exact: true }).click()
+    await page.getByText('Testweg: 1800 m · ungefähr 26 Min.', { exact: true }).waitFor()
+    await page.getByRole('button', { name: 'Auswählen / Verschieben', exact: true }).click()
+    await page.setViewportSize({ width: 320, height: 740 })
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1))
+    await page.evaluate(() => window.scrollTo(0, 0))
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/admin-map-mobile.png`, fullPage: true })
+    await page.addScriptTag({ path: 'node_modules/axe-core/axe.min.js' })
+    const violations = await page.evaluate(async () => (await axe.run()).violations.filter(v => ['serious', 'critical'].includes(v.impact)).map(v => ({ id: v.id, nodes: v.nodes.map(n => ({ target: n.target, summary: n.failureSummary })) })))
+    assert.deepEqual(violations, [])
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/admin-map-mobile.png`, fullPage: true })
+    await page.setViewportSize({ width: 1400, height: 1100 })
+    await page.getByLabel('Karte bearbeiten', { exact: true }).scrollIntoViewIfNeeded()
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/admin-map-desktop.png` })
+  }, true)
+  await step('map: offline basemap fallback, numeric/keyboard editing and location undo', async ({ page, fixture }) => {
+    await tab(page, 'Karte'); fixture.tileFail = true
+    await page.getByLabel('Breitengrad', { exact: true }).fill('50.1'); await page.getByLabel('Längengrad', { exact: true }).fill('14.4')
+    await page.getByRole('button', { name: 'Standort übernehmen' }).click()
+    await page.getByText('Kartenunterlage nicht erreichbar. Eingezeichnete Orte und Wege bleiben sichtbar.', { exact: true }).waitFor()
+    await page.getByRole('button', { name: 'Rückgängig', exact: true }).click()
+    assert.equal(await page.getByLabel('Breitengrad', { exact: true }).inputValue(), '')
+    await page.getByRole('button', { name: 'Wiederholen', exact: true }).click()
+    assert.equal(await page.getByLabel('Breitengrad', { exact: true }).inputValue(), '50.1')
+    await page.getByRole('button', { name: 'Alpha – mit Pfeiltasten verschieben', exact: true }).press('Shift+ArrowRight')
+    assert.equal(await page.getByLabel('Position X', { exact: true }).inputValue(), '125')
+    await page.getByLabel('Position X', { exact: true }).fill('130')
+    await page.getByRole('button', { name: 'Karte speichern', exact: true }).click()
+    await page.getByText('Karte gespeichert', { exact: true }).waitFor()
+    assert.equal(fixture.bundles['realm-open-air'].pois[0].x, 130)
+    assert.equal(fixture.bundles['realm-open-air'].festival.mapPlan.verified, false)
+  }, true)
   assert.deepEqual(errors, [], 'Browser errors')
   assert.deepEqual(unknown, [], 'Unmocked API calls')
   console.log('Admin editing browser checks passed')

@@ -1042,3 +1042,49 @@ separate nächste Schritte; Development-Build 7 belegt keinen TestFlight-Upload.
   Betreiberentscheidung erforderlich für diese lokale Umsetzung. Nach erfolgreicher
   CI und Review folgt die bewusste Übernahme; Details und nächste Teilpakete in
   [ADMIN_EDITING.md](docs/ADMIN_EDITING.md).
+
+## Festivalposition und Wegeplanung im Adminportal (03.12.2026, Codex)
+
+- **Auftrag und Isolation:** Standort, Kartenunterlage, Geländeumriss, Sperren,
+  verbundene Wegpunkte und Stand-Symbole; Besucher-GPS ausdrücklich zurückgestellt.
+  Eigene Arbeitskopie realm-admin, Branch codex/realm-admin-map auf dem
+  ungemergten Admin-Paket PR #64 (b0d905b7), Ausgangs-main 728f8f2d.
+  iPhone-Arbeitskopie, Signierung, TestFlight und Staging wurden nicht verändert.
+- **Ergebnis:** OpenStreetMap nach bewusster Aktivierung, Koordinaten-/Kartenlink-
+  Eingabe und Maßstab; Polygonumriss, Wände/Sperren, explizite Wegverbindungen und
+  Ortszugänge, Sperren einzelner Verbindungen, 16 Symboloptionen mit Farben,
+  Zoom/Verschieben, Suchliste, numerische/Tastaturpositionierung und Undo/Redo.
+  Entwurfsspeicherung und bewusste Wegefreigabe. Ein Wegpunkt-Klick kann nach einer
+  Neuzeichnung kein zusätzliches Hintergrundelement mehr erzeugen.
+- **Daten und Sicherheit:** Additive Migration 0022, optionales versioniertes
+  mapPlan; gleiche bestehende Pin-Koordinaten und Kategorien. Schema-/Mengenprüfung
+  auch für Entwürfe. Freigaben nur mit vollständigen Orts-/Bühnenpositionen in
+  derselben atomaren Schreiboperation. Offene Segmente und Ortszugänge dürfen keine
+  Sperre berühren und das Gelände auch bei konkaven Umrissen nicht verlassen.
+  Die Besucherkarten-Anbindung zeigt nur geprüfte Netze; fehlende Verbindungen
+  ergeben einen Hinweis statt einer Luftlinienroute. Ältere Karten-Schreibvorgänge,
+  Bühnenpflege, Import und Wiederherstellung entziehen die Freigabe.
+- **Lokale Prüfungen:** Web-/Worker-Typprüfung und Build bestanden; vollständige
+  Unit-/Import-/Native-Mock-/Sitzungskette bestanden. Neue Geometrie- und
+  Kacheltests prüfen Mauerumwege, gesperrte/getrennte Netze, Ortszugänge, konkave
+  Grenzen, Schema und geografische Ausrichtung. 46 API-Tests und Migration über
+  vier alte plus 18 neue Migrationen bestanden, Altdaten erhalten. Zehn vorhandene
+  Admin-Fälle und zwei neue vollständige Kartenabläufe bestanden, einschließlich
+  Speicherausfall, erneutes Laden, Undo/Redo, Kartenladefehler, Tastatur und 320 px
+  ohne schwere/kritische axe-Befunde. 18 Smoke-Szenarien bestanden. Der vollständige
+  Live-Lauf wird nach der eindeutigen Feldbeschriftung erneut ausgeführt;
+  abschließendes Ergebnis und Firefox/WebKit sind vorerst offen.
+- **Review und Grenzen:** Eigener Integrationsreview; keine Subagenten in dieser
+  Seitenkonversation, kein unabhängiger Review behauptet. Keine dauerhaften
+  Entwürfe, Mehrbenutzer-Konfliktlösung, Adresssuche, Besucher-GPS, Indoor-Ebenen,
+  Hinderniserkennung oder Offline-Kacheln. OSM-Standarddienst ohne SLA;
+  Kartenanbieter/Datenschutzhinweise vor größerem Einsatz prüfen. Echte Position,
+  Sperren und Wege müssen aus freigegebenen Geländedaten übernommen und vor Ort
+  geprüft werden. Keine Winter-Gelände- oder native Geräteabnahme dadurch belegt.
+- **Bereitstellung und nächste Schritte:** Separater PR-Entwurf auf PR #64;
+  noch kein Merge/Deploy. Erst Review und Browser-CI abschließen, dann Migration,
+  Worker und Web gemeinsam übernehmen. Für iOS ist später ein eigener Build
+  nötig. Statusnachträge #62/#63 bei Integration erhalten. Releaseplan und 3/17
+  Gates unverändert. Bedienung, Datenfluss und technische Grenzen in
+  [MAP_PLANNING.md](docs/MAP_PLANNING.md). Das Vorpaket #64 hat inzwischen alle
+  fünf CI-Jobs sowie den lokalen vollständigen Live-Lauf bestanden.

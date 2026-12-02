@@ -632,7 +632,7 @@ try {
     await lea.locator('.sheet').getByRole('heading', { name: 'Wo bist du gerade?' }).waitFor()
     await lea.locator('.sheet').getByRole('button', { name: 'Food Court' }).click()
     await lea.locator('.route-banner').getByText('Richtung Red Bull Bar').waitFor()
-    await lea.locator('.route-banner').getByText(/Luftlinie · folge Wegen und Schildern/).waitFor()
+    await lea.locator('.route-banner').getByText(/kein durchgängiger Weg freigegeben/).waitFor()
     await lea.locator('.me-dot').waitFor()
     await lea.getByRole('button', { name: 'Route beenden' }).click()
     // the medical tent: emergency number and staff, no pseudo-precise way
@@ -1109,6 +1109,7 @@ try {
     await org.getByLabel('Bühne Wiese – mit Pfeiltasten verschieben').waitFor() // stages are on the map from the start
     await org.locator('input[type=file][accept^="image/png"]').setInputFiles({ name: 'plan.png', mimeType: 'image/png', buffer: png })
     await org.getByRole('button', { name: 'Plan entfernen' }).waitFor()
+    await org.getByRole('button', { name: 'Ort setzen', exact: true }).click()
     const canvas = await org.getByLabel('Karte bearbeiten').boundingBox()
     await org.mouse.click(canvas.x + canvas.width * 0.8, canvas.y + canvas.height * 0.2)
     await org.getByLabel('Name', { exact: true }).fill('Schließfächer')
