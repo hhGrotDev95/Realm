@@ -9,12 +9,14 @@ wurde für diese Integration weder geändert noch gebaut.
 
 - Capacitor Core/CLI/iOS sind auf **8.5.3** festgelegt; Swift Package Manager
   bindet dieselbe Version. Das Xcode-Projekt liegt unter `ios/App/`.
-- Lokale Entwicklungs-ID `app.realm.festival`, Anzeigename **Realm**, Version
-  1.0, Build 1, Zielgerät iPhone, Mindestziel **iOS 16.4** passend zum expliziten
-  Safari-16.4-Buildziel und der bestehenden Web-CSS. Die ID ist noch keine
-  bestätigte App-Store-Registrierung. Für den lokalen Testbuild wurde ein lokal
-  eingerichtetes Team verwendet; Signierungsgeheimnisse und Profile liegen
-  nicht im Projekt. Release-Signing und Store-Registrierung bleiben offen.
+- Ursprünglich als lokale Entwicklungs-ID angelegt: `app.realm.festival`,
+  Anzeigename **Realm**, Version 1.0/Build 1. Der aktuelle interne TestFlight-
+  Stand ist Version 1.0/Build 8. Mindestziel **iOS 16.4**, passend zum expliziten
+  Safari-16.4-Buildziel und der bestehenden Web-CSS. Die Bundle-ID ist im Realm-
+  App-Store-Connect-Eintrag registriert. Build 8 wurde mit automatischer
+  Distributionssignierung als TestFlight Internal Only hochgeladen und laut Hannes
+  installiert. Das bestätigt interne Verteilung, keine öffentliche Store-Freigabe.
+  Signierungsgeheimnisse und Profile liegen nicht im Projekt.
 - `npm run ios:sync` baut die vorhandene App im Staging-Modus nach `dist-ios/`
   und kopiert sie ins native Projekt. Web-`dist/` und Web-Staging-Build bleiben
   getrennt. Keine entfernte Website als `server.url`, keine zusätzliche
@@ -480,3 +482,15 @@ oder andere Teilen-Ziele angeboten, kein Kalender/Hinzufügen. Direkter Importwe
 Planexport und Offline bleiben offen; kein Importerfolg oder A2b-/B4-Abschluss.
 App Store Connect ist erreichbar, die Bundle-ID vorhanden, aber noch kein
 App-Eintrag oder TestFlight-Upload angelegt. [Weiterer Ablauf](APP_STORE_CONNECT.md).
+
+
+### Kalender-Nachprüfung auf Build 8 · 02.12.2026
+
+Hannes bestätigt nach tatsächlichem Speichern und Kontrolle in Apple Kalender:
+„Termin gespeichert, Angaben stimmen“ (Titel, Datum und Uhrzeit). Der direkte
+Einzelact-Editor ist damit einschließlich Speichern als Nutzerbefund am iPhone
+belegt. Anschließend bestätigt er „Beides klappt, Netz wieder an“ für Offline-
+Speichern nach Flugmodus/WLAN aus und App-Neuöffnung sowie Plan-Dateiexport als
+`.ics` über „In Dateien sichern“. Das Netz ist wiederhergestellt. Alarmzustellung,
+Planimport in einen Kalender, Simulator-UI und iOS-16.4-Laufzeit bleiben unbestätigt.
+A2b/B4 bleiben offen. Als Nächstes folgen Universal Links und native Erinnerungen.

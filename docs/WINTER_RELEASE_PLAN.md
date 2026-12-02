@@ -1,7 +1,7 @@
 # Winter 2027 · Release-Fahrplan
 
 
-**Fortsetzung 02.12.2026 – Build 8 intern hochgeladen:** Der direkte Einzelact-Kalendereditor ab iOS 17 ist in PR #60 (`805a7eb8`) implementiert. Xcode-Simulatorbuild, signiertes Release-Archiv und interner Upload zu App Store Connect bestanden; Apple-Verarbeitung begonnen. Hannes bestätigt TestFlight-Installation, Datenübernahme und Editor/Angaben/Abbruch/Wiederöffnung. Tatsächliches Speichern sowie Plan-/Offline-Fälle sind noch offen. Die neue Simulator-Instanz meldete beim Start einen Systemdienstfehler (-308); Chromium-Kalender-/Smoke-Tests ersetzen diese native Prüfung nicht. Kein USB-Update, Merge, Web-Deploy oder öffentliche Einreichung. A1/A2b/B4/B5 bleiben offen; vollständige aktuelle Nachweise stehen in der jüngsten Übergabe von `REALM_PROGRESS.md`.
+**Fortsetzung 02.12.2026 – Build 8 intern hochgeladen:** Der direkte Einzelact-Kalendereditor ab iOS 17 ist in PR #60 (`805a7eb8`) implementiert. Xcode-Simulatorbuild, signiertes Release-Archiv und interner Upload zu App Store Connect bestanden; Apple-Verarbeitung begonnen. Hannes bestätigt TestFlight-Installation, Datenübernahme und Editor/Angaben/Abbruch/Wiederöffnung. Hannes bestätigt inzwischen auch den gespeicherten Termin mit korrektem Titel, Datum und Uhrzeit. Auch Offline-Speichern nach App-Neuöffnung und Plan-Datei über „In Dateien sichern“ sind laut Hannes erfolgreich; Netz ist wiederhergestellt. Die neue Simulator-Instanz meldete beim Start einen Systemdienstfehler (-308); Chromium-Kalender-/Smoke-Tests ersetzen diese native Prüfung nicht. Kein USB-Update, Merge, Web-Deploy oder öffentliche Einreichung. A1/A2b/B4/B5 bleiben offen; vollständige aktuelle Nachweise stehen in der jüngsten Übergabe von `REALM_PROGRESS.md`.
 
 **Ziel:** Bis zum 22. Januar 2027 eine öffentlich installierbare native iPhone-App über den iOS App Store bereitstellen und sie vom 22. bis 23. Januar in den Křižíkovy pavilony, Prag, mit echten Besucher:innen zuverlässig betreiben. Eine responsive Web-Version gehört dazu und wird auf weiteren Geräteklassen geprüft. Realm bleibt ein eigenständiges Community-Produkt unter Hannes’ persönlichem Namen; Veranstalterstatus oder offizielle Let-It-Roll-Zugehörigkeit darf die App nicht behaupten. Android-/Google-Play-App ist für diese Veröffentlichung abgesagt; andere Geräte nutzen die Website.
 
@@ -38,21 +38,29 @@ Die sichere native Ablage und Sitzungswechsel sind implementiert. Build 5 ist au
 
 Der Zeitplan ist **gefährdet**. Die Prüftermine vom 6. und 20. November sowie die
 Beta-/TestFlight-Ziele vom 27. und 30. November sind verstrichen; vollständige
-Zielgeräteabnahme und Beta-Verteilung sind weiterhin nicht belegt. A1, A2b, A3,
-B4, B5 und C0 bleiben offen. App Store Connect ist inzwischen unter dem bestehenden
-Konto erreichbar; die App-Liste ist leer und `app.realm.festival` auswählbar.
-App-Eintrag, Distributionsprüfung und TestFlight fehlen weiterhin. Öffentliche
-Betreiberidentität und der angezeigte EU-Händlerstatus bleiben zu klären.
+Zielgeräteabnahme und externe Beta-Verteilung sind weiterhin nicht belegt. A1, A2b, A3,
+B4, B5 und C0 bleiben offen. Der Realm-App-Eintrag ist angelegt; Build 8 wurde
+als TestFlight Internal Only hochgeladen und Hannes bestätigt Installation sowie
+Teilprüfung am iPhone. Öffentliche Betreiberidentität und EU-Händlerstatus bleiben
+zu klären.
 
 Nach der zunächst reinen Codevorbereitung hat Hannes das iPhone angeschlossen.
 Der Kalenderexport mit festivalgebundenen UTC-Zeiten, korrigierter ICS-Maskierung
 und nativer Dateiübergabe ist in Build 7 signiert, installiert und gestartet.
 Zustandserhalt und Einzelact-Systemmenü mit Abbruch/Wiederöffnung sind laut Hannes
-bestätigt. iOS bietet dort kein Kalenderziel an; der direkte Importweg sowie
-Planexport und Offline-Prüfung bleiben offen. Build 6 vom 17. November bleibt der für Teilen/Clipboard
+bestätigt. Im Build-7-Dateimenü erschien kein Kalenderziel; der direkte Import
+aus diesem Menü war dort nicht verfügbar. Build 8 ergänzt den direkten
+Einzelact-Editor. Hannes bestätigt den tatsächlich gespeicherten Termin in Apple
+Kalender mit richtigem Titel, Datum und Uhrzeit.
+Offline-Speichern nach App-Neuöffnung und Export der Plan-Datei sind ebenfalls
+laut Hannes erfolgreich; Netz ist wiederhergestellt. Das bestätigt keine
+Übernahme aller Plantermine in einen Kalender und keine Alarmzustellung.
+Build 6 vom 17. November bleibt der für Teilen/Clipboard
 abgenommene Stand. Details und tatsächliche Prüfergebnisse:
 [Kalenderexport](CALENDAR_EXPORT.md), [TestFlight-Vorbereitung](APP_STORE_CONNECT.md)
 und jüngste Übergabe.
+Der aktuelle CI-Lauf für den Kalendercommit besteht in Chromium, Firefox und
+WebKit; diese Browser-Bridge-Tests ersetzen keine native UI-Abnahme.
 Das Januarziel bleibt ein Arbeitsziel; die vorgesehenen Einreichungs- und
 Veröffentlichungstermine sind keine Zusage.
 

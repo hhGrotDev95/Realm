@@ -48,7 +48,7 @@ Prüfergebnisse und Veröffentlichungsstand stehen in der jüngsten Übergabe in
 `REALM_PROGRESS.md`. Browser-Tests simulieren die native Bridge und ersetzen weder
 die Systemoberfläche noch den tatsächlichen Import. A2b/B4 bleiben offen.
 
-## Ergänzung: Build 8
+## Erster Prüfstand: Build 8
 
 Commit `805a7eb8` enthält den direkten Editor. Xcode-Simulatorbuild, signiertes
 Release-Archiv, Payload-/Transportprüfungen und 17 Chromium-Kalenderfälle sind
@@ -62,13 +62,34 @@ Die neue Simulator-Instanz installierte die App, ihr Start meldete jedoch einen
 Systemdienstfehler (`-308`). Dieser Simulatorlauf belegt daher keinen nativen Editorablauf;
 die getrennte iPhone-Rückmeldung bestätigt Editor/Abbruch, aber noch kein Speichern.
 Bridge-Mocks und Kompilierung ersetzen diese Nachweise nicht.
+
+## CI-Nachprüfung · 02.12.2026
+
+Push-CI für Quellcommit `ec62a60a24c8e76a2351df6cba9f995c58b6f595`
+[46952889816](https://github.com/hhGrotDev95/Realm/actions/runs/46952889816)
+und PR-CI [46952173982](https://github.com/hhGrotDev95/Realm/actions/runs/46952173982)
+bestanden. Alle fünf PR-Jobs sind grün: Web, API, Browser Firefox, Browser WebKit
+und Live. Kalenderfälle bestanden zusätzlich in Chromium; Smoke-, Chat- und
+Sharing-Prüfungen bestanden ebenfalls. Owner-PR-Lauf
+[46952173968](https://github.com/hhGrotDev95/Realm/actions/runs/46952173968)
+bestand Build, Tests, UI und Bundle; Deploy wurde übersprungen. Diese automatisierten
+Browser-Bridge-Fälle belegen keine native EventKit-UI oder gespeicherten Termine.
+Hannes bestätigt zusätzlich das tatsächliche Speichern in Build 8: Nach Kontrolle
+in Apple Kalender lautet die Rückmeldung „Termin gespeichert, Angaben stimmen“
+(Titel, Datum und Uhrzeit). Das ist ein Nutzerbefund am iPhone, keine automatische
+Kalenderauslesung. Anschließend bestätigt er „Beides klappt, Netz wieder an“
+für das Speichern eines zweiten Test-Acts nach Flugmodus/WLAN aus und App-Neuöffnung
+sowie den Plan-Dateiexport über „In Dateien sichern“ als `.ics`. Der Nutzer hat
+das Netz wiederhergestellt. Ein Mehrfachimport der Plan-Datei, Duplikatverhalten
+der Ziel-App, Alarmzustellung, Simulator-UI und iOS-16.4-Laufzeit bleiben unbestätigt.
 Weitere Details und verbleibende Schritte stehen in `IOS_SIMULATOR.md` und der
 jüngsten Übergabe in `REALM_PROGRESS.md`.
 
-## Nächster Gerätetermin
+## Ablauf der Kalender-Geräteprüfung
 
-1. Build 7 ist als Update installiert; Profil/Favoriten sind laut Hannes erhalten.
-   Einzelact-Systemmenü, Abbruch und Wiederöffnung sind bestätigt.
+1. Aktueller Prüfstand ist Build 8 über TestFlight. Profil/Favoriten, Einzelact-
+   Editor mit Speichern, Abbruch/Wiederöffnung, Offline-Speichern und Plan-Datei
+   sind laut Hannes bestätigt; die Schritte unten beschreiben den Prüfablauf.
 2. Mit ausdrücklich als Testdaten bezeichneten Acts Plan und Einzelact exportieren.
    Systemmenü, vollständigen Dateinamen und Rückkehr zur App prüfen. Abbrechen darf
    keine Erfolgs-/Fehlermeldung oder zweite Übergabe auslösen.

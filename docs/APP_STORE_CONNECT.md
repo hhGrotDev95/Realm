@@ -9,7 +9,7 @@
 - Die Vorprüfung fand lokal die vorhandene Apple-Development-Identität. Xcodes anschließende automatische Distributionssignierung und der erfolgreiche interne Upload belegen den tatsächlich verwendbaren Apple-Verteilweg.
 - Historischer Ausgangspunkt: Development-Build 7 erhielt die Profildaten und öffnete die Kalenderdatei im Systemmenü, dort erschien jedoch kein Kalenderziel. Dies war der Anlass für den direkten Einzelact-Editor in Build 8.
 - Native Version `1.0`; Bundle-ID `app.realm.festival`; natives Staging-Backend: <https://realm-staging.heidlhannes95.workers.dev>.
-- PR #60 enthält jetzt den direkten Kalendereditor im Commit `805a7eb8`. Der frühere Datei-Code `c5455503` hatte fünf grüne CI-Jobs; für `805a7eb8` wurde bislang kein neuer GitHub-Lauf beobachtet. Aktuelle lokale Nachweise: Xcode-Simulatorbuild, signiertes Release-Archiv, Kalender-/ICS-/Transporttests, 17 Chromium-Kalenderfälle, 18 Chromium-Smoke-Abläufe, 603 Übersetzungen und 15 Portaltests. Firefox/WebKit blieben wegen lokaler Browserinstallation offen. Unabhängiger Review ohne Implementierungsbefund; ein Browsertest-Wartefehler wurde korrigiert.
+- PR #60 enthält den direkten Kalendereditor im Commit `805a7eb8`. Für Quellstand `ec62a60a` bestehen GitHub-Push-CI [46952889816](https://github.com/hhGrotDev95/Realm/actions/runs/46952889816) und PR-CI [46952173982](https://github.com/hhGrotDev95/Realm/actions/runs/46952173982); alle fünf PR-Jobs (Web, API, Firefox, WebKit und Live) sind grün. Die Kalenderfälle bestanden in Chromium, Firefox und WebKit, zusätzlich zu Smoke-, Chat- und Sharing-Prüfungen. Der Owner-PR-Workflow [46952173968](https://github.com/hhGrotDev95/Realm/actions/runs/46952173968) bestand Build, Tests, UI und Bundle; Veröffentlichung wurde übersprungen. Diese Bridge-/Browserprüfungen ersetzen keine native iOS-Oberflächenprüfung. Lokale frühere Browserinstallationsfehler sind historisch, nicht aktueller CI-Status.
 
 ## Ablauf
 
@@ -59,7 +59,10 @@ Build über Apples TestFlight-App. Backend-Deployments bleiben separat.
 - [Builds hochladen](https://developer.apple.com/help/app-store-connect/manage-builds/upload-builds)
 - [TestFlight-Überblick](https://developer.apple.com/help/app-store-connect/test-a-beta-version/testflight-overview/)
 
-Die abschließende Gruppen-/Testerzuweisung konnte in dieser Sitzung nicht verifiziert werden: Die Bedienungsschnittstelle für Safari und den Ersatzbrowser lief wiederholt in Timeouts. Kein Uploadfehler; Apple hat das Paket angenommen. Beim nächsten Zugang denselben App-Eintrag und Build 8 prüfen, nicht erneut mit derselben Buildnummer hochladen.
+Die Gruppen-/Testerzuweisung wurde in dieser Sitzung nicht direkt über die
+Browseroberfläche beobachtet, die wiederholt in Timeouts lief. Hannes bestätigt
+jedoch die Installation von Build 8 über TestFlight. Für ein Update ist eine
+höhere Buildnummer erforderlich; Build 8 nicht erneut hochladen.
 
 ### Rückmeldung zur Verarbeitung
 
@@ -84,8 +87,10 @@ eine höhere Buildnummer als 8 verwenden.
 
 Hannes bestätigt **Build 8 installiert** und anschließend **Alles klappt, Daten
  erhalten** für Profil/Favoriten, Einzelact-Editor mit Titel/Datum/Uhrzeit, Abbrechen
-und Wiederöffnung ohne Fehler. Es wurde ausdrücklich noch kein Termin im privaten
-Kalender gespeichert. Tatsächliches Speichern und weitere Plan-/Offline-Fälle
-bleiben offen. Die fehlgeschlagene Browsersteuerung verhindert keinen erfolgreichen
+und Wiederöffnung ohne Fehler. In der anschließenden Geräteprüfung bestätigt er den tatsächlich gespeicherten
+Testtermin in Apple Kalender mit richtigem Titel, Datum und Uhrzeit. Anschließend
+bestätigt er Offline-Speichern nach App-Neuöffnung und den Planexport als `.ics`
+über „In Dateien sichern“; das Netz ist wieder eingeschaltet. Diese Teilprüfung
+belegt weder Alarmzustellung noch vollständige A2b-/B4-Abnahme. Die fehlgeschlagene Browsersteuerung verhindert keinen erfolgreichen
 Verteilnachweis: Upload ist technisch belegt, Installation und Bedienung sind als
 Nutzerrückmeldung dokumentiert.

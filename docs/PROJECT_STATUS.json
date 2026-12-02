@@ -1,7 +1,7 @@
 {
   "projectName": "Realm · Winter 2027",
   "reviewedAt": "2026-12-02",
-  "reviewedHandoff": "## Nativer Kalendereditor und TestFlight-Vorbereitung (02.12.2026, Codex)",
+  "reviewedHandoff": "## Kalender-Nachprüfung und aktueller CI-Nachweis (02.12.2026, Codex)",
   "releaseDate": "2027-01-22",
   "reviewedGateStates": {
     "A1": false,
@@ -24,7 +24,7 @@
   },
   "schedule": {
     "label": "Zeitplan unter Druck",
-    "summary": "Die November-Prüf- und Betatermine sind verstrichen. Build 8 ist über TestFlight installiert und der Kalendereditor teilweise am iPhone geprüft. Vollständige Zielgeräteprüfung und externe Beta-Voraussetzungen fehlen weiterhin; das Januarziel ist keine Freigabezusage."
+    "summary": "Die November-Prüf- und Betatermine sind verstrichen. Build 8 ist über TestFlight installiert; Einzelact-Kalendereditor einschließlich Offline-Speichern und Plan-Dateiexport sind laut Hannes geprüft. Vollständige Zielgeräteprüfung und externe Beta-Voraussetzungen fehlen weiterhin; das Januarziel ist keine Freigabezusage."
   },
   "foundation": [
     {
@@ -37,18 +37,18 @@
     },
     {
       "title": "Releasegrenzen",
-      "text": "Sitzung auf Build 5, Text-/Link-Teilen auf Build 6 und Kalendereditor/Abbruch auf TestFlight-Build 8 teilweise geprüft. Kalenderspeichern, Universal Links, Erinnerungen und vollständige Geräte-/Store-Abnahme bleiben offen."
+      "text": "Sitzung auf Build 5, Text-/Link-Teilen auf Build 6 und Kalendereditor einschließlich Offline-Speichern und Plan-Datei auf TestFlight-Build 8 am iPhone geprüft. Universal Links, native Erinnerungen und vollständige Geräte-/Store-Abnahme bleiben offen."
     }
   ],
   "nextActions": [
     {
-      "title": "Kalenderspeicherung und Offline-Fälle abnehmen",
-      "text": "Build 8 ist über TestFlight installiert; Daten erhalten und Editor/Abbruch/Wiederöffnung bestätigt. Als Nächstes einen ausdrücklich gewählten Testkalender, Plan-Datei und Offline-Abläufe prüfen.",
-      "owner": "Entwicklung + Hannes"
+      "title": "Einladungslinks direkt in Realm öffnen",
+      "text": "Universal Links für den Staging-Host vorbereiten: Domain-Zuordnung, iOS-Berechtigung und Einstieg in das richtige Festival. App-Neustart und bereits geöffnete App getrennt prüfen; Crew-Beitritt weiterhin bewusst bestätigen.",
+      "owner": "Entwicklung"
     },
     {
-      "title": "Universal Links und native Erinnerungen ergänzen",
-      "text": "Nach dem verbleibenden Kalendernachweis folgen der native Link-Einstieg und vom Betriebssystem geplante Erinnerungen. Der Simulatorlauf bleibt wegen lokaler Startprobleme ein eigener offener Nachweis.",
+      "title": "Native Erinnerungen ergänzen",
+      "text": "Im Betriebssystem geplante Erinnerungen folgen nach dem Link-Einstieg. Kalender-Speichern belegt keine Alarmzustellung. Simulator-UI und iOS-16.4-Laufzeit bleiben eigene offene Nachweise.",
       "owner": "Entwicklung"
     },
     {
@@ -88,7 +88,7 @@
       "date": "2026-11-27",
       "title": "Feature-complete Beta",
       "state": "missed",
-      "note": "Der Termin ist verstrichen. TestFlight-Verteilung und vollständige Web-Beta-Abnahme sind weiterhin nicht belegt."
+      "note": "Der Termin ist verstrichen. Build 8 ist inzwischen intern über TestFlight installiert; externe Beta-Voraussetzungen sowie vollständige Zielgeräte- und Web-Abnahme fehlen weiterhin."
     },
     {
       "date": "2026-12-14",
@@ -222,8 +222,8 @@
   "recent": [
     {
       "date": "2026-12-02",
-      "title": "Build 8 intern zu Apple hochgeladen",
-      "summary": "Build 8 intern hochgeladen und laut Hannes über TestFlight installiert. Profil/Favoriten erhalten; Kalendereditor, Angaben, Abbruch und Wiederöffnung bestätigt. Speichern/Offline und vollständige Abnahme fehlen weiterhin."
+      "title": "Build 8: Kalender online und offline geprüft",
+      "summary": "TestFlight-Build 8 erhält Profil/Favoriten. Laut Hannes bestehen Editor, Abbruch/Wiederöffnung, tatsächlich gespeicherter Testtermin mit korrekten Angaben, Offline-Speichern nach App-Neuöffnung und Plan-Datei als .ics. CI für ec62a60a besteht einschließlich Firefox/WebKit; vollständige Native-/Store-Abnahme bleibt offen."
     },
     {
       "date": "2026-12-02",
@@ -262,8 +262,8 @@
     }
   ],
   "device": {
-    "label": "Build 8 über TestFlight · Kalendereditor teilweise geprüft",
-    "summary": "Hannes bestätigt TestFlight-Installation, erhaltene Profildaten/Favoriten und den Einzelact-Editor mit Titel/Datum/Uhrzeit, stillem Abbruch und Wiederöffnung. Speichern eines Termins sowie Plan-/Offline-Fälle noch offen."
+    "label": "Build 8 über TestFlight · Kalender online/offline geprüft",
+    "summary": "Build 8 über TestFlight installiert. Laut Hannes Profil/Favoriten erhalten; Kalendereditor, Abbruch/Wiederöffnung, Speichern mit richtigen Angaben, Offline-Speichern nach App-Neuöffnung und Plan-Dateiexport als .ics bestanden. Netz wiederhergestellt. Universal Links, native Erinnerungen und vollständige A2b-/B4-Abnahme bleiben offen; Simulator-UI und iOS-16.4-Laufzeit unbestätigt."
   },
   "web": {
     "label": "Web-Stand separat nachprüfbar",
@@ -279,7 +279,7 @@
     "A2b": {
       "state": "in-progress",
       "owner": "Entwicklung",
-      "note": "Build 8 über TestFlight installiert. Laut Hannes Daten erhalten, Einzelact-Editor mit Angaben sowie Abbruch/Wiederöffnung bestanden. Speichern, Plan/Offline, Universal Links, native Erinnerungen und weitere B4-Fälle offen. Simulator-UI-Lauf nicht vollständig belegt."
+      "note": "Build 8 über TestFlight installiert. Laut Hannes Daten erhalten, Einzelact-Editor mit Speichern, Abbruch/Wiederöffnung, Offline-Speichern nach App-Neuöffnung und Plan-Datei bestanden. Universal Links, native Erinnerungen und weitere B4-Fälle offen. Simulator-UI-Lauf nicht vollständig belegt."
     },
     "A3": {
       "state": "blocked",
