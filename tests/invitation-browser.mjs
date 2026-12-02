@@ -4,9 +4,8 @@ import assert from 'node:assert/strict'
 import { once } from 'node:events'
 import { createServer as createNetServer } from 'node:net'
 import { spawn } from 'node:child_process'
-import { chromium } from 'playwright'
 import { ACTS, DAYS, FESTIVAL, POIS, STAGES } from '../src/data.ts'
-import { promiseScrollIntoView } from './browser.mjs'
+import { launch, promiseScrollIntoView } from './browser.mjs'
 
 const listenPort = async () => {
   const server = createNetServer()
@@ -35,7 +34,7 @@ for (let i = 0; i < 100; i++) {
   await new Promise((resolve) => setTimeout(resolve, 100))
 }
 
-const browser = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {})
+const browser = await launch()
 const actData = ACTS.map(({ change, ...act }) => act)
 const bundleFor = (slug, name, suffix) => JSON.parse(JSON.stringify({
   festival: { ...FESTIVAL, slug, name, location: `${name} grounds`, status: 'published', updatedAt: 1, modules: { crew: true, plan: true } },
