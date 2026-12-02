@@ -1,7 +1,7 @@
 {
   "projectName": "Realm · Winter 2027",
   "reviewedAt": "2026-12-02",
-  "reviewedHandoff": "## Kalender-Nachprüfung und aktueller CI-Nachweis (02.12.2026, Codex)",
+  "reviewedHandoff": "## Web-Abgleich mit TestFlight-Build 8 (02.12.2026, Codex)",
   "releaseDate": "2027-01-22",
   "reviewedGateStates": {
     "A1": false,
@@ -33,7 +33,7 @@
     },
     {
       "title": "Web und Betrieb",
-      "text": "Staging ist erreichbar; die native CORS-Allowlist ist im gemeinsamen Quellstand enthalten. Der ausgelieferte Web-Stand wird separat unter /development ausgewiesen."
+      "text": "Web-Staging ist mit dem Kalenderpaket von TestFlight-Build 8 veröffentlicht und öffentlich geprüft. Die native CORS-Allowlist bleibt im gemeinsamen Quellstand; /development weist die tatsächliche Auslieferung aus."
     },
     {
       "title": "Releasegrenzen",
@@ -209,7 +209,7 @@
     {
       "label": "GitHub · PR #60",
       "url": "https://github.com/hhGrotDev95/Realm/pull/60",
-      "description": "Kalenderdatei und direkter iOS-Einzelact-Editor; offen, nicht gemergt.",
+      "description": "Zusammengeführtes Kalenderpaket: Web-Dateiexport und nativer iOS-Einzelact-Editor.",
       "group": "Code"
     },
     {
@@ -220,6 +220,11 @@
     }
   ],
   "recent": [
+    {
+      "date": "2026-12-02",
+      "title": "Webversion auf Build-8-Stand veröffentlicht",
+      "summary": "PR #60 übernommen, alle fünf main-CI-Jobs und Staging-Deploy bestanden. Öffentlicher Webstand 6b52a277; mobiler Chrome-Test bestätigt Kalenderdownloads, Update vom vorherigen Stand und Offline-Neustart. Kein neuer nativer Build in diesem Webpaket."
+    },
     {
       "date": "2026-12-02",
       "title": "Build 8: Kalender online und offline geprüft",
@@ -266,8 +271,8 @@
     "summary": "Build 8 über TestFlight installiert. Laut Hannes Profil/Favoriten erhalten; Kalendereditor, Abbruch/Wiederöffnung, Speichern mit richtigen Angaben, Offline-Speichern nach App-Neuöffnung und Plan-Dateiexport als .ics bestanden. Netz wiederhergestellt. Universal Links, native Erinnerungen und vollständige A2b-/B4-Abnahme bleiben offen; Simulator-UI und iOS-16.4-Laufzeit unbestätigt."
   },
   "web": {
-    "label": "Web-Stand separat nachprüfbar",
-    "summary": "Zuletzt dokumentierter Web-Stand: aca4ff48 nach PR #59. Kalender-Erweiterung 805a7eb8 liegt in offenem PR #60; Build 8 ist ein getrenntes natives TestFlight-Artefakt. Kein neuer Web-Deploy; /development weist die tatsächliche Website aus.",
+    "label": "Web auf dem Anwendungsstand von Build 8",
+    "summary": "PR #60 ist gemergt; Staging liefert den sauberen 6b52a277 mit demselben Anwendungsquellcode wie TestFlight-Build 8 aus. Alle fünf main-CI-Jobs und der Deploy bestanden. Öffentlicher mobiler Chrome-Test bestätigt Update vom alten Stand, Einzelact-/Plan-Datei und Offline-Neustart mit erneutem Export. Der native Apple-Kalendereditor bleibt iOS-spezifisch.",
     "url": "https://realm-staging.heidlhannes95.workers.dev/development"
   },
   "gateOverrides": {
