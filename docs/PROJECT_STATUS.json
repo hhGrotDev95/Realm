@@ -42,8 +42,8 @@
   ],
   "nextActions": [
     {
-      "title": "Kalenderexport am iPhone abnehmen",
-      "text": "Build 7 ist installiert und gestartet. Profil/Favoriten bestätigen, dann Plan/Einzelact, Systemmenü, Abbruch, Offline und tatsächlichen Import prüfen. Danach Universal Links und native Erinnerungen.",
+      "title": "Direkten Kalenderimport ergänzen",
+      "text": "Build 7 erhält laut Hannes Profil/Favoriten und zeigt das Einzelact-Systemmenü samt stillem Abbruch/Wiederöffnung. iOS bietet kein Kalenderziel an. Nächster Codeschritt: gezielter nativer Importweg; danach Planexport, Offline und tatsächlichen Import prüfen.",
       "owner": "Entwicklung + Hannes"
     },
     {
@@ -223,7 +223,7 @@
     {
       "date": "2026-12-02",
       "title": "Apple-Zugang geprüft, Build 7 installiert",
-      "summary": "App Store Connect ist erreichbar, Bundle-ID vorhanden. Kalendercode unabhängig ohne Befunde geprüft; Build 7 signiert, als Update installiert und gestartet. Geräteabläufe noch offen; kein Store-Upload."
+      "summary": "Zugang und Bundle-ID geprüft. Build 7 installiert; Profil/Favoriten und Einzelact-Systemmenü mit Abbruch bestätigt. iOS bietet kein Kalenderziel an; direkter Import bleibt offen. Kein Store-Upload."
     },
     {
       "date": "2026-12-02",
@@ -257,8 +257,8 @@
     }
   ],
   "device": {
-    "label": "iPhone Build 7 · Kalenderprüfung offen",
-    "summary": "02.12.: Build 7 aus sauberem c5455503 signiert, über Build 6 installiert und gestartet; vorhandenes Geräteprofil und 53 identische Webdateien geprüft. Profil/Favoriten und Kalenderabläufe zur Nutzerprüfung offen. Frühere Sitzung-/Teilen-Prüfungen ersetzen keine neue Gesamtabnahme."
+    "label": "iPhone Build 7 · Dateiübergabe teilweise geprüft",
+    "summary": "02.12.: Build 7 signiert, installiert und gestartet. Profil/Favoriten sowie Einzelact-Systemmenü, stiller Abbruch und Wiederöffnung laut Hannes bestätigt. Kein Kalenderziel angeboten; direkter Importweg, Planexport und Offline noch offen."
   },
   "web": {
     "label": "Web-Stand separat nachprüfbar",
@@ -274,7 +274,7 @@
     "A2b": {
       "state": "in-progress",
       "owner": "Entwicklung",
-      "note": "Sitzung auf Build 5 und Teilen/Clipboard auf Build 6 geprüft. Kalender-Build 7 installiert; Geräteimport offen. Universal Links, Erinnerungen und weitere B4-Fälle fehlen; Wrapped-Bilder bleiben separat vorgemerkt."
+      "note": "Sitzung auf Build 5, Teilen/Clipboard auf Build 6 geprüft. Build 7: Zustandserhalt und Einzelact-Dateiübergabe teilweise bestätigt, aber kein Kalenderziel angeboten. Direkter Import, Plan/Offline, Universal Links, Erinnerungen und weitere B4-Fälle offen."
     },
     "A3": {
       "state": "blocked",

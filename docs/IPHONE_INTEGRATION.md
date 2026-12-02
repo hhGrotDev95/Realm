@@ -474,7 +474,9 @@ scheiterte, weil das bestehende Profil von Xcode verwaltet wird; automatische
 Signierung mit demselben Team/Profil bestand ohne neue Zertifikate.
 
 Unabhängiger Review des Kalenderpakets ohne Befunde; ICS-/Transporttests und
-Diff-Prüfung erneut bestanden. Erhalt von Profil/Favoriten und die Kalender-
-Bedienabläufe sind zur Nutzerprüfung offen; kein Importerfolg oder A2b-/B4-Abschluss.
+Diff-Prüfung erneut bestanden. Hannes bestätigt Profil/Favoriten, Einzelact-
+Systemmenü, stillen Abbruch und Wiederöffnung. Es werden nur „In Dateien sichern“
+oder andere Teilen-Ziele angeboten, kein Kalender/Hinzufügen. Direkter Importweg,
+Planexport und Offline bleiben offen; kein Importerfolg oder A2b-/B4-Abschluss.
 App Store Connect ist erreichbar, die Bundle-ID vorhanden, aber noch kein
 App-Eintrag oder TestFlight-Upload angelegt. [Weiterer Ablauf](APP_STORE_CONNECT.md).

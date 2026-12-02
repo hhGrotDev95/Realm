@@ -943,7 +943,7 @@ Gerät im Profil bestätigt und alle 53 Webdateien bytegleich in Ausgabe, Quellb
 und App. Installation als Update über Build 6 und normaler Start per `devicectl`
 erfolgreich; separate Geräteabfrage bestätigt Build 7. iPhone 17 Pro Max läuft
 inzwischen mit iOS 27.3 Beta. Kein Löschen der App oder Auslesen privater
-Kalendereinträge. Profil-/Favoritenerhalt ist noch vom Nutzer zu bestätigen.
+Kalendereinträge. Profil-/Favoritenerhalt ist inzwischen von Hannes bestätigt.
 Der erste Buildversuch scheiterte am manuell gewählten Signiermodus für ein
 Xcode-verwaltetes Profil; mit automatischer Signierung und unverändert vorhandenem
 Profil bestand der Build. Keine neue Signierungsidentität eingerichtet.
@@ -954,8 +954,11 @@ und `git diff --check` wurden dabei erneut bestanden. Der vorherige Review-Ausfa
 ist damit behoben. Die fünf CI-Jobs auf Kalendercode `c5455503` sind grün
 ([Lauf 46930525655](https://github.com/hhGrotDev95/Realm/actions/runs/46930525655)).
 Luna hat den TestFlight-Leitfaden vorbereitet; Integration und Geräteoperationen
-beim Hauptagenten. Kalender-Systemmenü, Abbruch/Wiederholung, Offline und tatsächlicher
-Import bleiben zur Geräteprüfung offen. Installation/Start schließen A2b/B4 nicht ab.
+beim Hauptagenten. Hannes bestätigt Einzelact-Systemmenü, stillen Abbruch und
+Wiederöffnung. Unter den Zielen findet er nur „In Dateien sichern“ oder anderes
+Teilen, kein Kalender/Hinzufügen. Die Dateiübergabe ist damit teilweise geprüft,
+aber kein direkter Import verfügbar. Planexport, Offline und tatsächlicher Import
+bleiben offen. Installation/Start schließen A2b/B4 nicht ab.
 
 **Status und nächste Schritte:** Auf `codex/realm-calendar-prep`/offenem
 [PR #60](https://github.com/hhGrotDev95/Realm/pull/60); Dokumentationsnachtrag zur Veröffentlichung im bestehenden PR vorbereitet.
@@ -963,7 +966,8 @@ Keine Zusammenführung, kein Staging-/Portal-Deploy oder Store-Upload.
 Releaseplan, Kalender-/iPhone-Leitfaden und Portalzusammenfassung aktualisiert;
 Portal-Build, alle 15 Portaltests und `git diff --check` bestanden. Weitere
 App-Suites nach diesem reinen Dokumentationsnachtrag nicht erneut ausgeführt;
-weiterhin 3/17 vollständige Gates. Als Nächstes Nutzerbeobachtung von Zustandserhalt
-und Kalender-Systemmenü, danach kontrollierter Import in einen Testkalender.
+weiterhin 3/17 vollständige Gates. Als nächster Codeschritt einen direkten nativen
+Importweg prüfen und ergänzen; anschließend kontrollierter Import in einen
+Testkalender sowie Planexport und Offline-Prüfung.
 App-Record und signiertes Release-Archiv für interne TestFlight-Verteilung sind
 separate nächste Schritte; Development-Build 7 belegt keinen TestFlight-Upload.

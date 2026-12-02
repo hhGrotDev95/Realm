@@ -39,21 +39,25 @@ das iPhone angeschlossen: Realm 1.0 Build 7 ist mit vorhandenem Geräteprofil
 signiert, über Build 6 installiert und normal gestartet. Quellmetadaten nennen
 den sauberen Commit `c5455503`; alle 53 Webdateien stimmen mit der App überein.
 Unabhängiger Code-Review ohne Befunde. Die Installation belegt noch keine
-Kalenderabnahme; Systemmenü, Zustandserhalt und Import sind zur Nutzerprüfung offen.
+Kalenderabnahme. Hannes bestätigt Profil/Favoriten, Einzelact-Systemmenü, stillen
+Abbruch und Wiederöffnung. Unter den Zielen erscheint nur „In Dateien sichern“
+oder anderes Teilen, kein Kalender/Hinzufügen. Ein direkter Import aus diesem
+Systemmenü ist damit auf diesem Gerät nicht verfügbar; tatsächlicher Import,
+Planexport und Offline-Ablauf bleiben offen.
 Prüfergebnisse und Veröffentlichungsstand stehen in der jüngsten Übergabe in
 `REALM_PROGRESS.md`. Browser-Tests simulieren die native Bridge und ersetzen weder
 die Systemoberfläche noch den tatsächlichen Import. A2b/B4 bleiben offen.
 
 ## Nächster Gerätetermin
 
-1. Build 7 ist als Update installiert; zuerst Erhalt von Profil und Favoriten
-   bestätigen. Buildnummer, Quellstand und Artefakt sind festgehalten.
+1. Build 7 ist als Update installiert; Profil/Favoriten sind laut Hannes erhalten.
+   Einzelact-Systemmenü, Abbruch und Wiederöffnung sind bestätigt.
 2. Mit ausdrücklich als Testdaten bezeichneten Acts Plan und Einzelact exportieren.
    Systemmenü, vollständigen Dateinamen und Rückkehr zur App prüfen. Abbrechen darf
    keine Erfolgs-/Fehlermeldung oder zweite Übergabe auslösen.
-3. Ein verfügbares Importziel prüfen. **Die Anwesenheit von Apple Kalender oder
-   ein direktes Hinzufügen ist noch nicht belegt.** Falls kein brauchbarer Import
-   möglich ist, bleibt der Teilumfang offen; dann einen gezielten Importweg planen.
+3. **Auf dem geprüften iPhone fehlt Kalender/Hinzufügen im Systemmenü.**
+   Der Import-Teilumfang bleibt offen. Als nächsten Codeschritt einen gezielten
+   nativen Importweg prüfen; die vorhandene Dateiübergabe allein erfüllt ihn nicht.
 4. Einen separaten Testkalender verwenden. Titel, Bühne, Datum, Nachtwechsel und
    Beginn/Ende vergleichen; enthaltene Erinnerung und Verhalten bei erneutem Import
    festhalten. Keine privaten Kalendereinträge auslesen oder dokumentieren.
@@ -63,7 +67,21 @@ die Systemoberfläche noch den tatsächlichen Import. A2b/B4 bleiben offen.
 6. Nur selbst erzeugte Testtermine nach Rücksprache bereinigen. Beobachtungen mit
    Gerät/OS/Build festhalten; kein Gate allein durch Build oder Browsermock abhaken.
 
-## Referenzen
+## Geplanter direkter Import
+
+Der nächste enge Schritt ist ein zusätzlicher Einzelact-Editor mit
+`EKEventEditViewController` auf iOS 17 und neuer. Apple erlaubt damit das
+nutzerbestätigte Hinzufügen ohne Kalender-Leseberechtigung. Nur das Delegate-Ergebnis
+`saved` darf als gespeichert gelten; Abbrechen bleibt still. Auf iOS 16.4 bleibt
+der Dateiexport verfügbar. Diese Erweiterung ist noch nicht implementiert.
+
+Ein Plan mit mehreren Acts braucht eine eigene Entscheidung: direktes Schreiben
+über EventKit verlangt eine Schreibberechtigung und eine verständliche Behandlung
+von Teilergebnissen und wiederholtem Import. Deshalb bleibt der Plan zunächst
+Dateiexport. Weder Editor noch Datei sind ein automatischer Abgleich mit späteren
+Timetable-Änderungen. Bereits vorhandene private Termine werden nicht ausgelesen.
+
+## Quellen
 
 - [RFC 5545: iCalendar](https://www.rfc-editor.org/rfc/rfc5545.html) – Datum/Zeit,
   Textmaskierung, UID und Zeilenfaltung.
@@ -71,3 +89,7 @@ die Systemoberfläche noch den tatsächlichen Import. A2b/B4 bleiben offen.
   – vom Benutzer gewählte Dateiübergabe; verfügbare Ziele sind plattformabhängig.
 - [Capacitor: eigene iOS-Plugins](https://capacitorjs.com/docs/plugins/ios)
   – Registrierung und Promise-Grenze der lokalen Bridge.
+- [Apple: EventKit und EventKitUI](https://developer.apple.com/documentation/eventkit/accessing-calendar-using-eventkit-and-eventkitui)
+  – Kalendereditor ohne Kalenderzugriff ab iOS 17 und Grenzen direkter Schreibzugriffe.
+- [Apple: Editor-Delegate](https://developer.apple.com/documentation/eventkitui/ekeventeditviewdelegate)
+  – Ergebnis des nutzerbedienten Editors.

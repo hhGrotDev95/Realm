@@ -44,8 +44,9 @@ Betreiberidentität und der angezeigte EU-Händlerstatus bleiben zu klären.
 Nach der zunächst reinen Codevorbereitung hat Hannes das iPhone angeschlossen.
 Der Kalenderexport mit festivalgebundenen UTC-Zeiten, korrigierter ICS-Maskierung
 und nativer Dateiübergabe ist in Build 7 signiert, installiert und gestartet.
-Systemdialog, Zustandserhalt und tatsächlicher Kalenderimport sind noch auf dem
-iPhone zu prüfen. Build 6 vom 17. November bleibt der für Teilen/Clipboard
+Zustandserhalt und Einzelact-Systemmenü mit Abbruch/Wiederöffnung sind laut Hannes
+bestätigt. iOS bietet dort kein Kalenderziel an; der direkte Importweg sowie
+Planexport und Offline-Prüfung bleiben offen. Build 6 vom 17. November bleibt der für Teilen/Clipboard
 abgenommene Stand. Details und tatsächliche Prüfergebnisse:
 [Kalenderexport](CALENDAR_EXPORT.md), [TestFlight-Vorbereitung](APP_STORE_CONNECT.md)
 und jüngste Übergabe.

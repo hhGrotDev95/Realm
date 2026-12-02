@@ -7,7 +7,7 @@
 - Safari-Anmeldung bei App Store Connect erfolgreich. Die App-Liste ist leer; der Dialog „Neue App“ ist erreichbar und die bestehende Bundle-ID `app.realm.festival` auswählbar. Es wurde kein App-Eintrag erstellt und keine Vereinbarung akzeptiert.
 - In der App-Liste wird ein offener Händlerstatus für eine EU-Einreichung angezeigt.
 - Lokal ist eine gültige Apple-Development-Signierungsidentität vorhanden. Eine lokale Apple-Distribution-Identität wurde nicht gefunden. Das blockiert Cloud-Signing nicht allein und belegt keine Distributionsbereitschaft.
-- Development-Build 7 ist signiert, über Build 6 installiert und normal gestartet. Das bisherige Geräteprofil wurde wiederverwendet; alle 53 Webdateien stimmen mit der gebauten App überein. Kalenderabläufe und Erhalt des bisherigen Nutzerzustands müssen noch am Gerät bestätigt werden.
+- Development-Build 7 ist signiert, über Build 6 installiert und normal gestartet. Das bisherige Geräteprofil wurde wiederverwendet; alle 53 Webdateien stimmen mit der gebauten App überein. Hannes bestätigt erhaltenes Profil/Favoriten und das Einzelact-Systemmenü samt stillem Abbruch und Wiederöffnung. iOS bietet darin keinen Kalenderimport an; der direkte Importweg bleibt offen.
 - Native Version `1.0`; Bundle-ID `app.realm.festival`; natives Staging-Backend: <https://realm-staging.heidlhannes95.workers.dev>.
 - PR 60 mit Kalendercode `c5455503` ist offen; CI: 5 Checks grün. Unabhängiger Reviewer am 02.12.2026 ohne Befunde.
 
