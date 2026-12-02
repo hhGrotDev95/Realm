@@ -1,0 +1,132 @@
+// Actual UI/export wiring with a simulated native bridge. This does not verify iOS UI/import.
+import assert from 'node:assert/strict'
+import { once } from 'node:events'
+import { readFile } from 'node:fs/promises'
+import { createServer } from 'node:net'
+import { spawn } from 'node:child_process'
+import { ACTS } from '../src/data.ts'
+import { launch, promiseScrollIntoView } from './browser.mjs'
+
+const socket = createServer()
+socket.listen(0, '127.0.0.1')
+await once(socket, 'listening')
+const port = socket.address().port
+await new Promise(resolve => socket.close(resolve))
+const url = `http://127.0.0.1:${port}`
+const server = spawn('npx', ['vite', 'preview', '--host', '127.0.0.1', '--port', String(port), '--strictPort'], { stdio: 'ignore' })
+const stopServer = () => { if (!server.killed) server.kill('SIGTERM') }
+process.on('exit', stopServer)
+for (let i = 0; i < 100; i++) {
+  try { if ((await fetch(url)).ok) break } catch {}
+  if (i === 99) throw new Error('Calendar preview did not start')
+  await new Promise(resolve => setTimeout(resolve, 100))
+}
+const browser = await launch()
+const acts = ACTS.filter(a => a.day === 0).slice(0, 2)
+const planButton = page => page.getByRole('button', { name: 'Plan als Kalenderdatei' })
+const singleButton = page => page.getByRole('button', { name: 'Kalenderdatei exportieren' })
+
+async function open(mode = 'web', language = 'de') {
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'de-DE', timezoneId: 'America/New_York' })
+  await context.addInitScript(promiseScrollIntoView)
+  await context.addInitScript(({ mode, language, plan }) => {
+    localStorage.setItem('realm.lang', language)
+    localStorage.setItem('realm.v2', JSON.stringify({ phase: 'before', clockMode: 'demo', plan }))
+    window.__calendar = { calls: [], mode, release: null, downloads: 0 }
+    const click = HTMLAnchorElement.prototype.click
+    HTMLAnchorElement.prototype.click = function () {
+      if (this.download.endsWith('.ics')) window.__calendar.downloads++
+      return click.call(this)
+    }
+    if (mode !== 'web') {
+      window.webkit = { messageHandlers: { bridge: {} } }
+      window.Capacitor = {
+        PluginHeaders: mode === 'missing' ? [] : [{ name: 'RealmCalendarExport', methods: [{ name: 'exportFile', rtype: 'promise' }] }],
+        nativePromise: (plugin, method, file) => {
+          if (plugin !== 'RealmCalendarExport' || method !== 'exportFile') throw new Error('Unexpected plugin')
+          window.__calendar.calls.push(file)
+          if (window.__calendar.mode === 'failed') return Promise.reject(new Error('Unavailable presenter'))
+          if (window.__calendar.mode === 'pending') return new Promise(resolve => { window.__calendar.release = status => resolve({ status }) })
+          return Promise.resolve({ status: window.__calendar.mode })
+        },
+      }
+    }
+  }, { mode, language, plan: acts.map(a => a.id) })
+  const page = await context.newPage()
+  const errors = []
+  page.on('pageerror', e => errors.push(e.message))
+  await page.goto(url)
+  await page.locator('nav').getByText('Line-up', { exact: true }).click()
+  return { context, page, errors }
+}
+
+try {
+  {
+    const { context, page, errors } = await open()
+    try {
+      const [download] = await Promise.all([page.waitForEvent('download'), planButton(page).click()])
+      const content = await readFile(await download.path(), 'utf8')
+      assert.equal(content.split('BEGIN:VEVENT').length - 1, 2)
+      assert.match(content, /DTSTART:20270715T140000Z/)
+      await page.getByText('Kalenderdownload gestartet.', { exact: false }).waitFor()
+      await page.locator('.act-main').filter({ hasText: acts[0].artist }).click()
+      const [single] = await Promise.all([page.waitForEvent('download'), singleButton(page).click()])
+      const singleContent = await readFile(await single.path(), 'utf8')
+      assert.equal(singleContent.split('BEGIN:VEVENT').length - 1, 1)
+      assert.ok(singleContent.includes(`SUMMARY:${acts[0].artist}`))
+      assert.deepEqual(errors, [])
+    } finally { await context.close() }
+  }
+  for (const mode of ['shared', 'cancelled', 'failed', 'missing', 'pending']) {
+    const { context, page, errors } = await open(mode)
+    try {
+      // Offline file generation/bridge invocation must use the already loaded data.
+      await context.setOffline(true)
+      await planButton(page).click()
+      if (mode === 'pending') {
+        await page.waitForFunction(() => window.__calendar.release !== null)
+        assert.equal(await planButton(page).isDisabled(), true)
+        assert.equal(await page.locator('.toast').count(), 0)
+        await planButton(page).click({ force: true })
+        assert.equal(await page.evaluate(() => window.__calendar.calls.length), 1)
+        await page.evaluate(() => window.__calendar.release('cancelled'))
+      }
+      await page.waitForFunction(() => [...document.querySelectorAll('button')].some(b => b.textContent.includes('Plan als Kalenderdatei') && !b.disabled))
+      if (mode === 'shared') await page.getByText('Kalenderdatei weitergegeben.', { exact: false }).waitFor()
+      else if (mode === 'failed' || mode === 'missing') await page.getByText('Kalenderexport nicht möglich.', { exact: false }).waitFor()
+      else assert.equal(await page.locator('.toast').count(), 0, 'cancelled chooser should stay silent')
+      const calls = await page.evaluate(() => window.__calendar.calls)
+      assert.equal(calls.length, mode === 'missing' ? 0 : 1)
+      if (calls.length) {
+        assert.equal(calls[0].content.split('BEGIN:VEVENT').length - 1, 2)
+        assert.match(calls[0].content, /DTSTART:20270715T140000Z/)
+        assert.match(calls[0].filename, /\.ics$/)
+      }
+      assert.equal(await page.evaluate(() => window.__calendar.downloads), 0)
+      if (mode === 'failed') {
+        await page.evaluate(() => { window.__calendar.mode = 'shared' })
+        await planButton(page).click()
+        await page.getByText('Kalenderdatei weitergegeben.', { exact: false }).waitFor()
+        assert.equal(await page.evaluate(() => window.__calendar.calls.length), 2, 'retry after a native failure should work')
+      }
+      assert.deepEqual(errors, [])
+    } finally { await context.close() }
+  }
+  {
+    const { context, page, errors } = await open('shared', 'en')
+    try {
+      await page.locator('.act-main').filter({ hasText: acts[0].artist }).click()
+      await page.getByRole('button', { name: 'Export calendar file' }).click()
+      await page.getByText('Calendar file handed off.', { exact: false }).waitFor()
+      const calls = await page.evaluate(() => window.__calendar.calls)
+      assert.equal(calls.length, 1)
+      assert.equal(calls[0].content.split('BEGIN:VEVENT').length - 1, 1)
+      assert.ok(calls[0].content.includes(`SUMMARY:${acts[0].artist}`))
+      assert.deepEqual(errors, [])
+    } finally { await context.close() }
+  }
+  console.log('✓ 7 Kalender-Browserfälle: Plan/Act, Dateiinhalt, native Ergebnisse, Sperre, Offline und Englisch')
+} finally {
+  await browser.close()
+  stopServer()
+}

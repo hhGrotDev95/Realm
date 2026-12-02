@@ -178,7 +178,6 @@ export const EN_SHEETS: Record<string, string> = {
   "Deine Schritte kommen aus der iOS-/Android-App": "Your steps come from the iOS/Android app",
   "keine Preise, nur Ehre": "no prizes, just glory",
   "Beenden": "Stop",
-  "In den Kalender": "Add to calendar",
   "Wie sollen dich andere nennen?": "What should others call you?",
   "Auf dem Server gespeichert · mit Recovery-Code wiederherstellbar": "Stored on the server · restorable with your recovery code",
   "Auf dem Server gespeichert · ohne Recovery-Code nicht wiederherstellbar": "Stored on the server · not restorable without a recovery code",

@@ -871,3 +871,57 @@ Auf Nutzerauftrag folgt auf das abgeschlossene Tastaturpaket die native Sitzung.
 **Veröffentlichung:** Anwendung, Tests und Dokumentation werden gemeinsam über den geprüften PR und die vorhandenen main-Pipelines veröffentlicht. Der native Build 6 ist ein eigenes installiertes Artefakt; Git-/Dokumentationscommits installieren keine neue App. Vor Veröffentlichung lieferte öffentliches Web-Staging noch `afb4dc26974786e1909c6dcf2f05f9e3122230c4`, sauber. Aktuelle Commit-/CI-/Deploy-Belege stehen in der persönlichen DOKU; `/development` zeigt die tatsächliche Web-Auslieferung. Portalpflege umfasst Releaseplan, diese Übergabe und `PROJECT_STATUS.json`; private DOKU bleibt außerhalb des Repositories.
 
 **Grenzen und nächster Schritt:** Kalenderexport auf dem iPhone prüfen, danach Universal Links und native Erinnerungen. Hannes wünscht zusätzlich Wrapped-Bilder für WhatsApp/Social Media (einzelne Seiten oder Abschlusskarte). Diese Funktion ist noch nicht implementiert; empfohlen ist zuerst eine Zusammenfassungskarte nach den verbleibenden A2b-Grundlagen. E1 und Portal halten den Wunsch offen fest. Keine Nachricht an Dritte versendet, kein beliebiges Empfangsziel und kein zweites iPhone geprüft. Keine neue Sitzungs-/Neuinstallationsabnahme. A2b/B4, Apple-Konto-Nutzbarkeit und Store-Freigabe bleiben offen; 3/17 vollständige Gates. Zu Apples aktualisierten Bedingungen liegt keine neue Nutzerbestätigung vor.
+
+## A2b: Kalenderexport im Code vorbereitet (02.12.2026, Codex)
+
+**Auftrag und Ergebnis:** Heute ausdrücklich nur Code und Vorbereitung. Auf
+`codex/realm-calendar-prep`, Basis `aca4ff48`, werden Plan und Einzelact als
+Kalenderdatei exportiert. Die bisherige Ausgabe verwendete frei interpretierbare
+Ortszeiten und maskierte Semikolons nicht korrekt. Jetzt bindet der Export
+Beginn/Ende an die Festivalzeitzone und liefert UTC-Zeitpunkte, einschließlich
+Nacht-/Monatswechsel. Ungültige Daten, leere Exporte sowie nicht vorhandene oder
+mehrdeutige Sommerzeit-Uhrzeiten werden abgewiesen. Text- und UID-Werte können keine
+zusätzlichen ICS-Zeilen einschleusen; UTF-8-Faltung und stabile IDs bleiben erhalten.
+
+Die iOS-Bridge `RealmCalendarExport` übergibt eine begrenzte temporäre `.ics`-Datei
+an `UIActivityViewController`. Kein Kalenderzugriff, kein direktes Schreiben in
+Kalender und keine neue Paketabhängigkeit. Dialogabbruch bleibt still, echte Fehler
+werden übersetzt gemeldet, laufende Exporte gegen Mehrfachklicks gesperrt. Der Browser
+startet weiterhin einen Download. Keine Meldung behauptet einen abgeschlossenen
+Import. Exportdateien sind Momentaufnahmen ohne automatische Aktualisierung;
+Duplikatbehandlung und Übernahme der enthaltenen Erinnerung liegen beim Importziel.
+Details und konkreter Geräteablauf: [CALENDAR_EXPORT.md](docs/CALENDAR_EXPORT.md).
+
+**Prüfstand:** App-Typprüfung, vollständige Unit-/Import-/Native-Suite,
+Web-Build und `ios:sync` bestanden. Sieben Kalender-Browserfälle in Brave bestehen:
+Plan und Einzelact, Dateiinhalt in fremder Gerätezeitzone, native Übergabe/Abbruch/
+Fehler/fehlende Bridge, Mehrfachklicks, Offline und englische Rückmeldung. Die native
+Bridge ist dabei simuliert. Auch erneuter Versuch nach Fehler bestanden. Alle 18
+Smoke-Fälle und 17 Barrierefreiheitsansichten ohne schwere Befunde bestanden.
+Generischer, unsignierter Xcode-Debug-Build einschließlich abschließender
+Präsentationsschutzprüfung erfolgreich (`CODE_SIGNING_ALLOWED=NO`). Portal-Build
+und 15 Unit-/Drift-/Zugangsprüfungen sowie vier UI-/Schriftvarianten bestanden.
+Alle 53 Webdateien stimmen in Ausgabe, nativem Quellbundle und gebauter App
+byteweise überein. `git diff --check` bestanden.
+Lokales Firefox/WebKit und Worker-/Live-Suite wurden in diesem Paket nicht
+wiederholt; Backend unverändert. Die Kalender-Browsersuite ist zusätzlich in den
+vorhandenen Chromium-/Firefox-/WebKit-CI-Jobs eingebunden. Der erste lokale
+Browserstart war durch den Sandbox-Portschutz gesperrt; nach regulärer Freigabe
+bestanden die Tests.
+
+**Review und Grenzen:** Luna-Arbeitspakete für ICS und Swift-Bridge abgeschlossen;
+Exploration/Recherche aus der Vorbereitung berücksichtigt. Der unabhängige
+Astra-Review-Agent wurde durch ein Nutzungslimit beendet, ohne ein Reviewresultat
+zu liefern. Integrationsprüfung durch den Hauptagenten erfolgt; unabhängiger Review
+bleibt vor Übernahme offen. Kein iPhone angeschlossen oder installiert, keine
+Signierung, kein Kalenderimport und keine neue A2b-/B4-Abnahme. Build 6 vom
+17. November bleibt der zuletzt installierte und geprüfte Stand.
+
+**Statuspflege und nächste Schritte:** Releaseplan und Portalzusammenfassung
+halten die verstrichenen November-Prüf-/Betatermine und offenen Voraussetzungen
+fest; weiterhin 3/17 vollständige Gates. Keine neue Apple-/Betreiberentscheidung.
+Das Quellpaket wird über einen PR-Entwurf zur Prüfung bereitgestellt;
+kein Merge, Staging-/Portal-Deploy oder Store-Release in diesem Paket. Nach Review
+einen neuen signierten Testbuild vorbereiten und Systemdialog, Abbruch, Offline,
+Nachtzeiten sowie tatsächlichen Import am iPhone prüfen. Erst danach Universal
+Links und native Erinnerungen; Wrapped-Bilder bleiben nachrangig.

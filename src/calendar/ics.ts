@@ -1,6 +1,5 @@
 // iCalendar export of planned sets. Pure functions (no DOM) so they are unit-tested in Node.
-// Times are "floating" local times: a festival happens in one place, and every calendar app
-// shows a floating 20:00 as 20:00 – also for visitors whose phone is set to another zone.
+import { instant, MAX_END, MAX_START, validTimeZone, wall } from '../festivalTime.ts'
 
 export interface IcsAct {
   id: string
@@ -16,26 +15,81 @@ export interface IcsAct {
 
 const pad = (n: number) => String(n).padStart(2, '0')
 
-/** 20270716T233000 for day "2027-07-16" + minute 1410; minutes past midnight roll into the next date. */
+function parseDate(date: string): { y: number; m: number; d: number } {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date)
+  if (!match) throw new RangeError(`Invalid festival date: ${date}`)
+  const [, year, month, day] = match
+  const y = Number(year), m = Number(month), d = Number(day)
+  // festivalTime.instant uses Date.UTC, whose special treatment of years 0–99 is unsuitable here.
+  const check = new Date(0)
+  check.setUTCFullYear(y, m - 1, d)
+  check.setUTCHours(0, 0, 0, 0)
+  if (y < 100 || check.getUTCFullYear() !== y || check.getUTCMonth() !== m - 1 || check.getUTCDate() !== d) {
+    throw new RangeError(`Invalid festival date: ${date}`)
+  }
+  return { y, m, d }
+}
+
+function expectedWall(date: string, minutes: number) {
+  const { y, m, d } = parseDate(date)
+  const value = new Date(0)
+  value.setUTCFullYear(y, m - 1, d)
+  value.setUTCHours(0, minutes, 0, 0)
+  return { y: value.getUTCFullYear(), m: value.getUTCMonth() + 1, d: value.getUTCDate(), h: value.getUTCHours(), min: value.getUTCMinutes() }
+}
+
+function utcTime(date: string, minutes: number, timezone: string): string {
+  const expected = expectedWall(date, minutes)
+  const epoch = instant(date, minutes, timezone)
+  const actual = wall(new Date(epoch), timezone)
+  if (actual.y !== expected.y || actual.m !== expected.m || actual.d !== expected.d || actual.h !== expected.h || actual.min !== expected.min) {
+    throw new RangeError(`Nonexistent festival wall time: ${date} + ${minutes} minutes in ${timezone}`)
+  }
+  // Reject fall-back overlaps: festival wall time alone cannot identify which repeated instant was intended.
+  const target = Date.UTC(expected.y, expected.m - 1, expected.d, expected.h, expected.min)
+  const offsets = new Set<number>()
+  for (const hours of [-36, -12, 0, 12, 36]) {
+    const sampleEpoch = epoch + hours * 3_600_000
+    const sample = wall(new Date(sampleEpoch), timezone)
+    offsets.add(Date.UTC(sample.y, sample.m - 1, sample.d, sample.h, sample.min) - sampleEpoch)
+  }
+  const matches = [...offsets].filter((offset) => {
+    const candidate = target - offset
+    const candidateWall = wall(new Date(candidate), timezone)
+    return candidateWall.y === expected.y && candidateWall.m === expected.m && candidateWall.d === expected.d && candidateWall.h === expected.h && candidateWall.min === expected.min
+  })
+  if (matches.length > 1) throw new RangeError(`Ambiguous festival wall time: ${date} + ${minutes} minutes in ${timezone}`)
+  const value = new Date(epoch)
+  return `${value.getUTCFullYear()}${pad(value.getUTCMonth() + 1)}${pad(value.getUTCDate())}T${pad(value.getUTCHours())}${pad(value.getUTCMinutes())}${pad(value.getUTCSeconds())}Z`
+}
+
+/** Compatibility helper: local festival date/minute without resolving a timezone. */
 export function icsTime(date: string, minutes: number): string {
-  const [y, m, d] = date.split('-').map(Number)
-  const t = new Date(Date.UTC(y, m - 1, d) + Math.floor(minutes / 1440) * 86_400_000)
-  const min = ((minutes % 1440) + 1440) % 1440
-  return `${t.getUTCFullYear()}${pad(t.getUTCMonth() + 1)}${pad(t.getUTCDate())}T${pad(Math.floor(min / 60))}${pad(min % 60)}00`
+  if (!Number.isInteger(minutes) || minutes < 0) throw new RangeError(`Invalid festival minutes: ${minutes}`)
+  const { y, m, d } = parseDate(date)
+  const t = new Date(0)
+  t.setUTCFullYear(y, m - 1, d)
+  t.setUTCHours(0, minutes, 0, 0)
+  return `${t.getUTCFullYear()}${pad(t.getUTCMonth() + 1)}${pad(t.getUTCDate())}T${pad(t.getUTCHours())}${pad(t.getUTCMinutes())}00`
 }
 
 /** RFC 5545 text escaping. */
-const esc = (s: string) => s.replace(/\\/g, '\\\\').replace(/;/g, '\;').replace(/,/g, '\\,').replace(/\r?\n/g, '\\n')
+const esc = (s: string) => s.replace(/\\/g, '\\\\').replace(/\r\n|\r|\n/g, '\\n').replace(/;/g, '\\;').replace(/,/g, '\\,')
+
+/** UID components are opaque identifiers; percent-encode characters that could inject content lines. */
+const uidPart = (s: string) => encodeURIComponent(s)
+
+const encoder = new TextEncoder()
 
 /** Folds content lines longer than 75 octets (RFC 5545 §3.1). */
 function fold(line: string): string {
-  const bytes = new TextEncoder().encode(line)
+  const bytes = encoder.encode(line)
   if (bytes.length <= 75) return line
   const out: string[] = []
   let cur = ''
   let len = 0
   for (const ch of line) {
-    const n = new TextEncoder().encode(ch).length
+    const n = encoder.encode(ch).length
     if (len + n > (out.length ? 74 : 75)) {
       out.push(cur)
       cur = ''
@@ -48,20 +102,33 @@ function fold(line: string): string {
   return out.join('\r\n ')
 }
 
-export function buildIcs(opts: { festival: string; slug: string; location?: string | null; days: { idx: number; date: string }[]; acts: IcsAct[]; stamp?: Date }): string {
-  const stamp = (opts.stamp ?? new Date()).toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '')
-  const date = new Map(opts.days.map((d) => [d.idx, d.date]))
+export function buildIcs(opts: { festival: string; slug: string; timezone: string; location?: string | null; days: { idx: number; date: string }[]; acts: IcsAct[]; stamp?: Date }): string {
+  if (!opts.timezone || !validTimeZone(opts.timezone)) throw new RangeError(`Invalid festival timezone: ${opts.timezone}`)
+  if (!Array.isArray(opts.acts) || opts.acts.length === 0) throw new RangeError('Cannot export an empty calendar')
+  const stampDate = opts.stamp ?? new Date()
+  if (!(stampDate instanceof Date) || !Number.isFinite(stampDate.getTime())) throw new RangeError('Invalid calendar timestamp')
+  const stamp = stampDate.toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '')
+  const date = new Map<number, string>()
+  for (const day of opts.days) {
+    if (!Number.isInteger(day.idx) || date.has(day.idx)) throw new RangeError(`Invalid or duplicate festival day index: ${day.idx}`)
+    parseDate(day.date)
+    date.set(day.idx, day.date)
+  }
   const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Realm//Festival Plan//DE', 'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', `X-WR-CALNAME:${esc(opts.festival)}`]
   for (const a of opts.acts) {
     const day = date.get(a.day)
-    if (!day) continue
+    if (!Number.isInteger(a.day) || day === undefined) throw new RangeError(`Unknown festival day for act ${a.id}: ${a.day}`)
+    if (!Number.isInteger(a.start) || a.start < 0 || a.start > MAX_START) throw new RangeError(`Invalid start minutes for act ${a.id}: ${a.start}`)
+    if (!Number.isInteger(a.end) || a.end < 0 || a.end > MAX_END || a.end <= a.start) throw new RangeError(`Invalid end minutes for act ${a.id}: ${a.end}`)
+    const start = utcTime(day, a.start, opts.timezone)
+    const end = utcTime(day, a.end, opts.timezone)
     lines.push(
       'BEGIN:VEVENT',
-      // stable per festival + act, so re-importing updates instead of duplicating
-      `UID:${a.id}@${opts.slug}.realm`,
+      // Stable per festival + act, which lets calendar apps reconcile repeated exports.
+      `UID:${uidPart(a.id)}@${uidPart(opts.slug)}.realm`,
       `DTSTAMP:${stamp}`,
-      `DTSTART:${icsTime(day, a.start)}`,
-      `DTEND:${icsTime(day, a.end)}`,
+      `DTSTART:${start}`,
+      `DTEND:${end}`,
       `SUMMARY:${esc(a.artist)}`,
       `LOCATION:${esc([a.stage, opts.location].filter(Boolean).join(' · '))}`,
       ...(a.genre ? [`DESCRIPTION:${esc(`${a.genre} · ${opts.festival}`)}`] : []),

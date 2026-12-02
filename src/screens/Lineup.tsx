@@ -2,7 +2,7 @@ import { AnimatePresence, m as motion } from 'framer-motion'
 import { CalendarPlus, Footprints, GanttChart, Heart, LayoutList, Search, SlidersHorizontal, TriangleAlert, X } from 'lucide-react'
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import { ACTS, actById, DAYS, fmt, STAGES, stageById, walkMinutes, type Act, type StageId } from '../data'
-import { downloadIcs } from '../calendar/download'
+import { useCalendarExport } from '../calendar/useCalendarExport'
 import { conflictClusters, useApp } from '../store'
 import { status } from '../time'
 import { AvatarStack, FavButton, Segmented, StageDot, spring } from '../ui'
@@ -220,15 +220,19 @@ function Gap({ from, to }: { from: Act; to: Act }) {
   )
 }
 
-/** Puts the whole plan into the phone's calendar, with a reminder 15 minutes before each set. */
+/** Exports a snapshot of the plan; importing and reminders depend on the receiving app. */
 function ExportPlan() {
   const { plan, toast } = useApp()
+  const calendar = useCalendarExport(toast)
   const acts = plan.map((id) => actById[id]).filter((a) => a && !a.change?.cancelled)
   if (!acts.length) return null
   return (
-    <button className="btn ghost sm" style={{ alignSelf: 'flex-start', marginTop: 12 }} onClick={() => (downloadIcs(acts), toast(t('Kalenderdatei mit {n} Acts erstellt', { n: acts.length })))}>
-      <CalendarPlus size={16} /> {t('Plan in den Kalender')}
-    </button>
+    <div style={{ marginTop: 12 }}>
+      <button className="btn ghost sm" disabled={calendar.busy} onClick={() => calendar.export(acts)}>
+        <CalendarPlus size={16} /> {t('Plan als Kalenderdatei')}
+      </button>
+      <p className="small muted">{t('Datei zum Importieren; spätere Änderungen werden nicht automatisch übernommen.')}</p>
+    </div>
   )
 }
 

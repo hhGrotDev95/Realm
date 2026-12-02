@@ -9,7 +9,7 @@ const FestivalChat = lazy(() => import('./FestivalChat').then((m) => ({ default:
 import { api } from './api'
 import { on, FESTIVAL, ACTS, actById, DAYS, fmt, PHASES, POIS, stageById, walkMinutes, type FestivalUpdate, type UpdateSource } from './data'
 import { CAT_ICON } from './screens/mapIcons'
-import { downloadIcs } from './calendar/download'
+import { useCalendarExport } from './calendar/useCalendarExport'
 import { ActRow } from './screens/Lineup'
 import { useApp, type SheetState } from './store'
 import { poiForUpdate } from './updatePoi'
@@ -191,6 +191,7 @@ function goRoute(poi: string, app: ReturnType<typeof useApp>) {
 function ActSheet({ id }: { id: string }) {
   const { crew } = useApp()
   const app = useApp()
+  const calendar = useCalendarExport(app.toast)
   const { plan, toggleFav, now, reminders, toggleReminder, openSheet, requireIdentity, attended, setAttended, updates, vote, votes } = app
   const a = actById[id]
   // the organizer's announcements about this act, e.g. a cancellation for everyone – not only in Updates
@@ -255,7 +256,7 @@ function ActSheet({ id }: { id: string }) {
           </button>
         )}
         {st !== 'past' && !a.change?.cancelled && (
-          <button className="icon-btn filled" style={{ width: 44, height: 44 }} aria-label={t('In den Kalender')} onClick={() => downloadIcs([a], a.artist)}>
+          <button className="icon-btn filled" style={{ width: 44, height: 44 }} disabled={calendar.busy} aria-label={t('Kalenderdatei exportieren')} onClick={() => calendar.export([a], a.artist)}>
             <CalendarPlus size={19} />
           </button>
         )}

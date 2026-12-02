@@ -1,6 +1,6 @@
 # Realm · iPhone-Integration
 
-Stand: 17.11.2026. Realm ist die gewählte Produktbasis: dieselbe React-Oberfläche,
+Stand: 02.12.2026. Realm ist die gewählte Produktbasis: dieselbe React-Oberfläche,
 dieselben Funktionen und derselbe Cloudflare-Worker mit D1. Die iPhone-App
 bündelt diese Oberfläche mit Capacitor. Das separate V2 bleibt pausiert und
 wurde für diese Integration weder geändert noch gebaut.
@@ -448,3 +448,17 @@ Wrapped-Bildkarten sind eine noch nicht implementierte Folgeaufgabe. Als Nächst
 Kalenderexport, anschließend Universal Links und native Erinnerungen. A2b/B4 und
 Store-Freigabe bleiben offen; der Sitzungstest auf Build 5 wird nicht pauschal
 wiederholt oder als vollständige Neuabnahme von Build 6 ausgegeben.
+
+## Kalenderexport · Codevorbereitung 2. Dezember 2026
+
+Plan und Einzelact erzeugen jetzt ICS-Dateien mit festen UTC-Zeitpunkten aus der
+Festivalzeitzone. Eine eigene iOS-Bridge stellt eine temporäre Datei dem
+Systemmenü zur Verfügung, ohne Kalenderzugriff oder direkte Termineinträge.
+Abbrechen, Fehler und Dateiübergabe werden unterschieden; ein Import wird nicht
+behauptet. [Vertrag und Geräteablauf](CALENDAR_EXPORT.md).
+
+Heute nur Code und Vorbereitung: kein neuer signierter/auf dem iPhone installierter
+Build. Systemdialog, verfügbares Kalenderziel, tatsächlicher Import und Offline-
+Verhalten müssen am nächsten Gerätetermin belegt werden. Build 6 bleibt der letzte
+installierte Stand, A2b/B4 bleiben offen. Aktuelle automatische Prüfungen und
+PR-Stand stehen im jüngsten Fortschrittsprotokoll.

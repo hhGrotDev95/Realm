@@ -1,21 +1,25 @@
+import { registerPlugin } from '@capacitor/core'
 import { DAYS, FESTIVAL, stageById, type Act } from '../data'
+import { isNativeApp } from '../platform'
 import { buildIcs } from './ics'
+import { calendarFilename, exportCalendarFile, type CalendarExporter, type CalendarExportResult } from './export'
 
-/** Saves the given sets as an .ics file; phones offer to add them to the calendar. */
-export function downloadIcs(acts: Act[], name = FESTIVAL.name) {
-  const ics = buildIcs({
-    festival: FESTIVAL.name,
-    slug: FESTIVAL.slug,
-    location: FESTIVAL.location,
-    days: DAYS,
-    acts: acts.map((a) => ({ id: a.id, artist: a.artist, stage: stageById[a.stage]?.name ?? '', day: a.day, start: a.start, end: a.end, genre: a.genre })),
-  })
-  const url = URL.createObjectURL(new Blob([ics], { type: 'text/calendar;charset=utf-8' }))
-  const link = document.createElement('a')
-  link.href = url
-  link.download = `${name.replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '') || 'plan'}.ics`
-  document.body.append(link)
-  link.click()
-  link.remove()
-  setTimeout(() => URL.revokeObjectURL(url), 1000)
+const nativeCalendar = registerPlugin<CalendarExporter>('RealmCalendarExport')
+
+/** Creates an export snapshot. The user completes any import in their chosen calendar app. */
+export async function downloadIcs(acts: Act[], name = FESTIVAL.name): Promise<CalendarExportResult> {
+  try {
+    const selected = [...new Map(acts.filter(a => !a.change?.cancelled).map(a => [a.id, a])).values()]
+    const content = buildIcs({
+      festival: FESTIVAL.name,
+      slug: FESTIVAL.slug,
+      location: FESTIVAL.location,
+      timezone: FESTIVAL.timezone,
+      days: DAYS,
+      acts: selected.map((a) => ({ id: a.id, artist: a.artist, stage: stageById[a.stage]?.name ?? '', day: a.day, start: a.start, end: a.end, genre: a.genre })),
+    })
+    return await exportCalendarFile({ content, filename: calendarFilename(name) }, isNativeApp ? nativeCalendar : null)
+  } catch {
+    return 'failed'
+  }
 }

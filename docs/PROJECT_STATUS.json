@@ -1,7 +1,7 @@
 {
   "projectName": "Realm · Winter 2027",
-  "reviewedAt": "2026-11-17",
-  "reviewedHandoff": "## A2b: Teilen und Clipboard auf dem iPhone (17.11.2026, Codex)",
+  "reviewedAt": "2026-12-02",
+  "reviewedHandoff": "## A2b: Kalenderexport im Code vorbereitet (02.12.2026, Codex)",
   "releaseDate": "2027-01-22",
   "reviewedGateStates": {
     "A1": false,
@@ -24,7 +24,7 @@
   },
   "schedule": {
     "label": "Zeitplan unter Druck",
-    "summary": "Der 6.-November-Prüfpunkt ist verstrichen; A1, A2b und A3 sind offen. Build 6 ist seit dem 17. November installiert; Text-/Link-Teilen und Clipboard sind nach dem Sitzungspaket am iPhone geprüft. Installierbarer interner Build und responsive Zielgeräteprüfungen sind bis zum 20. November vorgesehen; TestFlight und Web-Beta bis zum 27. November. Beide Termine sind gefährdet und keine Zusage."
+    "summary": "Die November-Prüf- und Betatermine sind verstrichen; vollständige Zielgeräteabnahme und TestFlight-Verteilung sind nicht belegt. Build 6 bleibt der zuletzt geprüfte iPhone-Stand. Kalenderexport wird im Code vorbereitet; Geräteimport, Universal Links und native Erinnerungen bleiben offen. Januarziel und Store-Einreichung sind gefährdet und keine Zusage."
   },
   "foundation": [
     {
@@ -37,14 +37,14 @@
     },
     {
       "title": "Releasegrenzen",
-      "text": "Sitzungspaket auf Build 5 und vorhandenes Text-/Link-Teilen auf Build 6 geprüft. Kalenderexport, Universal Links, native Erinnerungen und vollständige Geräte-/Store-Abnahme bleiben offen."
+      "text": "Sitzungspaket auf Build 5 und Text-/Link-Teilen auf Build 6 geprüft. Kalenderexport im Code vorbereitet; tatsächlicher Import am iPhone, Universal Links, native Erinnerungen und Geräte-/Store-Abnahme bleiben offen."
     }
   ],
   "nextActions": [
     {
-      "title": "Kalenderexport auf dem iPhone prüfen",
-      "text": "Nach dem geprüften Text-/Link-Teilen folgt Kalenderexport; anschließend Universal Links und native Erinnerungen. Wrapped-Bildkarten bleiben als spätere Erweiterung vorgemerkt.",
-      "owner": "Entwicklung"
+      "title": "Kalenderexport am iPhone abnehmen",
+      "text": "Nach der Codevorbereitung einen neuen signierten Testbuild erstellen und Plan/Einzelact, Systemmenü, Abbruch, Offline und tatsächlichen Kalenderimport prüfen. Danach Universal Links und native Erinnerungen. Wrapped-Bilder bleiben nachrangig.",
+      "owner": "Entwicklung + Hannes"
     },
     {
       "title": "Apple-Konto, Identität und Rechtstexte klären",
@@ -81,14 +81,14 @@
     {
       "date": "2026-11-20",
       "title": "Installierbarer interner iPhone-Build und responsive Zielgeräteprüfung",
-      "state": "at-risk",
-      "note": "Build 6 ist signiert und installiert; vorhandenes Text-/Link-Teilen und Clipboard sind auf dem iPhone geprüft. Die gesamte native Integration und responsive Zielgeräteprüfung sind noch nicht vollständig belegt."
+      "state": "missed",
+      "note": "Build 6 ist intern installiert. Die vollständige native Integration und responsive Zielgeräteprüfung sind bis zum Termin nicht belegt."
     },
     {
       "date": "2026-11-27",
       "title": "Feature-complete Beta",
-      "state": "at-risk",
-      "note": "TestFlight und Web-Beta sollen bis zu diesem Termin starten; Start und Verteilung sind nicht belegt und zeitlich gefährdet."
+      "state": "missed",
+      "note": "Der Termin ist verstrichen. TestFlight-Verteilung und vollständige Web-Beta-Abnahme sind weiterhin nicht belegt."
     },
     {
       "date": "2026-12-14",
@@ -209,6 +209,11 @@
   ],
   "recent": [
     {
+      "date": "2026-12-02",
+      "title": "Kalenderexport im Code vorbereitet",
+      "summary": "Feste Festivalzeit, korrekte ICS-Sonderzeichen und native Dateiübergabe ergänzt. Heute nur Code/Vorbereitung: kein Gerätetest, keine neue Installation, keine Store-Freigabe."
+    },
+    {
       "date": "2026-11-17",
       "title": "Text-/Link-Teilen und Clipboard am iPhone geprüft",
       "summary": "Build 6 bestätigt Home/Crew, Abbruch, Linkziel, private Code-Kopie, Offline-Teilen und Wrapped-Text. Fehlerfälle melden keinen falschen Kopiererfolg."
@@ -240,7 +245,7 @@
   },
   "web": {
     "label": "Web-Stand separat nachprüfbar",
-    "summary": "Vor diesem Arbeitspaket separat beobachtet: sauberer Commit afb4dc26. Die Buildseite zeigt den jeweils tatsächlich ausgelieferten Commit; iPhone Build 6 ist ein gesondertes Artefakt.",
+    "summary": "Zuletzt dokumentiert: sauberer Commit aca4ff48 nach PR #59. Dieses Kalenderpaket ist zunächst Codevorbereitung; /development weist die tatsächlich veröffentlichte Website aus. Build 6 ist ein getrenntes natives Artefakt.",
     "url": "https://realm-staging.heidlhannes95.workers.dev/development"
   },
   "gateOverrides": {
@@ -252,7 +257,7 @@
     "A2b": {
       "state": "in-progress",
       "owner": "Entwicklung",
-      "note": "Sitzungspaket auf Build 5 und Text-/Link-Teilen samt Clipboard auf Build 6 geprüft. Kalenderexport, Universal Links, Erinnerungen und weitere B4-Fälle bleiben offen. Wrapped-Bildkarten sind separat vorgemerkt."
+      "note": "Sitzung auf Build 5 und Teilen/Clipboard auf Build 6 geprüft. Kalenderexport im Code vorbereitet, Geräteimport offen. Universal Links, Erinnerungen und weitere B4-Fälle fehlen; Wrapped-Bilder bleiben separat vorgemerkt."
     },
     "A3": {
       "state": "blocked",
@@ -265,9 +270,9 @@
       "note": "Bestätigte Winter-Timetable- und Geländedaten liegen nicht vor."
     },
     "B5": {
-      "state": "upcoming",
+      "state": "blocked",
       "owner": "Hannes + Entwicklung",
-      "note": "Bis zum 20. November: installierbarer interner iPhone-Build und responsive Zielgeräteprüfungen. Build 6 liegt bereits signiert und installiert vor; die vereinbarten Zielgeräteprüfungen sind noch offen. TestFlight ist für den 27. November vorgesehen."
+      "note": "Die November-Ziele sind verstrichen. Vollständige Zielgeräteprüfung, Store-Zugang und TestFlight-Verteilung sind nicht belegt; neuer Termin nach Klärung dieser Voraussetzungen."
     },
     "C0": {
       "state": "blocked",
