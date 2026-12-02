@@ -1,6 +1,6 @@
 # Realm · iPhone-Integration
 
-Stand: 02.12.2026. Realm ist die gewählte Produktbasis: dieselbe React-Oberfläche,
+Stand: 03.12.2026. Realm ist die gewählte Produktbasis: dieselbe React-Oberfläche,
 dieselben Funktionen und derselbe Cloudflare-Worker mit D1. Die iPhone-App
 bündelt diese Oberfläche mit Capacitor. Das separate V2 bleibt pausiert und
 wurde für diese Integration weder geändert noch gebaut.
@@ -10,9 +10,10 @@ wurde für diese Integration weder geändert noch gebaut.
 - Capacitor Core/CLI/iOS sind auf **8.5.3** festgelegt; Swift Package Manager
   bindet dieselbe Version. Das Xcode-Projekt liegt unter `ios/App/`.
 - Ursprünglich als lokale Entwicklungs-ID angelegt: `app.realm.festival`,
-  Anzeigename **Realm**, Version 1.0/Build 1. Build 8 ist weiterhin der zuletzt
-  bestätigte iPhone-Installationsstand. Build 9 wurde intern hochgeladen;
-  Verfügbarkeit und Installation sind noch unbestätigt.
+  Anzeigename **Realm**, Version 1.0/Build 1. Build 9 ist laut Hannes über
+  TestFlight installiert. Seine Universal Links öffnen auf diesem Gerät weiter
+  den Browser; der lokale Routingbefund ist ungeklärt. Build-9-Profil- und
+  Favoritenerhalt ist nicht berichtet.
   Mindestziel **iOS 16.4**, passend zum expliziten
   Safari-16.4-Buildziel und der bestehenden Web-CSS. Die Bundle-ID ist im Realm-
   App-Store-Connect-Eintrag registriert. Build 8 wurde mit automatischer
@@ -498,7 +499,7 @@ Planimport in einen Kalender, Simulator-UI und iOS-16.4-Laufzeit bleiben unbest�
 A2b/B4 bleiben offen. Als Nächstes folgen Universal Links und native Erinnerungen.
 
 
-### Einladungslinks · Build 9 hochgeladen, Verarbeitung offen
+### Einladungslinks · Build 9 installiert, Geräteübergabe offen · 03.12.2026
 
 Der native Link-Einstieg und das serverseitige AASA-Dokument sind implementiert;
 [UNIVERSAL_LINKS.md](UNIVERSAL_LINKS.md) beschreibt Hosts, Einmalverarbeitung,
@@ -509,17 +510,35 @@ bestand und alle 53 gebündelten Webdateien waren bytegleich. Das signierte App-
 gestattet Associated Domains. Der automatische
 Distributionsexport wurde als `TestFlight Internal Only` geprüft, mit
 `testFlightInternalTestingOnly=true` und `get-task-allow=false`; der Upload war
-erfolgreich und wird von Apple verarbeitet.
-Build 8 enthält diese Funktion nicht; Build 9 ist noch nicht als verfügbar oder
-auf dem iPhone installiert bestätigt.
+erfolgreich.
+Build 8 enthält diese Funktion nicht; Build 9 ist laut Hannes über TestFlight
+installiert.
 
 PR #60 und #61 sind nach vollständig grüner PR-CI und ausdrücklicher Freigabe
 integriert. Main-CI bestand; Staging liefert den erwarteten Quellstand. Der erste
 Pipeline-Asset-Check scheiterte, die spätere vollständige öffentliche Nachprüfung
 bestand. AASA liefert inzwischen korrektes JSON für GET/HEAD und Apples Bot.
-Apples CDN hält noch eine ältere Fehlerantwort aus der Zeit vor dem Deployment;
-CDN-Aktualisierung und iPhone-Linköffnung bleiben offen. Erst danach Build 9
-installieren. Der vollständige lokale Live-Lauf einschließlich Konsolen-Reload
+Apple-CDN-Abrufe lieferten am 03.12.2026 (Europe/Berlin) um 00:43 HTTP 200,
+um 00:45 noch 404 und um 00:46 sowie über drei getrennte Verbindungen/an
+unterschiedliche Kanten um 00:47:38 jeweils HTTP 200 mit identischem korrektem
+AASA-Inhalt. Das belegt
+erfolgreiche Abrufe, nicht die Aktualisierung aller Caches oder Geräteaktivierung.
+Kalter Nordlicht- und warmer Link mit Ziel Realm Open Air öffnen am iPhone den
+Browser; der warme Linkversuch belegt nicht, dass Realm Open Air zuvor geöffnet war.
+Langdruck bietet keine Realm-Option. Die kopierte URL ist exakt die kanonische
+synthetische Nordlicht-Adresse `https://realm-staging.heidlhannes95.workers.dev/?f=nordlicht&join=ABCD-EFGH`.
+Developer Diagnostics meldet „Opens Installed Application“ / URL Universal Link
+für `WWD3BX28GT.app.realm.festival`, aber auch die frische Rohtext-URL in einer
+neuen Notiz öffnet den Browser. Kein konkreter Konfigurations- oder Routingfehler
+ist festgestellt; die Diskrepanz bleibt offen. Vollständiger iPhone-Neustart,
+App-Symbolstart und erneuter Nordlicht-Link aus Notizen landeten ebenfalls im
+Browser. Als Nächstes den lokalen iOS-Zuordnungszustand auswerten, um
+Nutzerfreigabe und Site-/Frameworkfreigabe zu unterscheiden; Diagnoseprotokolle
+sind noch nicht erfasst. Der vollständige lokale Live-Lauf einschließlich Konsolen-Reload
 und die Einladungsfälle in Chromium, Firefox und WebKit bestehen. Der letzte
 Browserlauncher-Fix ändert nur eine Testdatei, keinen ausgelieferten App-Code.
-Build- und Simulatorprüfungen ersetzen den TestFlight-Gerätenachweis nicht.
+Build- und Simulatorprüfungen ersetzen den fehlenden nativen Link-Erfolg nicht.
+Bislang gab es keinen neuen Build, keine App-Löschung und keine Neuinstallation;
+Profil-/Favoritenerhalt auf Build 9 wurde nicht berichtet. Profildaten und Outbox
+erhalten. Weitere Schritte richten sich nach dem Befund; native Erinnerungen
+folgen nach Klärung des Link-Einstiegs.

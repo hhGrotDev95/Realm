@@ -55,9 +55,8 @@ enthält exakt die oben genannte Domain; das Provisionierungsprofil enthält
 Associated Domains. Der automatische
 Distributionsexport wurde als `TestFlight Internal Only` geprüft, einschließlich
 `testFlightInternalTestingOnly=true` und `get-task-allow=false`; der Upload war
-erfolgreich. Apples Verarbeitung wurde nach dem Upload begonnen; Verfügbarkeit und
-Installation auf dem iPhone sind noch nicht bestätigt. Build 8 bleibt der bestätigte Gerätestand und enthält diese Funktion
-noch nicht.
+erfolgreich. Build 9 wurde verarbeitet und ist laut Hannes über TestFlight
+installiert. Build 8 enthält diese Funktion nicht.
 
 Der Worker ist so implementiert, dass `/.well-known/apple-app-site-association`
 vor dem SPA-Fallback als öffentliches JSON für GET/HEAD ohne Login, Weiterleitung
@@ -71,15 +70,33 @@ Validierung verbleibt zusätzlich in der App. Die Datei enthält keine Passkeys-
 oder `webcredentials`-Freigabe.
 
 Der signierte Build 9 und sein Profil enthalten den Associated-Domains-Anspruch.
-PR #60/#61 sind integriert; main-CI und öffentliche Staging-Nachprüfung bestanden.
-Der AASA-Endpunkt liefert das benötigte JSON für GET/HEAD und Apples Bot.
-Apples CDN hält bei der Nachprüfung noch eine ältere 404-Fehlerantwort aus der
-Zeit vor dem Deployment. Daher sind CDN-Aktualisierung und tatsächliche
-App-Aktivierung weiterhin offen. Erst nach gültiger CDN-Zuordnung Build 9 über
-TestFlight installieren und die Linköffnung am Gerät prüfen.
-Apples CDN und die Geräte halten Zuordnungen im Cache; verzögerte Aktivierung ist
-getrennt von App-Routingfehlern zu diagnostizieren. Keine bestehende App löschen,
-nur um den Cache neu zu laden; Profildaten und Outbox müssen erhalten bleiben.
+PR #60/#61 sind integriert; Main-CI und spätere öffentliche Staging-Nachprüfung
+bestanden. Apple-CDN-Anfragen lieferten am 03.12.2026 (Europe/Berlin) um 00:43
+HTTP 200 mit korrektem Inhalt, um 00:45 noch 404 und um 00:46 sowie über drei
+getrennte Verbindungen/an unterschiedliche Kanten um 00:47:38 jeweils HTTP 200
+mit identischem korrektem Inhalt. Das belegt erfolgreiche CDN-Abrufe an diesen Zeitpunkten, nicht
+die Aktualisierung aller Caches oder Geräteaktivierung.
+
+Hannes bestätigt Build 9 über TestFlight installiert. Kalter Nordlicht- und warmer
+Link mit Ziel Realm Open Air öffnen auf dem Gerät den Browser; der warme Linkversuch
+belegt nicht, dass Realm Open Air zuvor geöffnet war. Langdruck bietet keine
+Realm-Option. Die kopierte URL ist exakt die kanonische synthetische Nordlicht-
+Adresse `https://realm-staging.heidlhannes95.workers.dev/?f=nordlicht&join=ABCD-EFGH`.
+Developer Diagnostics meldet „Opens Installed Application“ / URL Universal Link
+für `WWD3BX28GT.app.realm.festival`, trotzdem erscheint der Browser; auch ein
+frischer Rohtext-Link in einer neuen Notiz führt dorthin. Ein nativer Link-Erfolg
+ist nicht belegt. Ein konkreter AASA-, Entitlement- oder Routingfehler ist nicht
+festgestellt; die lokale Diskrepanz bleibt zu untersuchen. Profil-/Favoritenerhalt
+auf Build 9 wurde nicht berichtet.
+
+Nach vollständigem iPhone-Neustart hat Hannes Realm über das App-Symbol geöffnet
+und danach den Nordlicht-Link aus Notizen angetippt; er öffnete weiterhin den
+Browser. Das ist ein beobachteter Routingbefund, keine AASA-Cache-Invalidierung.
+Bislang gab es keinen neuen Build, keine App-Löschung und keine Neuinstallation.
+Als Nächstes den lokalen iOS-Zuordnungszustand auswerten, um Nutzerfreigabe und
+Site-/Frameworkfreigabe zu unterscheiden; Diagnoseprotokolle sind noch nicht
+erfasst. Weitere Schritte richten sich nach dem Befund; Profildaten und Outbox
+erhalten. Native Erinnerungen folgen nach Klärung des Link-Einstiegs.
 
 ## Prüfungen
 
@@ -98,11 +115,16 @@ Der letzte Befehl liest ausschließlich den veröffentlichten AASA-Endpunkt.
 Aktuelle Ergebnisse, Quellcommit und Veröffentlichungsstand stehen in der jüngsten
 Übergabe in `REALM_PROGRESS.md`.
 
-Am iPhone: Einladung aus Nachrichten/Notizen öffnen (Safari kann Navigation
-innerhalb derselben Domain bewusst im Browser halten). Geschlossene und bereits
-geöffnete App, anderes Festival, vorhandene Crew, Offline-Cache und unbekanntes
-Festival getrennt prüfen. Vor „Beitreten“ darf keine Anfrage erfolgen. Browser-
-Fallback ohne App sowie Rückkehr nach Abbruch ebenfalls kontrollieren.
+Am iPhone: Einladung aus Nachrichten/Notizen öffnen. Build-9-Geräteversuch am
+03.12.2026: kalter Nordlicht- und warmer Link mit Ziel Realm Open Air landeten im
+Browser; der warme Versuch belegt nicht, dass Realm Open Air zuvor geöffnet war.
+Auch Diagnostics meldete für den synthetischen Nordlicht-Link „Opens Installed
+Application“. Vollständiger iPhone-Neustart, App-Symbolstart und erneuter
+Notizen-Link landeten ebenfalls im Browser. Nächster Schritt: lokalen iOS-
+Zuordnungszustand erfassen und auswerten. Cold-/Warm-App-Einstieg, anderes Festival,
+vorhandene Crew, Offline-Cache und unbekanntes Festival bleiben zu prüfen. Vor
+„Beitreten“ darf keine Anfrage erfolgen. Browser-Fallback und Rückkehr nach Abbruch
+ebenfalls kontrollieren.
 
 ## Primärquellen
 

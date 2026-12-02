@@ -1,7 +1,7 @@
 {
   "projectName": "Realm · Winter 2027",
   "reviewedAt": "2026-12-03",
-  "reviewedHandoff": "## Build 9 hochgeladen und Einladungslinks integriert (03.12.2026, Codex)",
+  "reviewedHandoff": "## Build 9 Universal-Link-Geräteprüfung (03.12.2026, Codex)",
   "releaseDate": "2027-01-22",
   "reviewedGateStates": {
     "A1": false,
@@ -24,7 +24,7 @@
   },
   "schedule": {
     "label": "Zeitplan unter Druck",
-    "summary": "Die November-Prüf- und Betatermine sind verstrichen. Build 8 ist über TestFlight installiert; Einzelact-Kalendereditor einschließlich Offline-Speichern und Plan-Dateiexport sind laut Hannes geprüft. Vollständige Zielgeräteprüfung und externe Beta-Voraussetzungen fehlen weiterhin; das Januarziel ist keine Freigabezusage."
+    "summary": "Die November-Prüf- und Betatermine sind verstrichen. Build 9 ist über TestFlight installiert; kalte und warme Einladungslinks landen weiterhin im Browser. Vollständige Zielgeräteprüfung und externe Beta-Voraussetzungen fehlen; das Januarziel ist keine Freigabezusage."
   },
   "foundation": [
     {
@@ -42,8 +42,8 @@
   ],
   "nextActions": [
     {
-      "title": "Apple-Zuordnung abwarten, dann iPhone-Links prüfen",
-      "text": "Build 9 ist signiert und intern hochgeladen. Staging liefert das korrekte Domain-JSON, Apples CDN noch eine ältere Fehlerantwort. Nach aktualisiertem CDN und TestFlight-Verfügbarkeit installieren und Links bei geschlossener/geöffneter App sowie zwischen zwei Festivals prüfen.",
+      "title": "iOS-Linkzuordnung nach Browser-Fallback eingrenzen",
+      "text": "Build 9 ist installiert. Kalter Nordlicht- und warmer Link mit Ziel Realm Open Air öffnen den Browser; der warme Versuch belegt nicht, dass Realm Open Air vorher offen war. Nur der Nordlicht-Link wurde nach iPhone-Neustart, App-Symbolstart und erneutem Antippen aus Notizen getestet; auch dann öffnete der Browser. Diagnostics meldet „Opens Installed Application“. Als Nächstes gezielt den lokalen iOS-Zuordnungszustand auswerten, um Nutzerfreigabe und Site-/Frameworkfreigabe zu unterscheiden; noch keine Diagnoseprotokolle erfasst.",
       "owner": "Entwicklung + Hannes"
     },
     {
@@ -60,7 +60,7 @@
   "ownerTasks": [
     {
       "title": "Apple-Konto und Betreiberidentität verifizieren",
-      "text": "Realm-App-Eintrag, automatische Distributionssignierung und interner Upload von Build 8 bestanden. Hannes bestätigt nach Verschlüsselungsangabe die TestFlight-Installation. Öffentliche Betreiberidentität und EU-Händlerstatus bleiben offen."
+      "text": "Realm-App-Eintrag, automatische Distributionssignierung und interner Upload von Build 8 bestanden. Build 9 wurde intern hochgeladen und laut Hannes über TestFlight installiert. Öffentliche Betreiberidentität und EU-Händlerstatus bleiben offen."
     },
     {
       "title": "Beta-Tester:innen und Support benennen",
@@ -209,7 +209,7 @@
     {
       "label": "GitHub · PR #60",
       "url": "https://github.com/hhGrotDev95/Realm/pull/60",
-      "description": "Kalenderdatei und direkter iOS-Einzelact-Editor; offen, nicht gemergt.",
+      "description": "Zusammengeführter Kalender- und iPhone-Einzelact-Editor; gemergt.",
       "group": "Code"
     },
     {
@@ -220,22 +220,22 @@
     },
     {
       "label": "Native Einladungslinks",
-      "url": "https://github.com/hhGrotDev95/Realm/blob/codex/realm-universal-links/docs/UNIVERSAL_LINKS.md",
+      "url": "https://github.com/hhGrotDev95/Realm/blob/main/docs/UNIVERSAL_LINKS.md",
       "description": "Verhalten, Domain-Zuordnung, Prüfungen und verbleibende Aktivierungsschritte.",
       "group": "Dokumentation"
     },
     {
       "label": "GitHub · Einladungslinks PR #61",
       "url": "https://github.com/hhGrotDev95/Realm/pull/61",
-      "description": "Integrierte Universal Links, bestätigte CI und Freigabe zur Staging-Veröffentlichung.",
+      "description": "Integrierte Universal Links; CI und Staging-Veröffentlichung abgeschlossen.",
       "group": "Code"
     }
   ],
   "recent": [
     {
       "date": "2026-12-03",
-      "title": "Einladungslinks integriert, Build 9 intern hochgeladen",
-      "summary": "PR #60/#61 integriert; volle CI einschließlich Chromium/Firefox/WebKit bestanden. Staging und öffentliche Apple-Datei sind nachgeprüft. Build 9 intern hochgeladen; Apples CDN-Aktualisierung, TestFlight-Verfügbarkeit und iPhone-Linktests fehlen noch."
+      "title": "Build 9 installiert, Universal Links öffnen weiter den Browser",
+      "summary": "Kalter Nordlicht- und warmer Link mit Ziel Realm Open Air landen zunächst im Browser; nur Nordlicht wurde nach iPhone-Neustart, App-Symbolstart und erneutem Notizen-Link erneut getestet und öffnete ebenfalls den Browser. Diagnostics meldet „Opens Installed Application“. Apple-CDN lieferte um 00:43, 00:46 und über drei getrennte Verbindungen um 00:47:38 Berlin-Zeit korrektes JSON; um 00:45 noch 404. Nächster Schritt: lokalen iOS-Zuordnungszustand prüfen. Kein nativer Link-Erfolg."
     },
     {
       "date": "2026-12-02",
@@ -279,12 +279,12 @@
     }
   ],
   "device": {
-    "label": "Build 8 bestätigt · Build 9 intern hochgeladen",
-    "summary": "Build 8 bleibt laut Hannes installiert: Profil/Favoriten und Kalender online/offline einschließlich Plan-Dateiexport geprüft. Build 9 mit Einladungslinks ist signiert und intern hochgeladen; Hannes meldet ihn noch in Verarbeitung oder nicht sichtbar. Installation und Link-Aktivierung fehlen. Native Erinnerungen, Simulator-UI, iOS-16.4-Laufzeit und vollständige A2b-/B4-Abnahme bleiben offen."
+    "label": "Build 9 installiert · Link-Einstieg ungeklärt",
+    "summary": "Build 9 ist laut Hannes über TestFlight installiert. Kalter Nordlicht- und warmer Link mit Ziel Realm Open Air öffneten zunächst den Browser; der warme Versuch belegt nicht, dass Realm Open Air zuvor offen war. Nur Nordlicht wurde nach iPhone-Neustart, App-Symbolstart und erneutem Öffnen aus Notizen erneut getestet und landete wieder im Browser. Diagnostics meldet „Opens Installed Application“ für die korrekte App-ID. Build-9-Profil-/Favoritenerhalt ist nicht berichtet. Native Erinnerungen, Simulator-UI, iOS-16.4-Laufzeit und vollständige A2b-/B4-Abnahme bleiben offen."
   },
   "web": {
     "label": "Web-Stand separat nachprüfbar",
-    "summary": "Staging liefert den sauberen Quellstand 728f8f2d mit Kalender und Einladungslinks. Der automatische Upload bestand, sein erster Asset-Check scheiterte; die spätere vollständige öffentliche Nachprüfung ist grün. Die Domain-Datei ist korrekt erreichbar, Apples CDN hält noch eine ältere Fehlerantwort. /development zeigt den tatsächlichen Web-Commit.",
+    "summary": "Staging liefert den sauberen Quellstand 728f8f2d mit Kalender und Einladungslinks. Der automatische Upload bestand, sein erster Asset-Check scheiterte; die spätere vollständige öffentliche Nachprüfung ist grün. AASA ist korrekt erreichbar. Apple-CDN lieferte mehrfach korrekte 200-Antworten, dazwischen um 00:45 Berlin-Zeit noch 404; keine Aussage über alle Caches oder Geräteaktivierung. /development zeigt den tatsächlichen Web-Commit.",
     "url": "https://realm-staging.heidlhannes95.workers.dev/development"
   },
   "gateOverrides": {
@@ -296,7 +296,7 @@
     "A2b": {
       "state": "in-progress",
       "owner": "Entwicklung",
-      "note": "Build 8 bleibt am Gerät bestätigt. Build 9 mit Universal Links ist signiert und intern hochgeladen; Profil/Entitlement und öffentliches Domain-JSON geprüft. Apples CDN-Aktualisierung sowie echte Cold-/Warm-Gerätetests fehlen. Native Erinnerungen und weitere B4-Fälle bleiben offen."
+      "note": "Build 9 ist über TestFlight installiert. Kalter Nordlicht- und warmer Link mit Ziel Realm Open Air öffneten zunächst den Browser; nur Nordlicht wurde nach Neustart, App-Symbolstart und erneutem Notizen-Link erneut getestet und landete wieder im Browser. Diagnostics meldet „Opens Installed Application“. Apple-CDN lieferte wiederholt korrektes JSON, aber noch keine Aussage über alle Caches. Nächster Schritt: lokalen iOS-Zuordnungszustand auswerten. Native Erinnerungen und weitere B4-Fälle bleiben offen."
     },
     "A3": {
       "state": "blocked",
