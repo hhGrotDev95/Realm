@@ -7,6 +7,7 @@ class RealmBridgeViewController: CAPBridgeViewController {
     #endif
     override func capacitorDidLoad() {
         bridge?.registerPluginInstance(RealmSecureSessionPlugin())
+        bridge?.registerPluginInstance(RealmCalendarExportPlugin())
         #if DEBUG
         // Opt-in local device evidence, containing counts only. No profile identifiers,
         // chat text, credentials, hashes or complete storage dumps cross the console.

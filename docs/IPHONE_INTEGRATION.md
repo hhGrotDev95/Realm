@@ -1,6 +1,6 @@
 # Realm · iPhone-Integration
 
-Stand: 17.11.2026. Realm ist die gewählte Produktbasis: dieselbe React-Oberfläche,
+Stand: 02.12.2026. Realm ist die gewählte Produktbasis: dieselbe React-Oberfläche,
 dieselben Funktionen und derselbe Cloudflare-Worker mit D1. Die iPhone-App
 bündelt diese Oberfläche mit Capacitor. Das separate V2 bleibt pausiert und
 wurde für diese Integration weder geändert noch gebaut.
@@ -9,12 +9,14 @@ wurde für diese Integration weder geändert noch gebaut.
 
 - Capacitor Core/CLI/iOS sind auf **8.5.3** festgelegt; Swift Package Manager
   bindet dieselbe Version. Das Xcode-Projekt liegt unter `ios/App/`.
-- Lokale Entwicklungs-ID `app.realm.festival`, Anzeigename **Realm**, Version
-  1.0, Build 1, Zielgerät iPhone, Mindestziel **iOS 16.4** passend zum expliziten
-  Safari-16.4-Buildziel und der bestehenden Web-CSS. Die ID ist noch keine
-  bestätigte App-Store-Registrierung. Für den lokalen Testbuild wurde ein lokal
-  eingerichtetes Team verwendet; Signierungsgeheimnisse und Profile liegen
-  nicht im Projekt. Release-Signing und Store-Registrierung bleiben offen.
+- Ursprünglich als lokale Entwicklungs-ID angelegt: `app.realm.festival`,
+  Anzeigename **Realm**, Version 1.0/Build 1. Der aktuelle interne TestFlight-
+  Stand ist Version 1.0/Build 8. Mindestziel **iOS 16.4**, passend zum expliziten
+  Safari-16.4-Buildziel und der bestehenden Web-CSS. Die Bundle-ID ist im Realm-
+  App-Store-Connect-Eintrag registriert. Build 8 wurde mit automatischer
+  Distributionssignierung als TestFlight Internal Only hochgeladen und laut Hannes
+  installiert. Das bestätigt interne Verteilung, keine öffentliche Store-Freigabe.
+  Signierungsgeheimnisse und Profile liegen nicht im Projekt.
 - `npm run ios:sync` baut die vorhandene App im Staging-Modus nach `dist-ios/`
   und kopiert sie ins native Projekt. Web-`dist/` und Web-Staging-Build bleiben
   getrennt. Keine entfernte Website als `server.url`, keine zusätzliche
@@ -448,3 +450,47 @@ Wrapped-Bildkarten sind eine noch nicht implementierte Folgeaufgabe. Als Nächst
 Kalenderexport, anschließend Universal Links und native Erinnerungen. A2b/B4 und
 Store-Freigabe bleiben offen; der Sitzungstest auf Build 5 wird nicht pauschal
 wiederholt oder als vollständige Neuabnahme von Build 6 ausgegeben.
+
+## Kalenderexport · Codevorbereitung 2. Dezember 2026
+
+Plan und Einzelact erzeugen jetzt ICS-Dateien mit festen UTC-Zeitpunkten aus der
+Festivalzeitzone. Eine eigene iOS-Bridge stellt eine temporäre Datei dem
+Systemmenü zur Verfügung, ohne Kalenderzugriff oder direkte Termineinträge.
+Abbrechen, Fehler und Dateiübergabe werden unterschieden; ein Import wird nicht
+behauptet. [Vertrag und Geräteablauf](CALENDAR_EXPORT.md).
+
+Heute nur Code und Vorbereitung: kein neuer signierter/auf dem iPhone installierter
+Build. Systemdialog, verfügbares Kalenderziel, tatsächlicher Import und Offline-
+Verhalten müssen am nächsten Gerätetermin belegt werden. Build 6 bleibt der letzte
+installierte Stand, A2b/B4 bleiben offen. Aktuelle automatische Prüfungen und
+PR-Stand stehen im jüngsten Fortschrittsprotokoll.
+
+## Kalenderexport · Build 7 und Apple-Zugang 2. Dezember 2026
+
+Anschließend hat Hannes den Gerätetest wieder aufgenommen und das iPhone per USB
+verbunden. Build 7 aus sauberem `c5455503` ist mit dem vorhandenen Realm-Profil
+signiert, über Build 6 installiert und normal gestartet. Signatur, Geräteaufnahme
+im Profil und 53 identische gebündelte Webdateien sind geprüft. Gerät: iPhone 17
+Pro Max, inzwischen iOS 27.3 Beta. Der erste Buildversuch mit manueller Signierung
+scheiterte, weil das bestehende Profil von Xcode verwaltet wird; automatische
+Signierung mit demselben Team/Profil bestand ohne neue Zertifikate.
+
+Unabhängiger Review des Kalenderpakets ohne Befunde; ICS-/Transporttests und
+Diff-Prüfung erneut bestanden. Hannes bestätigt Profil/Favoriten, Einzelact-
+Systemmenü, stillen Abbruch und Wiederöffnung. Es werden nur „In Dateien sichern“
+oder andere Teilen-Ziele angeboten, kein Kalender/Hinzufügen. Direkter Importweg,
+Planexport und Offline bleiben offen; kein Importerfolg oder A2b-/B4-Abschluss.
+App Store Connect ist erreichbar, die Bundle-ID vorhanden, aber noch kein
+App-Eintrag oder TestFlight-Upload angelegt. [Weiterer Ablauf](APP_STORE_CONNECT.md).
+
+
+### Kalender-Nachprüfung auf Build 8 · 02.12.2026
+
+Hannes bestätigt nach tatsächlichem Speichern und Kontrolle in Apple Kalender:
+„Termin gespeichert, Angaben stimmen“ (Titel, Datum und Uhrzeit). Der direkte
+Einzelact-Editor ist damit einschließlich Speichern als Nutzerbefund am iPhone
+belegt. Anschließend bestätigt er „Beides klappt, Netz wieder an“ für Offline-
+Speichern nach Flugmodus/WLAN aus und App-Neuöffnung sowie Plan-Dateiexport als
+`.ics` über „In Dateien sichern“. Das Netz ist wiederhergestellt. Alarmzustellung,
+Planimport in einen Kalender, Simulator-UI und iOS-16.4-Laufzeit bleiben unbestätigt.
+A2b/B4 bleiben offen. Als Nächstes folgen Universal Links und native Erinnerungen.

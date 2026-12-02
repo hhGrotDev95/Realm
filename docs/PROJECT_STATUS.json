@@ -1,7 +1,7 @@
 {
   "projectName": "Realm · Winter 2027",
-  "reviewedAt": "2026-11-17",
-  "reviewedHandoff": "## A2b: Teilen und Clipboard auf dem iPhone (17.11.2026, Codex)",
+  "reviewedAt": "2026-12-02",
+  "reviewedHandoff": "## Kalender-Nachprüfung und aktueller CI-Nachweis (02.12.2026, Codex)",
   "releaseDate": "2027-01-22",
   "reviewedGateStates": {
     "A1": false,
@@ -24,7 +24,7 @@
   },
   "schedule": {
     "label": "Zeitplan unter Druck",
-    "summary": "Der 6.-November-Prüfpunkt ist verstrichen; A1, A2b und A3 sind offen. Build 6 ist seit dem 17. November installiert; Text-/Link-Teilen und Clipboard sind nach dem Sitzungspaket am iPhone geprüft. Installierbarer interner Build und responsive Zielgeräteprüfungen sind bis zum 20. November vorgesehen; TestFlight und Web-Beta bis zum 27. November. Beide Termine sind gefährdet und keine Zusage."
+    "summary": "Die November-Prüf- und Betatermine sind verstrichen. Build 8 ist über TestFlight installiert; Einzelact-Kalendereditor einschließlich Offline-Speichern und Plan-Dateiexport sind laut Hannes geprüft. Vollständige Zielgeräteprüfung und externe Beta-Voraussetzungen fehlen weiterhin; das Januarziel ist keine Freigabezusage."
   },
   "foundation": [
     {
@@ -37,19 +37,19 @@
     },
     {
       "title": "Releasegrenzen",
-      "text": "Sitzungspaket auf Build 5 und vorhandenes Text-/Link-Teilen auf Build 6 geprüft. Kalenderexport, Universal Links, native Erinnerungen und vollständige Geräte-/Store-Abnahme bleiben offen."
+      "text": "Sitzung auf Build 5, Text-/Link-Teilen auf Build 6 und Kalendereditor einschließlich Offline-Speichern und Plan-Datei auf TestFlight-Build 8 am iPhone geprüft. Universal Links, native Erinnerungen und vollständige Geräte-/Store-Abnahme bleiben offen."
     }
   ],
   "nextActions": [
     {
-      "title": "Kalenderexport auf dem iPhone prüfen",
-      "text": "Nach dem geprüften Text-/Link-Teilen folgt Kalenderexport; anschließend Universal Links und native Erinnerungen. Wrapped-Bildkarten bleiben als spätere Erweiterung vorgemerkt.",
+      "title": "Einladungslinks direkt in Realm öffnen",
+      "text": "Universal Links für den Staging-Host vorbereiten: Domain-Zuordnung, iOS-Berechtigung und Einstieg in das richtige Festival. App-Neustart und bereits geöffnete App getrennt prüfen; Crew-Beitritt weiterhin bewusst bestätigen.",
       "owner": "Entwicklung"
     },
     {
-      "title": "Apple-Konto, Identität und Rechtstexte klären",
-      "text": "Apple-Mitgliedschaft laut Hannes eingerichtet. App Store Connect verlangt noch die Bestätigung aktualisierter Bedingungen durch den Kontoinhaber; anschließend Zugang, Team und öffentliche Betreiberidentität verifizieren.",
-      "owner": "Hannes"
+      "title": "Native Erinnerungen ergänzen",
+      "text": "Im Betriebssystem geplante Erinnerungen folgen nach dem Link-Einstieg. Kalender-Speichern belegt keine Alarmzustellung. Simulator-UI und iOS-16.4-Laufzeit bleiben eigene offene Nachweise.",
+      "owner": "Entwicklung"
     },
     {
       "title": "Bestätigte Winterdaten beschaffen",
@@ -60,7 +60,7 @@
   "ownerTasks": [
     {
       "title": "Apple-Konto und Betreiberidentität verifizieren",
-      "text": "Apple-Mitgliedschaft laut Hannes eingerichtet. App Store Connect verlangt noch die Bestätigung aktualisierter Bedingungen durch den Kontoinhaber; anschließend Zugang, Team und öffentliche Betreiberidentität verifizieren."
+      "text": "Realm-App-Eintrag, automatische Distributionssignierung und interner Upload von Build 8 bestanden. Hannes bestätigt nach Verschlüsselungsangabe die TestFlight-Installation. Öffentliche Betreiberidentität und EU-Händlerstatus bleiben offen."
     },
     {
       "title": "Beta-Tester:innen und Support benennen",
@@ -81,14 +81,14 @@
     {
       "date": "2026-11-20",
       "title": "Installierbarer interner iPhone-Build und responsive Zielgeräteprüfung",
-      "state": "at-risk",
-      "note": "Build 6 ist signiert und installiert; vorhandenes Text-/Link-Teilen und Clipboard sind auf dem iPhone geprüft. Die gesamte native Integration und responsive Zielgeräteprüfung sind noch nicht vollständig belegt."
+      "state": "missed",
+      "note": "Build 6 ist intern installiert. Die vollständige native Integration und responsive Zielgeräteprüfung sind bis zum Termin nicht belegt."
     },
     {
       "date": "2026-11-27",
       "title": "Feature-complete Beta",
-      "state": "at-risk",
-      "note": "TestFlight und Web-Beta sollen bis zu diesem Termin starten; Start und Verteilung sind nicht belegt und zeitlich gefährdet."
+      "state": "missed",
+      "note": "Der Termin ist verstrichen. Build 8 ist inzwischen intern über TestFlight installiert; externe Beta-Voraussetzungen sowie vollständige Zielgeräte- und Web-Abnahme fehlen weiterhin."
     },
     {
       "date": "2026-12-14",
@@ -191,13 +191,13 @@
     {
       "label": "Apple Developer Account",
       "url": "https://developer.apple.com/account/",
-      "description": "Ausstehende Bedingungen als Kontoinhaber prüfen und bestätigen.",
+      "description": "Team, Mitgliedschaft und bestehende App-Identität prüfen.",
       "group": "Betrieb"
     },
     {
       "label": "App Store Connect",
       "url": "https://appstoreconnect.apple.com/",
-      "description": "Nach Bestätigung der Bedingungen Kontozugang und TestFlight vorbereiten.",
+      "description": "Realm-App-Eintrag und interner Upload von Build 8 vorhanden; Verarbeitung und Testerzuweisung prüfen.",
       "group": "Betrieb"
     },
     {
@@ -205,9 +205,36 @@
       "url": "https://github.com/hhGrotDev95/Realm/blob/main/docs/SHARING.md",
       "description": "Verhalten, Gerätebelege und Grenzen der Teilen-/Kopierfunktionen.",
       "group": "Dokumentation"
+    },
+    {
+      "label": "GitHub · PR #60",
+      "url": "https://github.com/hhGrotDev95/Realm/pull/60",
+      "description": "Kalenderdatei und direkter iOS-Einzelact-Editor; offen, nicht gemergt.",
+      "group": "Code"
+    },
+    {
+      "label": "App Store Connect und TestFlight",
+      "url": "https://github.com/hhGrotDev95/Realm/blob/codex/realm-calendar-prep/docs/APP_STORE_CONNECT.md",
+      "description": "Geprüfter Zugang, einmaliger App-Eintrag und Ablauf künftiger Build-Uploads.",
+      "group": "Dokumentation"
     }
   ],
   "recent": [
+    {
+      "date": "2026-12-02",
+      "title": "Build 8: Kalender online und offline geprüft",
+      "summary": "TestFlight-Build 8 erhält Profil/Favoriten. Laut Hannes bestehen Editor, Abbruch/Wiederöffnung, tatsächlich gespeicherter Testtermin mit korrekten Angaben, Offline-Speichern nach App-Neuöffnung und Plan-Datei als .ics. CI für ec62a60a besteht einschließlich Firefox/WebKit; vollständige Native-/Store-Abnahme bleibt offen."
+    },
+    {
+      "date": "2026-12-02",
+      "title": "Apple-Zugang geprüft, Build 7 installiert",
+      "summary": "Zugang und Bundle-ID geprüft. Build 7 installiert; Profil/Favoriten und Einzelact-Systemmenü mit Abbruch bestätigt. iOS bietet kein Kalenderziel an; direkter Import bleibt offen. Kein Store-Upload."
+    },
+    {
+      "date": "2026-12-02",
+      "title": "Kalenderexport im Code vorbereitet",
+      "summary": "Zunächst nur Code vorbereitet: feste Festivalzeit, korrekte ICS-Sonderzeichen und native Dateiübergabe. Danach wurde auf Nutzerwunsch Build 7 installiert; die Kalenderabnahme bleibt offen."
+    },
     {
       "date": "2026-11-17",
       "title": "Text-/Link-Teilen und Clipboard am iPhone geprüft",
@@ -235,24 +262,24 @@
     }
   ],
   "device": {
-    "label": "iPhone Build 6 · Teilen und Kopieren geprüft",
-    "summary": "17.11.: Home/Crew-Teilen, Abbrechen, korrekter Einladungslink samt Safari-Ziel, Recovery-Code-Kopie, Offline-Linkkopie und vorhandener Wrapped-Text bestätigt. Netz/Zeiteinstellung zurückgestellt. Bildkarten für Wrapped noch nicht umgesetzt; weitere A2b-/B4-Fälle offen."
+    "label": "Build 8 über TestFlight · Kalender online/offline geprüft",
+    "summary": "Build 8 über TestFlight installiert. Laut Hannes Profil/Favoriten erhalten; Kalendereditor, Abbruch/Wiederöffnung, Speichern mit richtigen Angaben, Offline-Speichern nach App-Neuöffnung und Plan-Dateiexport als .ics bestanden. Netz wiederhergestellt. Universal Links, native Erinnerungen und vollständige A2b-/B4-Abnahme bleiben offen; Simulator-UI und iOS-16.4-Laufzeit unbestätigt."
   },
   "web": {
     "label": "Web-Stand separat nachprüfbar",
-    "summary": "Vor diesem Arbeitspaket separat beobachtet: sauberer Commit afb4dc26. Die Buildseite zeigt den jeweils tatsächlich ausgelieferten Commit; iPhone Build 6 ist ein gesondertes Artefakt.",
+    "summary": "Zuletzt dokumentierter Web-Stand: aca4ff48 nach PR #59. Kalender-Erweiterung 805a7eb8 liegt in offenem PR #60; Build 8 ist ein getrenntes natives TestFlight-Artefakt. Kein neuer Web-Deploy; /development weist die tatsächliche Website aus.",
     "url": "https://realm-staging.heidlhannes95.workers.dev/development"
   },
   "gateOverrides": {
     "A1": {
-      "state": "blocked",
+      "state": "in-progress",
       "owner": "Hannes",
-      "note": "Apple-Mitgliedschaft laut Hannes eingerichtet. App Store Connect verlangt noch die Bestätigung aktualisierter Bedingungen durch den Kontoinhaber; anschließend Zugang, Team und öffentliche Betreiberidentität verifizieren."
+      "note": "Realm-App-Eintrag, automatische Distributionssignierung und interner Upload von Build 8 bestanden. Hannes bestätigt nach Verschlüsselungsangabe die TestFlight-Installation. Öffentliche Betreiberidentität und EU-Händlerstatus bleiben offen."
     },
     "A2b": {
       "state": "in-progress",
       "owner": "Entwicklung",
-      "note": "Sitzungspaket auf Build 5 und Text-/Link-Teilen samt Clipboard auf Build 6 geprüft. Kalenderexport, Universal Links, Erinnerungen und weitere B4-Fälle bleiben offen. Wrapped-Bildkarten sind separat vorgemerkt."
+      "note": "Build 8 über TestFlight installiert. Laut Hannes Daten erhalten, Einzelact-Editor mit Speichern, Abbruch/Wiederöffnung, Offline-Speichern nach App-Neuöffnung und Plan-Datei bestanden. Universal Links, native Erinnerungen und weitere B4-Fälle offen. Simulator-UI-Lauf nicht vollständig belegt."
     },
     "A3": {
       "state": "blocked",
@@ -265,9 +292,9 @@
       "note": "Bestätigte Winter-Timetable- und Geländedaten liegen nicht vor."
     },
     "B5": {
-      "state": "upcoming",
+      "state": "blocked",
       "owner": "Hannes + Entwicklung",
-      "note": "Bis zum 20. November: installierbarer interner iPhone-Build und responsive Zielgeräteprüfungen. Build 6 liegt bereits signiert und installiert vor; die vereinbarten Zielgeräteprüfungen sind noch offen. TestFlight ist für den 27. November vorgesehen."
+      "note": "Interner Build 8 erfolgreich über App Store Connect/TestFlight verteilt und laut Hannes installiert. Vollständige Zielgeräte-/Web-Abnahme und Unterlagen für externe Beta fehlen; November-Ziele verstrichen."
     },
     "C0": {
       "state": "blocked",

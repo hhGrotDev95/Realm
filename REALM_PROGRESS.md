@@ -1,6 +1,6 @@
 # Realm – Fortschritt
 
-Letzter dokumentierter Stand: 16.11.2026. Aktuelle Übergaben stehen am Ende; ältere Abschnitte beschreiben den damaligen Stand.
+Letzter dokumentierter Stand: 02.12.2026. Aktuelle Übergaben stehen am Ende; ältere Abschnitte beschreiben den damaligen Stand.
 
 **Aktuelle Entscheidung (31.10.2026): Realm bleibt die Basis; seine iPhone-Integration und Geräteprüfung werden fortgesetzt. Nur das separate V2 bleibt pausiert. Vorhandene Änderungen erhalten. Maßgeblicher Ablauf: [Realm-iPhone-Integration](docs/IPHONE_INTEGRATION.md); Basisentscheidung: [Architekturvergleich](docs/ARCHITECTURE_OPTIONS.md).**
 
@@ -871,3 +871,127 @@ Auf Nutzerauftrag folgt auf das abgeschlossene Tastaturpaket die native Sitzung.
 **Veröffentlichung:** Anwendung, Tests und Dokumentation werden gemeinsam über den geprüften PR und die vorhandenen main-Pipelines veröffentlicht. Der native Build 6 ist ein eigenes installiertes Artefakt; Git-/Dokumentationscommits installieren keine neue App. Vor Veröffentlichung lieferte öffentliches Web-Staging noch `afb4dc26974786e1909c6dcf2f05f9e3122230c4`, sauber. Aktuelle Commit-/CI-/Deploy-Belege stehen in der persönlichen DOKU; `/development` zeigt die tatsächliche Web-Auslieferung. Portalpflege umfasst Releaseplan, diese Übergabe und `PROJECT_STATUS.json`; private DOKU bleibt außerhalb des Repositories.
 
 **Grenzen und nächster Schritt:** Kalenderexport auf dem iPhone prüfen, danach Universal Links und native Erinnerungen. Hannes wünscht zusätzlich Wrapped-Bilder für WhatsApp/Social Media (einzelne Seiten oder Abschlusskarte). Diese Funktion ist noch nicht implementiert; empfohlen ist zuerst eine Zusammenfassungskarte nach den verbleibenden A2b-Grundlagen. E1 und Portal halten den Wunsch offen fest. Keine Nachricht an Dritte versendet, kein beliebiges Empfangsziel und kein zweites iPhone geprüft. Keine neue Sitzungs-/Neuinstallationsabnahme. A2b/B4, Apple-Konto-Nutzbarkeit und Store-Freigabe bleiben offen; 3/17 vollständige Gates. Zu Apples aktualisierten Bedingungen liegt keine neue Nutzerbestätigung vor.
+
+## A2b: Kalenderexport im Code vorbereitet (02.12.2026, Codex)
+
+**Auftrag und Ergebnis:** Heute ausdrücklich nur Code und Vorbereitung. Auf
+`codex/realm-calendar-prep`, Basis `aca4ff48`, werden Plan und Einzelact als
+Kalenderdatei exportiert. Die bisherige Ausgabe verwendete frei interpretierbare
+Ortszeiten und maskierte Semikolons nicht korrekt. Jetzt bindet der Export
+Beginn/Ende an die Festivalzeitzone und liefert UTC-Zeitpunkte, einschließlich
+Nacht-/Monatswechsel. Ungültige Daten, leere Exporte sowie nicht vorhandene oder
+mehrdeutige Sommerzeit-Uhrzeiten werden abgewiesen. Text- und UID-Werte können keine
+zusätzlichen ICS-Zeilen einschleusen; UTF-8-Faltung und stabile IDs bleiben erhalten.
+
+Die iOS-Bridge `RealmCalendarExport` übergibt eine begrenzte temporäre `.ics`-Datei
+an `UIActivityViewController`. Kein Kalenderzugriff, kein direktes Schreiben in
+Kalender und keine neue Paketabhängigkeit. Dialogabbruch bleibt still, echte Fehler
+werden übersetzt gemeldet, laufende Exporte gegen Mehrfachklicks gesperrt. Der Browser
+startet weiterhin einen Download. Keine Meldung behauptet einen abgeschlossenen
+Import. Exportdateien sind Momentaufnahmen ohne automatische Aktualisierung;
+Duplikatbehandlung und Übernahme der enthaltenen Erinnerung liegen beim Importziel.
+Details und konkreter Geräteablauf: [CALENDAR_EXPORT.md](docs/CALENDAR_EXPORT.md).
+
+**Prüfstand:** App-Typprüfung, vollständige Unit-/Import-/Native-Suite,
+Web-Build und `ios:sync` bestanden. Sieben Kalender-Browserfälle in Brave bestehen:
+Plan und Einzelact, Dateiinhalt in fremder Gerätezeitzone, native Übergabe/Abbruch/
+Fehler/fehlende Bridge, Mehrfachklicks, Offline und englische Rückmeldung. Die native
+Bridge ist dabei simuliert. Auch erneuter Versuch nach Fehler bestanden. Alle 18
+Smoke-Fälle und 17 Barrierefreiheitsansichten ohne schwere Befunde bestanden.
+Generischer, unsignierter Xcode-Debug-Build einschließlich abschließender
+Präsentationsschutzprüfung erfolgreich (`CODE_SIGNING_ALLOWED=NO`). Portal-Build
+und 15 Unit-/Drift-/Zugangsprüfungen sowie vier UI-/Schriftvarianten bestanden.
+Alle 53 Webdateien stimmen in Ausgabe, nativem Quellbundle und gebauter App
+byteweise überein. `git diff --check` bestanden.
+Lokales Firefox/WebKit und Worker-/Live-Suite wurden in diesem Paket nicht
+wiederholt; Backend unverändert. Die Kalender-Browsersuite ist zusätzlich in den
+vorhandenen Chromium-/Firefox-/WebKit-CI-Jobs eingebunden. Der erste lokale
+Browserstart war durch den Sandbox-Portschutz gesperrt; nach regulärer Freigabe
+bestanden die Tests.
+
+**Review und Grenzen:** Luna-Arbeitspakete für ICS und Swift-Bridge abgeschlossen;
+Exploration/Recherche aus der Vorbereitung berücksichtigt. Der unabhängige
+Astra-Review-Agent wurde durch ein Nutzungslimit beendet, ohne ein Reviewresultat
+zu liefern. Integrationsprüfung durch den Hauptagenten erfolgt; unabhängiger Review
+bleibt vor Übernahme offen. Kein iPhone angeschlossen oder installiert, keine
+Signierung, kein Kalenderimport und keine neue A2b-/B4-Abnahme. Build 6 vom
+17. November bleibt der zuletzt installierte und geprüfte Stand.
+
+**Statuspflege und nächste Schritte:** Releaseplan und Portalzusammenfassung
+halten die verstrichenen November-Prüf-/Betatermine und offenen Voraussetzungen
+fest; weiterhin 3/17 vollständige Gates. Keine neue Apple-/Betreiberentscheidung.
+Das Quellpaket wird über einen PR-Entwurf zur Prüfung bereitgestellt;
+kein Merge, Staging-/Portal-Deploy oder Store-Release in diesem Paket. Nach Review
+einen neuen signierten Testbuild vorbereiten und Systemdialog, Abbruch, Offline,
+Nachtzeiten sowie tatsächlichen Import am iPhone prüfen. Erst danach Universal
+Links und native Erinnerungen; Wrapped-Bilder bleiben nachrangig.
+
+
+## Apple-Zugang geprüft und iPhone-Build 7 installiert (02.12.2026, Codex)
+
+**Auftrag und Ergebnis:** Nach der Codevorbereitung meldet Hannes den Apple-Zugang
+als wieder nutzbar und verbindet sein iPhone. App Store Connect ist in Safari
+angemeldet; App-Liste leer, Neue-App-Dialog erreichbar und die bestehende Bundle-ID
+`app.realm.festival` auswählbar. Kein App-Eintrag erstellt, kein Build hochgeladen
+und keine Vereinbarung akzeptiert. Der angezeigte EU-Händlerstatus sowie
+öffentliche Betreiberidentität und Distributionsbereitschaft bleiben offen.
+[App-Eintrag und TestFlight-Ablauf](docs/APP_STORE_CONNECT.md) sind dokumentiert.
+
+**Build und Installation:** `ios:sync` aus sauberem `c5455503` bestanden. Realm 1.0
+Build 7 mit vorhandenem Realm-Team/Development-Profil signiert, Signatur geprüft,
+Gerät im Profil bestätigt und alle 53 Webdateien bytegleich in Ausgabe, Quellbundle
+und App. Installation als Update über Build 6 und normaler Start per `devicectl`
+erfolgreich; separate Geräteabfrage bestätigt Build 7. iPhone 17 Pro Max läuft
+inzwischen mit iOS 27.3 Beta. Kein Löschen der App oder Auslesen privater
+Kalendereinträge. Profil-/Favoritenerhalt ist inzwischen von Hannes bestätigt.
+Der erste Buildversuch scheiterte am manuell gewählten Signiermodus für ein
+Xcode-verwaltetes Profil; mit automatischer Signierung und unverändert vorhandenem
+Profil bestand der Build. Keine neue Signierungsidentität eingerichtet.
+
+**Review und Grenzen:** Der diesmal erfolgreich abgeschlossene unabhängige
+Astra-Review von `aca4ff48..c5455503` enthält keine Befunde. ICS-/Exporttransporttests
+und `git diff --check` wurden dabei erneut bestanden. Der vorherige Review-Ausfall
+ist damit behoben. Die fünf CI-Jobs auf Kalendercode `c5455503` sind grün
+([Lauf 46930525655](https://github.com/hhGrotDev95/Realm/actions/runs/46930525655)).
+Luna hat den TestFlight-Leitfaden vorbereitet; Integration und Geräteoperationen
+beim Hauptagenten. Hannes bestätigt Einzelact-Systemmenü, stillen Abbruch und
+Wiederöffnung. Unter den Zielen findet er nur „In Dateien sichern“ oder anderes
+Teilen, kein Kalender/Hinzufügen. Die Dateiübergabe ist damit teilweise geprüft,
+aber kein direkter Import verfügbar. Planexport, Offline und tatsächlicher Import
+bleiben offen. Installation/Start schließen A2b/B4 nicht ab.
+
+**Status und nächste Schritte:** Auf `codex/realm-calendar-prep`/offenem
+[PR #60](https://github.com/hhGrotDev95/Realm/pull/60); Dokumentationsnachtrag zur Veröffentlichung im bestehenden PR vorbereitet.
+Keine Zusammenführung, kein Staging-/Portal-Deploy oder Store-Upload.
+Releaseplan, Kalender-/iPhone-Leitfaden und Portalzusammenfassung aktualisiert;
+Portal-Build, alle 15 Portaltests und `git diff --check` bestanden. Weitere
+App-Suites nach diesem reinen Dokumentationsnachtrag nicht erneut ausgeführt;
+weiterhin 3/17 vollständige Gates. Als nächster Codeschritt einen direkten nativen
+Importweg prüfen und ergänzen; anschließend kontrollierter Import in einen
+Testkalender sowie Planexport und Offline-Prüfung.
+App-Record und signiertes Release-Archiv für interne TestFlight-Verteilung sind
+separate nächste Schritte; Development-Build 7 belegt keinen TestFlight-Upload.
+
+
+## Nativer Kalendereditor und TestFlight-Vorbereitung (02.12.2026, Codex)
+
+- Nutzerauftrag: Weiterentwicklung mit Astra-Orchestrator, virtuelle Xcode-Tests und künftige Geräteverteilung über App Store Connect/TestFlight; kein weiterer USB-Gerätebuild. Der anschließende interne Upload einschließlich Distributionssignierung wurde ausdrücklich freigegeben.
+- Ergänzt: zusätzlicher Einzelact-Editor über EventKitUI ab iOS 17, gemeinsamer UTC/Zeitresolver mit ICS, strikte native Payloadgrenzen, stille Abbrüche, bestätigtes Speichern, Fehler-/Wiederholungsweg und gemeinsame native Präsentationssperre. Deutscher/englischer Button und Hinweis; Dateiexport bleibt verfügbar. Planweitergabe bleibt eine Datei, spätere Änderungen werden nicht synchronisiert.
+- Buildnummer 8, App-Privacy-Manifest für den belegten FileTimestamp-Grund C617.1, in Xcode-Ressourcen eingebunden. Keine Kalender-Leseberechtigung angefordert. Simulator-Kompilierung mit Xcode 27.2 erfolgreich; gebautes Bundle Version 1.0/8, Deployment-Target 16.4, Manifest vorhanden, keine Kalender-Berechtigungskeys.
+- Sauberer Implementierungscommit `805a7eb8`; native Assets erneut daraus gebaut und synchronisiert. Release-Archiv mit vorhandenem automatisch ausgewähltem Development-Profil bestanden, `codesign --verify --deep --strict` erfolgreich und alle 53 Webdateien identisch. Der erste Archivversuch mit manuell ausgewähltem Xcode-Profil wurde von Xcode abgewiesen; automatische Auswahl des bestehenden Profils löste dies ohne Geräteänderung.
+- App Store Connect: Realm-App-Eintrag angelegt (iOS, Deutsch, vorhandene Bundle-ID, SKU realm-ios). Version 1.0 in Vorbereitung. Nach ausdrücklicher Nutzerfreigabe automatische Distributionssignierung und Upload mit `testFlightInternalTestingOnly=true` erfolgreich: Xcode meldet „Uploaded package is processing“ und „EXPORT SUCCEEDED“. Keine neue Vereinbarung, keine externe Testverteilung, keine öffentliche Einreichung und kein Backend-Deploy. Die Browser-Bedienungsschnittstelle lief wiederholt in Timeouts. Hannes meldete zunächst fehlende Export-Compliance und nach Beantwortung der Verschlüsselungsfrage „Bereit zum Testen“. Hannes bestätigte danach „Build 8 installiert“ über TestFlight und „Alles klappt, Daten erhalten“ für Profil/Favoriten, Titel/Datum/Uhrzeit im Einzelact-Editor, Abbrechen und Wiederöffnung ohne Fehler. Speichern war ausdrücklich nicht Teil dieses Tests. Die fokussierte technische Inventur fand nur System-HTTPS/Keychain, SHA-256 über Web Crypto/Apple CommonCrypto und Zufallsfunktionen; keine zusätzliche Kryptobibliothek.
+- Aktuelle Prüfungen bestanden: TypeScript/Webbuild, `test:native` einschließlich neuer Payload-/Editorfälle, ICS-Tests, 603 Übersetzungen, native Asset-Build/Sync, 17 Kalender-Browserfälle mit simulierter Bridge in Chromium, 18 Chromium-Smoke-Abläufe, Owner-Build und 15 Owner-Tests, `git diff --check`. Browser-Tests belegen weder EventKitUI noch tatsächlich gespeicherte Termine.
+- Firefox/WebKit bleiben für diesen Commit offen: passende lokale Playwright-Browser fehlten, offizieller Download kam bei der Extraktion nicht zuverlässig zum Ende; ein WebKit-Versuch scheiterte bereits am Preview-Start. Nicht als Produktfehler oder grüner Test ausweisen. Die fünf grünen Jobs des Vorgänger-Commits `c5455503` ersetzen keinen CI-Nachweis für `805a7eb8`; für diesen wurde bislang kein neuer GitHub-Lauf beobachtet.
+- Native Laufzeit: offizielle iOS-27.2-Laufzeit (24B8117) installiert, eigene QA-Instanz erstellt und Build 8 installiert. App-Start scheiterte am Simulatordienst mit `NSMachErrorDomain -308 (ipc/mig) server died`; ein isolierter XCUITest-Harness kompiliert, sein erster Start scheiterte ebenfalls vor den UI-Assertions. Nach gezieltem Neustart startete der App-Prozess direkt, anschließend auch der XCUITest-Runner. Der UI-Test hing jedoch beim App-Start vor der ersten abgeschlossenen Assertion. Nach begrenzter Wartefrist wurde nur dieser Testlauf beendet und die QA-Instanz heruntergefahren; beide XCResult-Verzeichnisse sind unvollständig, kein Simulator-UI-Test gilt als bestanden. Die getrennte Nutzerrückmeldung bestätigt Editor/Abbruch/Wiederöffnung auf dem echten iPhone. Speichern und der iOS16.4-Runtimepfad bleiben offen. Kein privater Kalender wurde gelesen oder beschrieben.
+- Delegation: zwei Worker für Swift und Payload/Tests, Recherche zu Apple/Privacy, unabhängiger Review, getrennte Browser-/Simulator-Tester und lokale Builddiagnose. Review ohne Implementierungsbefund; ein neuer Missing-Bridge-Browsertest wartete auf einen nie aufgerufenen nativen Handler und wurde korrigiert. Lokale langsame Abhängigkeitsreads wurden gezielt aufgewärmt; keine Paketversion geändert.
+- Nach erfolgreicher manuell bestätigter Export-Compliance ist `ITSAppUsesNonExemptEncryption=false` für künftige Builds vorbereitet; der hochgeladene Build 8 stammt unverändert aus `805a7eb8`. Der nächste Upload muss eine höhere Buildnummer verwenden und bei neuen SDKs/Kryptofunktionen die Einstufung erneut prüfen.
+- Umfang: Kalender-TS/Swift, Act-Ansicht und Übersetzungen, fokussierte Tests, Xcode-Ressource/Buildnummer, Kalender-/Simulator-/Connect-Dokumentation und Portalstatus. Branch `codex/realm-calendar-prep`, Basis `origin/main` `aca4ff48`, ungemergte Vorgänger erhalten. Code `805a7eb8` in offenem Entwurfs-PR #60, kein Merge/Deploy. Native Quell-/Archivbelege und das Archiv selbst privat außerhalb des öffentlichen Repositorys aufbewahrt. Build 8 ist damit der bestätigte iPhone-Stand über TestFlight.
+- Nächste Schritte: nach dem bestätigten TestFlight-Einstieg tatsächliches Kalenderspeichern in einem bewusst gewählten Testkalender, Plan-Datei und Offline testen; Universal Links und native Erinnerungen folgen. A1/A2b/B4/B5 und Store-Gates bleiben offen; 3/17 Freigabepunkte unverändert.
+
+## Kalender-Nachprüfung und aktueller CI-Nachweis (02.12.2026, Codex)
+
+- **Neue CI-Evidenz für Quellcommit `ec62a60a24c8e76a2351df6cba9f995c58b6f595` (Kalenderänderung `805a7eb8`):** Push-Lauf [46952889816](https://github.com/hhGrotDev95/Realm/actions/runs/46952889816) und PR-Lauf [46952173982](https://github.com/hhGrotDev95/Realm/actions/runs/46952173982) bestanden. Alle fünf PR-Jobs sind grün: Web, API, Browser Firefox, Browser WebKit und Live. Kalenderfälle bestanden in allen drei Browserengines (Chromium, Firefox, WebKit), außerdem Smoke-, Chat- und Sharing-Prüfungen. Owner-PR-Lauf [46952173968](https://github.com/hhGrotDev95/Realm/actions/runs/46952173968) bestand Build, Tests, UI und Bundle; Deploy wurde übersprungen.
+- Diese Browserläufe prüfen die Web-/Bridge-Fälle und belegen keine native EventKit-Oberfläche oder gespeicherten Termine. Lokale Firefox-/WebKit-Diagnosen kamen wegen fehlender Playwright-Executables nicht bis zu Assertions; daraus ist kein Produktfehler ableitbar; es gab keinen Downloadversuch. Der frühere Simulatorstart-/UI-Ausfall bleibt bestehen; Simulator-UI und iOS-16.4-Laufzeit bleiben unbestätigt.
+- Hannes bestätigte Build 8 über TestFlight installiert, Profildaten/Favoriten erhalten sowie Kalendereditor mit Angaben, Abbruch und Wiederöffnung. Anschließend bestätigt er nach Speichern und Kontrolle in Apple Kalender „Termin gespeichert, Angaben stimmen“ (Titel, Datum und Uhrzeit). Damit ist das tatsächliche Einzelact-Speichern als Nutzerbefund belegt; keine automatisierte Auslesung. Nach Flugmodus/WLAN aus und App-Neuöffnung bestätigt er außerdem „Beides klappt, Netz wieder an“ für einen zweiten gespeicherten Test-Act und den Plan-Dateiexport über „In Dateien sichern“ als `.ics`; Netzwerk wiederhergestellt. Das Kalender-Teilpaket ist damit als Nutzerbefund abgeschlossen, nicht jedoch Alarmzustellung oder Mehrfachimport/Abgleich der Plan-Datei. A1/A2b/B4/B5 und Store-Gates bleiben offen; kein Gate-Wechsel, weiterhin 3/17.
+- Releaseplan, App-Store-Connect-, Kalenderexport-, iPhone-Integrations- und Statusdokumente nachgeführt. Branch `codex/realm-calendar-prep`; aktueller `main` bleibt `aca4ff48`, PR #60 ist weiterhin offen und als Entwurf markiert. Nur Dokumentation geändert; kein Merge, Deploy, neuer Build oder Upload. `npm run build:owner`, alle 15 Tests mit `npm run test:owner` und `git diff --check` bestanden nach dem Speichernachtrag. Unabhängiger Dokumentationsreview fand einen veralteten TestFlight-Satz im November-Meilenstein und nach den Rückmeldungen zwei überholte Kalenderstatusfelder; korrigiert, der verpasste Termin bleibt korrekt bestehen.
+- **Nächster Schritt:** Universal Links mit festem Host, Domain-Zuordnung und Einstieg in das richtige Festival vorbereiten; Crew-Beitritt bleibt eine bewusste Aktion. Keine Testergebnisse aus Browser-Bridge-CI als native Geräteabnahme werten.
