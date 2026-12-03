@@ -1,7 +1,7 @@
 {
   "projectName": "Realm · Winter 2027",
   "reviewedAt": "2026-12-03",
-  "reviewedHandoff": "## Kartenworkflow mit freier Kamera und Polygon-Lasso (03.12.2026, Codex)",
+  "reviewedHandoff": "## Freigegebene Veröffentlichung des Kartenworkflows (03.12.2026, Codex)",
   "releaseDate": "2027-01-22",
   "reviewedGateStates": {
     "A1": false,
@@ -52,8 +52,8 @@
       "owner": "Hannes + Entwicklung"
     },
     {
-      "title": "Neuen Gelände- und Lasso-Ablauf prüfen",
-      "text": "Stage-Vorlagen und optionales 3D sind im ausgelieferten Editor enthalten. Das Folgepaket auf codex/realm-map-workflow ergänzt Standortsuche, freie Kamera, vier Geländepunkte und Polygon-Lasso; es wird separat zur Prüfung vorbereitet und ist noch nicht veröffentlicht. Danach bestätigte Geländeumrisse, Zeltplätze, See und Parkplätze pflegen; Wege vor Ort prüfen. Besucher-GPS bleibt zurückgestellt.",
+      "title": "Neuen Gelände- und Lasso-Ablauf im Adminportal erproben",
+      "text": "Hannes hat die Veröffentlichung des vollständig geprüften PR #68 beauftragt. Nach bestätigter Auslieferung unter Karte ungefähre Koordinaten anzeigen, vier Geländepunkte übernehmen und Zeltplätze, See, Parkplätze oder Festivalflächen mit dem Lasso zeichnen. Stage-Vorlagen bleiben skalierbar und 3D optional. Nur bestätigte Geländedaten verwenden; Wege vor Ort prüfen. Besucher-GPS bleibt zurückgestellt.",
       "owner": "Hannes + Entwicklung"
     },
     {
@@ -254,13 +254,18 @@
       "group": "Code"
     },
     {
-      "label": "Freier Kartenworkflow · Änderungen",
-      "url": "https://github.com/hhGrotDev95/Realm/compare/main...codex/realm-map-workflow",
-      "description": "Separates Folgepaket für Standortsuche, vier Geländepunkte und Polygon-Lasso; kein Nachweis einer Online-Auslieferung.",
+      "label": "Freier Kartenworkflow · Veröffentlichung",
+      "url": "https://github.com/hhGrotDev95/Realm/pull/68",
+      "description": "Geprüftes, zur Veröffentlichung freigegebenes Kartenpaket mit abschließenden CI- und Auslieferungsbelegen.",
       "group": "Code"
     }
   ],
   "recent": [
+    {
+      "date": "2026-12-03",
+      "title": "Kartenworkflow für das Adminportal freigegeben",
+      "summary": "Hannes beauftragt die Veröffentlichung von PR #68. Alle fünf CI-Jobs und die Owner-Prüfung für 014de042 sind bestanden. Standortsuche, freie Kamera, vier Geländepunkte und Lasso werden über die reguläre main-/Staging-Pipeline ausgeliefert; Abschlussbelege im PR und der tatsächlich ausgelieferte Stand unter /development. Keine native Installation und keine Änderung realer Festivalinhalte."
+    },
     {
       "date": "2026-12-03",
       "title": "Freie Kartenplanung und Polygon-Lasso vorbereitet",
@@ -328,7 +333,7 @@
   },
   "web": {
     "label": "Web-Stand separat nachprüfbar",
-    "summary": "Der öffentliche /build-info.json-Check vom 03.12.2026 bestätigt den sauberen Web-Commit 9ea7bd3cc887dd85e7b7fd3221098d030c1fc09e (dirty=false; erstellt 13:01:31 Europe/Berlin). Damit sind das Editorpaket #66 und die Einladungslink-Übergabe #63 enthalten. Der neue freie Karten-/Lasso-Ablauf auf codex/realm-map-workflow ist noch nicht veröffentlicht. Ein Web-Deploy aktualisiert die installierte iPhone-App nicht; /development zeigt den tatsächlichen Web-Commit.",
+    "summary": "Der freie Karten-/Lasso-Ablauf aus PR #68 ist vollständig geprüft und für die bestehende Staging-Pipeline freigegeben. Der tatsächliche ausgelieferte Commit wird unter /development und /build-info.json überprüft. Letzter öffentlicher Vorabcheck: sauberer 9ea7bd3 mit bisherigem Stage-/3D-Editor; der Freigabetext allein belegt noch keine neue Auslieferung. Web-Deploys aktualisieren die installierte iPhone-App nicht.",
     "url": "https://realm-staging.heidlhannes95.workers.dev/development"
   },
   "gateOverrides": {

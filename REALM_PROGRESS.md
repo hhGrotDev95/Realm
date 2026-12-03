@@ -1349,3 +1349,29 @@ Kein tatsächlicher Crew-Beitritt, Offline-/Fehlerpfad oder Erhalt von Profil/Fa
   Owner-Status und diese Übergabe. Nächster Schritt: PR-CI/Review abschließen,
   anschließend das neue Paket gezielt im Adminportal ausliefern und mit dem
   Betreiber echte bestätigte Geländeumrisse nachzeichnen.
+
+## Freigegebene Veröffentlichung des Kartenworkflows (03.12.2026, Codex)
+
+- Hannes beauftragt ausdrücklich die Live-Übernahme von PR #68 ins bestehende
+  Adminportal. Umsetzung ausschließlich in realm-admin; die iPhone-Arbeitskopie,
+  native Builds und TestFlight-Verteilung bleiben außerhalb dieses Pakets.
+- Produktstand 014de042c43f788d33c3b97ff20e0c210cef09cc: alle fünf CI-Jobs
+  (47105024992) und Owner-Prüfung (47105024949) bestanden. Die neue Kamera,
+  Vierpunkt-Abgrenzung, Lasso und Quellenhinweise sind in Chromium, Firefox,
+  WebKit sowie API-/Live-Integration geprüft. Lokale Nachweise siehe vorheriger
+  Übergabe. PR ist gegen main 9ea7bd3 konfliktfrei; keine neue Migration.
+- Dieser Freigabenachtrag ändert nur Fortschritts- und Owner-Dokumentation.
+  Funktionscode entspricht dem bereits geprüften Commit. Owner-Build und alle
+  15 Owner-Tests bestanden für den Nachtrag erneut. Die main-Push-CI und
+  der vorhandene explizite Staging-Workflow liefern den freigegebenen Stand aus.
+- Vorher/Nachher öffentliche Festivaldokumente vergleichen; App/Assets/API,
+  AASA GET/HEAD und native/Web-CORS kontrollieren. Den neuen Kartenablauf auf
+  ausgelieferten Assets mit isolierten API-Fixtures prüfen, ohne reale Festival-
+  daten zu schreiben. Erfolg erst bei sauberer, übereinstimmender öffentlicher
+  Buildinfo und bestandenen Nachprüfungen melden. Belege folgen im PR und privat.
+- Owner-Status auf den nun freigegebenen Ablauf und dessen Erprobung ausgerichtet.
+  Build-9-Einladungsevidenz und native Erinnerungen als paralleler iPhone-Schritt
+  bleiben erhalten, Release-Gates unverändert 3/17. Andere PRs nicht übernehmen.
+- Nächster Schritt: Freigabenachtrag veröffentlichen, PR #68 zusammenführen,
+  main-/Staging-Pipeline und öffentliche Auslieferung bestätigen. Danach kann
+  Hannes unter Karte den Standort-/Gelände-/Lasso-Ablauf ausprobieren.
