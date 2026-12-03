@@ -8,14 +8,28 @@ Die bestehende iPhone-Arbeitskopie und TestFlight-Verteilung bleiben unabhängig
 
 ## Bedienung
 
-1. Im Adminportal das Festival und **Karte** auswählen. Mittelpunkt als
-   Breitengrad/Längengrad oder vollständigen Kartenlink mit Koordinaten eintragen.
-   Google-Maps-Links mit `@lat,lng` und OpenStreetMap-Links mit `map=zoom/lat/lng`
-   werden lokal ausgelesen; Kurzlinks und Adresssuche werden nicht aufgelöst.
-2. Breite des Kartenausschnitts in Metern festlegen und **Standort übernehmen**.
-   Damit wird die OpenStreetMap-Unterlage geladen. Sie lässt sich ausblenden;
-   alternativ bleibt ein eigener PNG/JPEG/WebP-Geländeplan möglich.
-3. **Gelände umranden** setzt die Eckpunkte der geschlossenen Außenlinie.
+1. Im Adminportal das Festival und **Karte** auswählen. Unter **Standort finden**
+   ungefähre Koordinaten oder einen vollständigen Kartenlink mit Koordinaten
+   eintragen und **Standort mit Luftbild anzeigen** wählen. `@lat,lng` und
+   `map=zoom/lat/lng` werden lokal ausgelesen; Kurzlinks und Adresssuche werden
+   nicht aufgelöst. In Tschechien lädt die ČÚZK-Luftbildunterlage, andernorts OSM.
+   Diese Suche bewegt nur die Kamera und ändert keine gespeicherten Orte.
+2. Mit Mausrad/Trackpad frei zoomen; **Karte verschieben** und Ziehen bewegen die
+   Karte auch außerhalb des bisherigen Arbeitsbereichs. Plus/Minus und
+   Richtungstasten bleiben verfügbar. **Vier Geländepunkte setzen** wählen und
+   vier Eckpunkte der Reihe nach um das Gelände anklicken. Punkte können vor dem
+   Übernehmen entfernt oder verworfen werden. **Gelände übernehmen** richtet den
+   Arbeitsbereich ein und setzt die geschlossene Außengrenze. **Ganzes Gelände**
+   bringt die Kamera zurück. Die manuelle Standort-/Maßstabsanpassung bleibt für
+   bestehende Pläne verfügbar; sie verändert bewusst deren geografische Lage.
+3. **Festivalgelände zeichnen**, **Zeltplatz zeichnen**, **See zeichnen** oder
+   **Parkplatz zeichnen** startet ein Polygon-Lasso mit passender Farbe. Eckpunkte
+   anklicken, am ersten Punkt oder mit Enter schließen. Name und Farbe lassen
+   sich sofort oder später ändern; vorläufige Namen sind speicherbar. Backspace
+   entfernt den letzten Punkt, Escape verwirft die offene Zeichnung (bei Fokus
+   im Kartenfeld). Zum Verschieben während des Zeichnens die mittlere Maustaste
+   oder das Handwerkzeug verwenden, danach das Zeichenwerkzeug erneut wählen.
+   **Gelände umranden** bleibt für detaillierte Außenlinien verfügbar.
    **Wand / Sperre zeichnen** setzt offene Linien für Wände und Zäune;
    **Neue Linie beginnen** trennt mehrere Sperren.
 4. **Wegpunkte verbinden** zeichnet ausdrücklich begehbare Verbindungen.
@@ -35,6 +49,25 @@ Ortssuche sowie bis zu 30 Schritte Rückgängig/Wiederholen unterstützen die Pf
 Ungespeicherte Eingaben bleiben bei API-Fehlern erhalten. Es gibt weiterhin keine
 persistente Entwurfssicherung oder Versionskonfliktauflösung zwischen mehreren
 Admins; parallele Änderungen müssen organisatorisch abgestimmt werden.
+
+### Bestehende Pläne neu abgrenzen
+
+Beim erneuten Setzen der vier Geländepunkte werden bereits geografisch verankerte
+Stages, Orte, Wege, Sperren, Flächen und Labels in den neuen Arbeitsbereich
+umgerechnet. Ihre geografischen Positionen bleiben erhalten. Vorhandene Objekte
+vergrößern bei Bedarf den Arbeitsbereich, werden aber nicht automatisch in die
+neue Geländegrenze verschoben. Grenzen und Zugänge deshalb erneut prüfen; die
+Wegefreigabe wird zurückgesetzt. Der Arbeitsbereich bleibt auf 10 km begrenzt.
+Beim ersten Verankern eines alten Plans ohne Koordinaten bleibt dessen relatives
+Layout erhalten und muss auf der Luftbildunterlage positioniert werden.
+
+Ein bereits veröffentlichter Bildplan mit geografischem Anker verhindert die
+automatische Neuabgrenzung: zuerst bewusst entfernen, da seine Ausrichtung nicht
+verlustfrei umgerechnet werden kann. Eine lokale Bild-Zeichenhilfe wird beim
+Übernehmen des neuen Bereichs ausgeblendet. Offene Lassos und vier-Punkte-Entwürfe
+blockieren Speichern sowie Undo/Redo, bis sie übernommen oder verworfen wurden.
+Nach der ersten Standortsuche muss der Geländeanker bestätigt werden, bevor neue
+Flächen auf der Unterlage gezeichnet werden können.
 
 ## Wegprüfung und Grenzen
 
@@ -60,6 +93,9 @@ Browsercache. IP-Adresse, Browserdaten, Referer und der angefragte Kartenausschn
 gehen dabei an den Kartenanbieter. Keine Besucher-GPS-Daten, Adresssuche, API-Keys,
 neue Bibliothek, Vorabdownloads oder Offline-Kachelpakete. Automatisierte Tests
 fangen sämtliche Kachelanfragen ab und verwenden Fixtures.
+
+Die freie Admin-Kamera fordert höchstens 64 sichtbare Kacheln pro Ausschnitt an;
+die Besucherkarte bleibt auf ihren Arbeitsbereich begrenzt.
 
 Die Kacheln sind eine Online-Unterlage. Bei Ladefehlern bleiben eigene Punkte,
 Sperren und Wege sichtbar. Der Service Worker speichert keine externen Kacheln.
@@ -95,7 +131,10 @@ zusätzlich den vollständigen Zeichen-/Speicherablauf, Wegvorschau, Rückgängi
 Fehlerspeicherung, offline Kartenunterlage, Tastaturpositionierung und 320-px/axe.
 API-Tests prüfen Persistenz, atomare Zurückweisung, Mandantentrennung und alte
 Schreibwege. Die Migrationstests prüfen den Erhalt der Altdaten.
-Aktuelle Ergebnisse stehen in `REALM_PROGRESS.md` und im PR.
+Zusätzliche Workflow-Prüfungen decken den freien Kamerazoom, Welt-Kachelgrenzen,
+das verlustfreie Neuabgrenzen, Lasso-Schließen, vorläufige Namen und die
+Trennung von Navigation und ungespeicherten Inhalten ab. Aktuelle Ergebnisse
+stehen in `REALM_PROGRESS.md` und im PR.
 
 ## Gestaltete Flächen und räumliche Vorschau
 
@@ -110,7 +149,7 @@ Vektorflächen, getrennte Zeichenhilfen und eine räumliche Vorschau.
    Bildplan. **Bildplan veröffentlichen** bleibt die getrennte vorhandene Funktion.
 3. Unter **Neue Fläche** Bereich, Bühnenfläche, Gebäude, Camping, Gastronomie,
    Grün-, Wasser- oder Sperrfläche wählen. **Fläche zeichnen** setzt Eckpunkte;
-   **Fläche abschließen** erzeugt das Polygon. **Rechteck setzen** ist der schnelle
+   **Fläche abschließen**, der Startpunkt oder Enter erzeugt das Polygon. **Rechteck setzen** ist der schnelle
    Einstieg. Noch offene Zeichnungen verhindern Speichern und lösen den
    vorhandenen Schutz vor versehentlichem Verlassen aus.
 4. Name, Farbe, Schriftgröße, Textwinkel und Höhe einstellen; Beschriftung oder
@@ -139,8 +178,9 @@ weiterhin ihre bisherige Karte; neue Darstellung benötigt später ein App-Updat
 ### Amtliche Luftbilder und Quellenangabe
 
 ČÚZK stellt Ortofoto ČR kostenfrei unter CC BY 4.0 bereit. Der Editor fordert einen
-sichtbaren Ausschnitt über WMS 1.1.1 in EPSG:3857 an; keine Verwechslung mit dem
-nationalen EPSG:5514-Kachelraster. Ein öffentlicher GetMap-Abruf bei Most wurde
+sichtbaren Ausschnitt nach 250 ms Kameraruhe über WMS 1.1.1 in EPSG:3857 an; keine Verwechslung mit dem
+nationalen EPSG:5514-Kachelraster. Während des Verschiebens bleibt das zuletzt
+geladene Bild an seinen ursprünglichen geografischen Koordinaten. Ein öffentlicher GetMap-Abruf bei Most wurde
 mit HTTP 200/image/jpeg geprüft. Kein Konto, API-Key, Abo oder kostenpflichtiger
 Dienst wurde eingerichtet. Die ungefähr geprüfte Länderbox dient nur der
 Bedienhilfe; sie garantiert nicht für jeden Ausschnitt verfügbare Bilddaten.
@@ -150,7 +190,9 @@ bezogen. Der Dienst erhält IP/Browserdaten und den Kartenausschnitt. Keine
 Besucher-GPS-Daten, Hintergrunddownloads oder Service-Worker-Kachelpakete.
 Bei einem Fehler bleiben eigene Geometrien editierbar. Der Provider und CC BY 4.0
 sind sichtbar verlinkt; Geometrieänderungen bei aktiver ČÚZK-Unterlage markieren
-den gespeicherten Plan als daraus bearbeitet. Dieser Quellenhinweis bleibt auch
+den gespeicherten Plan als daraus bearbeitet. Bei offenen Lassos und
+Geländepunkt-Entwürfen bleibt diese Herkunft auch dann erhalten, wenn die
+Unterlage vor dem Abschließen ausgeblendet wird. Dieser Quellenhinweis bleibt auch
 in der bildlosen Besucher- und 3D-Ansicht erhalten. Eigene Bildvorlagen brauchen
 passende Nutzungsrechte und einen zum Maßstab passenden, nordorientierten Ausschnitt.
 

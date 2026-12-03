@@ -1296,6 +1296,86 @@ Kein tatsächlicher Crew-Beitritt, Offline-/Fehlerpfad oder Erhalt von Profil/Fa
 
 **Statuspflege:** PR #63 Handoff auf `codex/realm-invitation-handoff`, aktueller main `d82babd`. Admin-/Kartenhistorie und neue Statuslinks einschließlich des inzwischen integrierten Editorpakets #66 aus main erhalten. Owner-Build, 15 Owner-Tests und `git diff --check` bestanden. Keine App-Code-, Build- oder Deploymentänderung in diesem Handoff.
 
+## Kartenworkflow mit freier Kamera und Polygon-Lasso (03.12.2026, Codex)
+
+- Folgepaket auf `codex/realm-map-workflow`, aus aktuellem `origin/main` 9ea7bd3
+  in der getrennten Arbeitskopie realm-admin. Keine Änderung an der parallelen
+  iPhone-Arbeitskopie, kein nativer/TestFlight-Build und keine echten Festivaldaten.
+- Ungefähre Koordinaten oder vollständiger Kartenlink bewegen zunächst nur die
+  Kamera. Mausrad/Trackpad zoomen um den Zeiger, Ziehen im Hand-/Auswahlmodus oder
+  mit mittlerer Maustaste verschiebt frei über den bisherigen Plan hinaus.
+  Navigation erzeugt keinen ungespeicherten Inhalt und entzieht keine Wegefreigabe.
+- Vier Punkte um das Gelände werden zunächst als geschützter Entwurf gehalten.
+  Erst „Gelände übernehmen“ setzt die Außenlinie und den geografischen Arbeits-
+  bereich. Bestehende geografisch verankerte Stages, Orte, Wege, Sperren, Flächen
+  und Labels behalten ihre realen Positionen; der Arbeitsbereich umfasst diese
+  Objekte und bleibt auf 10 km begrenzt. Freigabe zurücksetzen, Undo/Redo und
+  atomare bestehende Speicherung bleiben erhalten. Ein bereits geografisch
+  verankerter öffentlicher Bildplan muss vorher bewusst entfernt werden.
+- Polygon-Lasso für Festivalgelände, Zeltplatz, See und Parkplatz; Schließen am
+  Startpunkt oder per Enter, letzter Punkt per Backspace, Abbruch per Escape.
+  Vorläufige Namen erlauben späteres Benennen. Offene Zeichnungen blockieren
+  Speichern und Undo/Redo, können zum Verschieben pausiert werden und bleiben beim
+  Werkzeugwechsel erhalten. Nach erstmaliger Standortsuche ist Zeichnen erst
+  nach Bestätigung des Geländeankers möglich. Stage-Vorlagen und optionales 3D
+  bleiben verfügbar; 2D bleibt Standard.
+- ČÚZK-Ortofoto ČR als direkte Luftbild-Zeichenhilfe für Tschechien, nach 250 ms
+  Kameraruhe nachgeladen. Voriges Bild bleibt dabei an den ursprünglichen
+  Koordinaten. OSM für andere Standorte; höchstens 64 sichtbare Kacheln, kein
+  Bulk-/Offline-Download. Offene Lassos und Geländepunkt-Entwürfe behalten die
+  Quellenkennzeichnung auch nach Ausblenden der Luftbildhilfe. Google bleibt
+  ein ausdrücklich geöffneter externer
+  Orientierungslink; keine Google-Ableitung eigener Geometrie, kein Konto/Key/Abo.
+  Anbieterquellen und Bediengrenzen stehen in docs/MAP_PLANNING.md.
+- Karten-Unitprüfungen einschließlich global begrenzter Kamera/Kacheln,
+  geografischer Positions-Erhaltung, Erstverankerung, ungültiger Vierpunkt-
+  Auswahl und Bildplan-/Größenschutz bestanden. Typecheck und Staging-Webbuild
+  bestanden. 15 isolierte Admin-Browserfälle mit System-Chrome bestanden,
+  einschließlich vollständigem neuen Ablauf, Entwurfsschutz, Speichern/Neuladen,
+  späterem Namen, 320-px-Layout und axe. Keine echten Provider-/Admin-Schreibzugriffe
+  in den Tests; Browserbilder sind Fixture-Darstellungen. Kein neuer API-Vertrag,
+  keine Migration. Providerintegration war im vorangehenden Paket real gelesen
+  worden; diese Erweiterung testet Kameraführung und Geometrie mit Fixtures.
+- Selbstprüfung in dieser ausdrücklich agentenfreien Nebenunterhaltung; keine
+  unabhängige Agentenabnahme behauptet. Owner-Status inhaltlich angepasst, Build-9-
+  Einladungsevidenz aus PR #63 und native Erinnerungen als nächster iPhone-Schritt
+  erhalten; Gates unverändert 3/17. Owner-Build/15 Owner-Tests separat kontrolliert.
+- Öffentlicher Lesecheck: /build-info.json liefert sauberen 9ea7bd3, erstellt
+  03.12.2026 13:01:31 Europe/Berlin. Das enthält den zuvor ausgelieferten Editor
+  #66, aber noch nicht dieses Folgepaket. Veröffentlichung dieses Pakets als
+  separater Review-PR; kein Merge/Deploy im vorliegenden Arbeitsschritt.
+- Geänderte Bereiche: MapEditor, neue MapReference/workspace-Helfer, begrenzte
+  Tile-Auswahl mit freier Admin-Kamera, Styles, Karten-/Admin-Tests, Kartenanleitung,
+  Owner-Status und diese Übergabe. Nächster Schritt: PR-CI/Review abschließen,
+  anschließend das neue Paket gezielt im Adminportal ausliefern und mit dem
+  Betreiber echte bestätigte Geländeumrisse nachzeichnen.
+
+## Freigegebene Veröffentlichung des Kartenworkflows (03.12.2026, Codex)
+
+- Hannes beauftragt ausdrücklich die Live-Übernahme von PR #68 ins bestehende
+  Adminportal. Umsetzung ausschließlich in realm-admin; die iPhone-Arbeitskopie,
+  native Builds und TestFlight-Verteilung bleiben außerhalb dieses Pakets.
+- Produktstand 014de042c43f788d33c3b97ff20e0c210cef09cc: alle fünf CI-Jobs
+  (47105024992) und Owner-Prüfung (47105024949) bestanden. Die neue Kamera,
+  Vierpunkt-Abgrenzung, Lasso und Quellenhinweise sind in Chromium, Firefox,
+  WebKit sowie API-/Live-Integration geprüft. Lokale Nachweise siehe vorheriger
+  Übergabe. PR ist gegen main 9ea7bd3 konfliktfrei; keine neue Migration.
+- Dieser Freigabenachtrag ändert nur Fortschritts- und Owner-Dokumentation.
+  Funktionscode entspricht dem bereits geprüften Commit. Owner-Build und alle
+  15 Owner-Tests bestanden für den Nachtrag erneut. Die main-Push-CI und
+  der vorhandene explizite Staging-Workflow liefern den freigegebenen Stand aus.
+- Vorher/Nachher öffentliche Festivaldokumente vergleichen; App/Assets/API,
+  AASA GET/HEAD und native/Web-CORS kontrollieren. Den neuen Kartenablauf auf
+  ausgelieferten Assets mit isolierten API-Fixtures prüfen, ohne reale Festival-
+  daten zu schreiben. Erfolg erst bei sauberer, übereinstimmender öffentlicher
+  Buildinfo und bestandenen Nachprüfungen melden. Belege folgen im PR und privat.
+- Owner-Status auf den nun freigegebenen Ablauf und dessen Erprobung ausgerichtet.
+  Build-9-Einladungsevidenz und native Erinnerungen als paralleler iPhone-Schritt
+  bleiben erhalten, Release-Gates unverändert 3/17. Andere PRs nicht übernehmen.
+- Nächster Schritt: Freigabenachtrag veröffentlichen, PR #68 zusammenführen,
+  main-/Staging-Pipeline und öffentliche Auslieferung bestätigen. Danach kann
+  Hannes unter Karte den Standort-/Gelände-/Lasso-Ablauf ausprobieren.
+
 
 ## Native Erinnerungen und Abschluss PR #63 (03.12.2026, Codex)
 
@@ -1305,12 +1385,16 @@ Auf `codex/realm-native-reminders` wird die Glocke mit lokalen iOS-Mitteilungen 
 
 **Prüfstand:** Unabhängiger Review abgeschlossen, keine offenen Befunde. Gefundene Reihenfolge-/Queue- und Zeitgrenzenfehler sind korrigiert: Entfernen erfolgt vor Berechtigungs-/Kapazitäts-/Add-Fehlern; während der Übergabe abgelaufene Einträge blockieren das Entfernen nicht. Swift-Kerntests einschließlich verzögerter Serialisierung und Fehlerpfaden, vollständiger iOS-SDK-Debug-Build, `test:import`, Typecheck, Web-Build, 641 Übersetzungstexte, Chrome-Smoke und Einladungs-/Kalender-/Sitzungsregression bestehen. Neue Chrome-Erinnerungsfälle bestätigen Erlaubnis/Ablehnung, >24,8 Tage, Entfernen, Planungsfehler ohne falsche Erfolgsmeldung, Demo-Sperre, Kalt-/Warmstart samt Festivalwechsel, Erhalt eines unmittelbar geänderten Plans und Abmelden. Owner-Build/15 Tests sowie Diff-Prüfung bestanden. Browser und Swift-Fakes sind keine iPhone-Zustellung. Projekt-Buildnummer 10 wurde anschließend intern hochgeladen (Nachweis unten). Der geprüfte Kandidat `e6315acf` wurde vor dem Upload wegen des folgenden Upgrade-Falls ersetzt; zu diesem früheren Kandidatenstand waren weder Build-10-Installation noch Zustellung belegt.
 
-**Grenzen und nächster Schritt:** Zum damaligen Prüfstand standen TestFlight-Verfügbarkeit, Installation und Profil-/Favoritenerhalt noch aus; der spätere Nutzerbefund steht im Nachtrag unten. Weiter offen sind echte Erinnerungszustellung am iPhone und vollständige A2b/B4/B5-Abnahme. Kein Merge des neuen Erinnerungspakets, keine öffentliche Store-Einreichung.
+**Grenzen und nächster Schritt:** Zum damaligen Prüfstand standen TestFlight-Verfügbarkeit, Installation und Profil-/Favoritenerhalt noch aus; der spätere Nutzerbefund steht im Nachtrag unten. Damals war auch die tatsächliche Erinnerungszustellung noch unbestätigt; die inzwischen bestätigte einzelne Zustellung und der Kaltstart stehen im Nachtrag unten. Vollständige A2b/B4/B5-Abnahme bleibt offen. Kein Merge des neuen Erinnerungspakets, keine öffentliche Store-Einreichung.
 
 **Vor dem internen Upload ergänzt:** Bereits in Build 9 ausgewählte Erinnerungen erhalten bei noch nicht angefragter Berechtigung den bewussten Einstieg „Mitteilungen erlauben“. Kein Start-Prompt; Auswahl bleibt bei Erlaubnis und Ablehnung erhalten. Native Planung wird erst nach Zustimmung bestätigt. Die beiden neuen Browserfälle und unabhängiger Review bestehen. Der WebKit-Einladungstest wartet jetzt auf Ziel-URL und neue Einladung statt bereits vorhandener Seed-Daten; Gesamt-CI [47104354064](https://github.com/hhGrotDev95/Realm/actions/runs/47104354064) und Portalprüfung für `6cf65f59` bestanden. Auch die danach ergänzte Upgrade-Oberfläche ist im endgültigen Quellstand `78ff4faa` gebaut und geprüft. [PR #67](https://github.com/hhGrotDev95/Realm/pull/67) bleibt ungemergt.
 
 **Endgültiger Build 10:** Quellstand `78ff4faad6706b63385922f74d2318e5efbf367e`; alle fünf PR-CI-Jobs [47106496729](https://github.com/hhGrotDev95/Realm/actions/runs/47106496729) und Owner-Portalprüfung [47106496737](https://github.com/hhGrotDev95/Realm/actions/runs/47106496737) grün. Sauberes iOS-Bundle, signiertes Release-Archiv und interner Distributions-Export geprüft; 53 Webdateien bytegleich, korrekte App-/Domain-Berechtigung, Distributionsprofil ohne Debug-Berechtigung. Upload als **TestFlight Internal Only** am 03.12.2026 um 12:45:06 UTC / 13:45:06 Europe/Berlin erfolgreich; Xcode meldet „Uploaded package is processing“, „Upload succeeded“ und „EXPORT SUCCEEDED“. Zum Uploadzeitpunkt waren iPhone-Installation und Alarmzustellung noch nicht belegt; der spätere Installationsbefund steht im Nachtrag unten. Der frühere e6315acf-Kandidat blieb unveröffentlicht. Private Artefakte und Uploadprotokolle verbleiben außerhalb des Repositories.
 
-**Übergabestatus:** App-Code in PR #67 veröffentlicht und geprüft, PR ungemergt; Build 10 intern hochgeladen. Staging/Portal weiter auf dem separat bestätigten main-Stand nach PR #63; keine öffentliche Store-Einreichung. Dieser Nachtrag ergänzt Prüf-, Verteil- und Gerätebelege. Vollständige A2b-/B4-/B5-Abnahme weiterhin offen.
+**Übergabestatus:** PR #67 ist ungemergt. Die gemeinsamen Dokumente sind mit dem Main-Fortschritt aus PR #68 abgeglichen; beide Funktionshistorien bleiben erhalten. Der Branch-Stand `33997cc7` besteht alle fünf Push-CI-Jobs [47110212155](https://github.com/hhGrotDev95/Realm/actions/runs/47110212155); `build:owner` und `test:owner` mit 15 Tests liefen lokal erfolgreich. Für diesen HEAD gibt es keinen separaten Owner-Remote-Lauf. PR #63 wurde historisch mit Veröffentlichung am Stand `9ea7bd3` bestätigt; Main ist inzwischen auf `d135628` fortgeschritten; die öffentliche Buildinfo bestätigt diesen sauberen Staging-Stand. Keine öffentliche Store-Einreichung. Dieser Nachtrag ergänzt Prüf-, Verteil- und Gerätebelege. Vollständige A2b-/B4-/B5-Abnahme weiterhin offen.
 
-**Geräte-Nachtrag nach Installation (03.12.2026):** Hannes bestätigt Build 10 über TestFlight installiert und den Erhalt des bisherigen Profils und der Favoriten. Für den Geräteversuch wurde ein isoliertes, archiviertes synthetisches Staging-Festival angelegt, das nicht im öffentlichen Festivalauswähler erscheint. Drei synthetische Acts wurden auf API, Datum und Uhrzeit geprüft; Crew-Funktion und alle optionalen Module sind ausgeschaltet. Bestehende Festivaldaten wurden nicht geändert. Echte iPhone-Alarmzustellung ist weiterhin unbestätigt und steht als nächster Test aus. PR #67 bleibt ungemergt, 3/17 Gates unverändert; keine öffentliche Store-Einreichung.
+**Geräte-Nachtrag nach Installation (03.12.2026):** Hannes bestätigt Build 10 über TestFlight installiert und den Erhalt des bisherigen Profils und der Favoriten. Für den Geräteversuch wurde ein isoliertes, archiviertes synthetisches Staging-Festival angelegt, das nicht im öffentlichen Festivalauswähler erscheint. Drei synthetische Acts wurden auf API, Datum und Uhrzeit geprüft; Crew-Funktion und alle optionalen Module sind ausgeschaltet. Bestehende Festivaldaten wurden nicht geändert. Laut Hannes erschien am 03.12.2026 um 14:00 Europe/Berlin eine lokale Mitteilung. Nach vollständigem Beenden und Sperren des iPhones öffnete ihr Antippen Realm Test A im richtigen Testfestival. Das bestätigt einen echten Gerätealarm und den Kaltstart zum passenden Act. Test A lief laut Hannes mit unveränderter Uhr. Die erste B/C-Rückmeldung entstand mit manuell vorgestellter Uhr; die automatische Zeit ist wiederhergestellt. Der reguläre Offline-/Ausschaltversuch wird wiederholt und gilt noch nicht als abgenommen. Weitere Zustellungs-, Offline-, Entfernen-, Berechtigungs-/Settings- oder Neuplanungsfälle sind nicht als bestanden belegt. PR #67 bleibt ungemergt, 3/17 Gates unverändert; keine öffentliche Store-Einreichung.
+
+**Abgleich mit main:** Die Kartenänderungen und beide Karten-Übergaben aus PR #68 (`d135628`) sind im Erinnerungsbranch erhalten; die gemeinsame Statusdatei verbindet beide Pakete. Öffentliche Buildinfo bestätigt `d135628796ff3e97c4b42edcbab48ae4560fe7a7`, `dirty=false`, Buildzeit 03.12.2026 12:54:49 UTC. Kein neuer nativer Build, keine zusätzliche vollständige Admin-Abnahme und kein Merge von PR #67. Die installierte App und alle Gerätebefunde bleiben an `78ff4faa`/Build 10 gebunden.
+
+**Prüfung des abgeglichenen Arbeitsstands:** Alle aus main übernommenen Produktdateien stimmen bytegleich mit `d135628` überein; die nativen Produktdateien sind gegenüber `33997cc7` unverändert. Typecheck, Import-/Unit-Suite, Web-Build, Owner-Build und 15 Owner-Tests bestanden. Unabhängiger Integrationsreview prüft zusätzlich die gemeinsame Statusdokumentation. Neue Remote-CI und Übernahme von PR #67 sind damit nicht vorweggenommen.

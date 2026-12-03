@@ -1,6 +1,6 @@
 # Native Erinnerungen
 
-**Stand 03.12.2026:** PR #67 ist geprüft und ungemergt. Der saubere App-Quellstand `78ff4faa` besteht alle fünf CI-Jobs; Realm 1.0 (10) wurde als TestFlight Internal Only hochgeladen und laut Hannes installiert. Das bisherige Profil und die Favoriten sind erhalten. Echte iPhone-Alarmzustellung ist noch nicht bestätigt.
+**Stand 03.12.2026:** PR #67 ist ungemergt. Die gemeinsamen Dokumente sind mit dem Main-Fortschritt aus PR #68 abgeglichen; beide Funktionshistorien bleiben erhalten. Der saubere App-Quellstand `78ff4faa` besteht alle fünf CI-Jobs; Realm 1.0 (10) wurde als TestFlight Internal Only hochgeladen und laut Hannes installiert. Das bisherige Profil und die Favoriten sind erhalten. Hannes bestätigt eine lokale Mitteilung am 03.12.2026 um 14:00 Europe/Berlin; nach vollständigem Beenden und Sperren öffnete Antippen Realm Test A im richtigen Testfestival. Der neuere Branch-Stand `33997cc7` besteht ebenfalls alle fünf Push-CI-Jobs; `build:owner` und `test:owner` liefen für diesen Stand lokal, ein Owner-Remote-Lauf dazu fehlt. Für PR #63 ist `9ea7bd3` der historisch zuletzt bestätigte Staging-/Portalstand; die öffentliche Buildinfo bestätigt inzwischen den sauberen Main-/Staging-Stand `d135628` aus PR #68. Weitere Gerätepfade bleiben offen.
 
 Die iPhone-App plant gewählte Act-Erinnerungen als lokale iOS-Mitteilungen
 15 Minuten vor Beginn. iOS verwaltet die gespeicherten Termine auch bei
@@ -70,13 +70,17 @@ archiviertes synthetisches Festival angelegt, das nicht im öffentlichen
 Festivalauswähler erscheint. Drei synthetische Acts und ihre API-, Datums- und
 Uhrzeitangaben wurden geprüft. Für diesen Versuch sind die Crew-Funktion und
 alle optionalen Module ausgeschaltet; bestehende Festivaldaten wurden nicht
-geändert. Der tatsächliche iPhone-Alarmtest steht noch aus.
+geändert. Laut Hannes wurde Test A am 03.12.2026 um 14:00 Europe/Berlin als
+lokale Mitteilung zugestellt. Nach vollständigem Beenden und Sperren öffnete
+Antippen Realm im richtigen Testfestival direkt bei Test A. Test A lief mit unveränderter Uhr. Die erste B/C-Rückmeldung entstand mit manuell vorgestellter Uhr; die automatische Zeit ist wiederhergestellt. Der reguläre Offline-/Ausschaltversuch wird wiederholt und gilt noch nicht als abgenommen. Keine weiteren
+Zustellungs-, Offline-, Entfernen-, Berechtigungs-/Settings- oder
+Neuplanungsfälle sind als bestanden belegt.
 
 Browser-, Swift- und SDK-Tests beweisen keine iPhone-Zustellung. Für die
-Geräteabnahme die vorbereiteten synthetischen Acts verwenden: Erstzustimmung,
-verweigerte Berechtigung/Settings, Vordergrund,
-beendete App, Flugmodus, Entfernen, neue Zeit/Absage und Öffnen des richtigen
-Acts/Festivals. Bestehende Daten müssen beim TestFlight-Update erhalten bleiben.
+restliche Geräteabnahme die vorbereiteten synthetischen Acts verwenden:
+Erstzustimmung, verweigerte Berechtigung/Settings, Vordergrund, Flugmodus,
+Entfernen, neue Zeit/Absage und weitere Kalt-/Warmstarts zum richtigen
+Act/Festival. Profil-/Favoritenerhalt nach TestFlight-Update ist bestätigt.
 Uhrzeit nicht verändern; keine echten Festivaltermine für Tests umschreiben.
 
 Der tatsächliche Build-, Prüf- und Verteilstand steht in der jüngsten Übergabe
