@@ -1,7 +1,7 @@
 {
   "projectName": "Realm · Winter 2027",
   "reviewedAt": "2026-12-03",
-  "reviewedHandoff": "## Einladungslinks nach TestFlight bestätigt (03.12.2026, Codex)",
+  "reviewedHandoff": "## Native Erinnerungen und Abschluss PR #63 (03.12.2026, Codex)",
   "releaseDate": "2027-01-22",
   "reviewedGateStates": {
     "A1": false,
@@ -42,9 +42,9 @@
   ],
   "nextActions": [
     {
-      "title": "Native Erinnerungen ergänzen",
-      "text": "Native Erinnerungen sind das nächste iPhone-Arbeitspaket. Build 9 belegt weder Alarmzustellung noch Offline-/Fehlerpfade. Simulator-UI und iOS-16.4-Laufzeit bleiben eigene offene Nachweise.",
-      "owner": "Entwicklung"
+      "title": "Native Erinnerungen am iPhone prüfen",
+      "text": "Implementierung, unabhängiger Review, Swift-Kern, iOS-SDK-Build und Browserfälle bestehen. Interner Build 10 wird vorbereitet; danach Zustellung bei geschlossener App/Flugmodus und das Öffnen des richtigen Acts mit separaten Testdaten prüfen. Noch kein Gerätealarm belegt.",
+      "owner": "Entwicklung + Hannes"
     },
     {
       "title": "Bestätigte Winterdaten beschaffen",
@@ -252,9 +252,20 @@
       "url": "https://github.com/hhGrotDev95/Realm/pull/65",
       "description": "Geprüftes Kartenpaket auf dem Bedienpaket #64, mit CI-Belegen und Veröffentlichungsstand.",
       "group": "Code"
+    },
+    {
+      "label": "Native Erinnerungen",
+      "url": "https://github.com/hhGrotDev95/Realm/blob/codex/realm-native-reminders/docs/NATIVE_REMINDERS.md",
+      "description": "Verhalten, technische Grenzen und noch ausstehender Geräteablauf.",
+      "group": "Dokumentation"
     }
   ],
   "recent": [
+    {
+      "date": "2026-12-03",
+      "title": "PR #63 übernommen; Erinnerungscode geprüft",
+      "summary": "Main-CI, Staging und Portal für PR #63 erfolgreich. Native Erinnerungen bestehen Review, Swift-/SDK- und Browserprüfungen einschließlich Fehlern, Festivalwechsel und Abmelden. Build 10 ist vorbereitet; echte iPhone-Zustellung und TestFlight-Verteilung noch nicht bestätigt."
+    },
     {
       "date": "2026-12-03",
       "title": "Build 9 öffnet Einladungslinks in der richtigen Festivalansicht",
@@ -313,11 +324,11 @@
   ],
   "device": {
     "label": "Build 9 · Einladungslinks im Gerät bestätigt",
-    "summary": "Nach einmaliger Auswahl „In Realm öffnen“ in Notizen öffnen normale Link-Tipps die richtige Festival-Einladung ohne Browser: der Realm-Open-Air-Link bei laufender App öffnet Realm Open Air, der Nordlicht-Link nach vollständigem Schließen Nordlicht Sessions. „Beitreten“ wurde nicht angetippt. Keine neuen Build-/Installationsaktionen; Profil-/Favoritenerhalt sowie Offline-/Fehlerpfade sind nicht belegt. Native Erinnerungen folgen; vollständige A2b-/B4-Abnahme bleibt offen."
+    "summary": "Nach einmaliger Auswahl „In Realm öffnen“ in Notizen öffnen normale Link-Tipps die richtige Festival-Einladung ohne Browser: der Realm-Open-Air-Link bei laufender App öffnet Realm Open Air, der Nordlicht-Link nach vollständigem Schließen Nordlicht Sessions. „Beitreten“ wurde nicht angetippt. Keine neuen Build-/Installationsaktionen; Profil-/Favoritenerhalt sowie Offline-/Fehlerpfade sind nicht belegt. Native Erinnerungen folgen; vollständige A2b-/B4-Abnahme bleibt offen. Das Erinnerungspaket ist in Arbeit; Build 10 ist vorbereitet, noch nicht verteilt oder am Gerät geprüft."
   },
   "web": {
     "label": "Web-Stand separat nachprüfbar",
-    "summary": "Öffentliches /build-info.json bestätigt den zuletzt hier geprüften sauberen Web-Commit 198ec16d73fdb9de5644fbc448c4d1a0abad14db (dirty=false; erstellt 03.12.2026 09:32:39 UTC / 10:32:39 Europe/Berlin). AASA-GET lieferte korrektes JSON mit Realm- und Apple-Bot-User-Agents. Der Web-Stand enthält Admin- und Kartenänderungen; ein Web-Deploy aktualisiert die installierte iPhone-App nicht. /development zeigt den tatsächlichen Web-Commit.",
+    "summary": "PR #63 ist nach grüner CI in main übernommen. Öffentliches Staging bestätigt den sauberen Commit 9ea7bd3cc887dd85e7b7fd3221098d030c1fc09e; direkte Smoke- und Apple-Domain-Prüfungen sowie der wiederholte Deploymentlauf bestanden. Owner-Portal erfolgreich aktualisiert. Der neue Erinnerungscode liegt noch auf einem separaten Arbeitsbranch und ist nicht Bestandteil des ausgelieferten Web-/iPhone-Stands.",
     "url": "https://realm-staging.heidlhannes95.workers.dev/development"
   },
   "gateOverrides": {

@@ -10,7 +10,9 @@ import { subscribeInvitations } from './nativeInvitations'
 import { clearSecureSessions, commitSession, hydrateSession, nativeSessionCredentials, serializeSession } from './secureSession'
 import { ageSince } from './aging'
 import { pollDelay, POLL_ACTIVE_MS } from './sync'
-import { reminderPlan } from './reminders'
+import { nativeReminderPlan, reminderActionFromSearch, reminderPath, reminderPlan, type ReminderAction } from './reminders'
+import { nativeReminderAPI, subscribeReminderActions } from './nativeReminders'
+import { reminderError, useNativeReminders } from './useNativeReminders'
 import { DEFAULT_FESTIVAL, refetchFestival } from './festival'
 import { otherBundleKeys, restore, save } from './persist'
 import { reconcilePlan, rekey, type PlanNotice } from './planReconcile'
@@ -235,6 +237,7 @@ interface Ctx extends Persisted {
   setAttended: (id: string, v: boolean) => void
   resolve: (key: string, keep: string[], all: string[]) => void
   toggleReminder: (id: string) => void
+  nativeReminders: ReturnType<typeof useNativeReminders>
   setPhase: (p: Phase) => void
   msToStart: number
   setNickname: (n: string, color: string) => void
@@ -312,6 +315,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }
   const [tab, setTabRaw] = useState<Tab>(() => s.pendingJoin && on('crew') ? 'crew' : 'home')
   const [incomingInvitation, setIncomingInvitation] = useState<Invitation | null>(null)
+  const [incomingReminder, setIncomingReminder] = useState<ReminderAction | null>(() => reminderActionFromSearch(location.search, FESTIVAL.slug))
+  useEffect(() => {
+    return subscribeReminderActions(action => {
+      pending.current = null
+      identityActionRevision.current++
+      setIncomingReminder(action)
+    })
+  }, [])
   useEffect(() => {
     return subscribeInvitations(invitation => {
       // Cancel consent attached to the superseded invitation, even during an async identity save.
@@ -355,10 +366,10 @@ export function AppProvider({ children }: { children: ReactNode }) {
     if (authLock.current || sessionFailure) return
     const value = serializeSession(s)
     if (value === written.current) return
-    written.current = value
     const ls = storage()
     const res = ls ? save(ls, storageKey(), value, { evictable: () => otherBundleKeys(ls, FESTIVAL.slug), slim: () => serializeSession(slimmed(s)) }) : 'failed'
     if (res !== 'failed') {
+      written.current = value
       saveWarned.current = false
       // Keep the festival selector; remove the invitation only after it has been saved.
       if (s.pendingJoin && invitationCodeFromSearch(location.search, FESTIVAL.slug) === s.pendingJoin) {
@@ -492,6 +503,70 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const sRef = useRef(s)
   sRef.current = s
+  // Apply current public changes before deriving the native schedule or rendering act details.
+  applyTimetableChanges(online ? (s.timetableChanges ?? []) : DEMO_CHANGES)
+  const reminderEntries = (state: Persisted) => nativeReminderPlan(
+    Object.keys(state.reminders).filter(id => state.reminders[id]),
+    id => actById[id] && { ...actById[id], cancelled: actById[id].change?.cancelled }, actTime, Date.now(),
+  ).map(r => ({ actId: r.id, fireAt: r.when, title: t('Gleich geht’s los'), body: `${FESTIVAL.name} · ${t('{artist} beginnt um {time}', { artist: r.artist, time: fmt(r.start) })}` }))
+  const nativeReminders = useNativeReminders({
+    festival: FESTIVAL.slug,
+    entries: reminderEntries(s),
+    enabled: s.clockMode === 'real' && !new URLSearchParams(location.search).has('preview'),
+    paused: authBusy || sessionFailure,
+    selected: s.reminders,
+    persisted: () => written.current === serializeSession(sRef.current),
+    guard: () => {
+      const epoch = authEpoch.current
+      return () => !authLock.current && !failedSession.current && epoch === authEpoch.current
+    },
+    candidate: id => reminderEntries({ ...sRef.current, reminders: { [id]: true } }).length === 1,
+    commit: (id, selected) => {
+      if (authLock.current) return false
+      const next = { ...sRef.current, reminders: { ...sRef.current.reminders, [id]: selected } }
+      const value = serializeSession(next)
+      const ls = storage()
+      const result = ls ? save(ls, storageKey(), value, { evictable: () => otherBundleKeys(ls, FESTIVAL.slug), slim: () => serializeSession(slimmed(next)) }) : 'failed'
+      if (result === 'failed') return false
+      written.current = value
+      sRef.current = next
+      setS(next)
+      return true
+    },
+    toast,
+  })
+  const cancelNativeReminders = async (all = false) => {
+    if (isNativeApp) {
+      try { await nativeReminderAPI.cancel(all ? {} : { festival: FESTIVAL.slug }) }
+      catch (e) { throw new Error(reminderError(e)) }
+    }
+  }
+  useEffect(() => {
+    if (!incomingReminder) return
+    if (sessionFailure) { location.assign(reminderPath(incomingReminder)); return }
+    if (authBusy || authLock.current) return
+    if (incomingReminder.festival !== FESTIVAL.slug) {
+      const ls = storage()
+      const current = sRef.current
+      const result = ls ? save(ls, storageKey(), serializeSession(current), { evictable: () => otherBundleKeys(ls, FESTIVAL.slug), slim: () => serializeSession(slimmed(current)) }) : 'failed'
+      if (result === 'failed') {
+        toast(t('Festivalwechsel nicht möglich: Deine Änderungen konnten nicht gespeichert werden. Öffne die Erinnerung später erneut.'))
+        setIncomingReminder(null)
+        return
+      }
+      location.assign(reminderPath(incomingReminder))
+      return
+    }
+    setTabRaw('lineup')
+    if (actById[incomingReminder.actId]) setStack([{ kind: 'act', id: incomingReminder.actId }])
+    else { setStack([]); toast(t('Dieser Auftritt ist nicht mehr im Line-up.')) }
+    if (reminderActionFromSearch(location.search, FESTIVAL.slug)) {
+      const url = new URL(location.href)
+      url.searchParams.delete('reminder')
+      history.replaceState(null, '', url.pathname + url.search + url.hash)
+    }
+    setIncomingReminder(null)
+  }, [incomingReminder, authBusy, sessionFailure, toast])
   useEffect(() => {
     if (!incomingInvitation) return
     if (sessionFailure) {
@@ -635,7 +710,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const reminderKey = Object.keys(s.reminders).filter((id) => s.reminders[id]).sort().join(',')
   const actKey = JSON.stringify(s.timetableChanges)
   useEffect(() => {
-    if (s.clockMode !== 'real' || !reminderKey || !('Notification' in window)) return
+    if (isNativeApp || s.clockMode !== 'real' || !reminderKey || !('Notification' in window)) return
     const plan = reminderPlan(reminderKey.split(','), (id) => actById[id] && { ...actById[id], cancelled: actById[id].change?.cancelled }, actTime, Date.now())
     const handles = plan.map((r) =>
       window.setTimeout(async () => {
@@ -771,7 +846,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
     beginAuth()
     setToken(null)
     try {
-      const next = { ...sRef.current, session: null, signedOut: true, remote: null }
+      await cancelNativeReminders()
+      const next = { ...sRef.current, reminders: isNativeApp ? {} : sRef.current.reminders, session: null, signedOut: true, remote: null }
       await persistIdentity(next)
       sRef.current = next
       setState(next)
@@ -809,9 +885,6 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }
     setStack((st) => st.slice(0, -1))
   }, [stack])
-
-  // the timetable everyone sees: published slots plus the organizer's changes (cached offline)
-  applyTimetableChanges(online ? (s.timetableChanges ?? []) : DEMO_CHANGES)
 
   const value = useMemo<Ctx>(() => {
     const real = s.clockMode === 'real' ? realClock(new Date(tick)) : null
@@ -1038,6 +1111,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
             plan: sameOwner ? p.plan : me.plan,
             guest: { id: g.id, nickname: g.nickname, color: g.color, secured: 'code' as const, recoveryCode: code.trim().toUpperCase() },
           }
+          if (!sameOwner) await cancelNativeReminders()
           await persistIdentity(next)
           if (!sameOwner) {
             sharedBefore.current = next.shareLocation
@@ -1066,7 +1140,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
         const token = p.session.token
         setToken(null)
         try {
-          const next = { ...p, session: null, signedOut: true, remote: null, guest: { ...p.guest, recoveryCode: undefined } }
+          await cancelNativeReminders()
+          const next = { ...p, reminders: isNativeApp ? {} : p.reminders, session: null, signedOut: true, remote: null, guest: { ...p.guest, recoveryCode: undefined } }
           await persistIdentity(next)
           sRef.current = next
           setState(next)
@@ -1101,6 +1176,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
           profiles.push(...nativeSessionCredentials())
           if (sRef.current.session) profiles.push(sRef.current.session)
           else if (sRef.current.signedOut) profiles.push({ id: sRef.current.guest.id, token: undefined })
+          await cancelNativeReminders(true)
           await deleteProfiles(localStorage, profiles, token => api.deleteMe(token))
           await clearSecureSessions()
           setToken(null)
@@ -1130,6 +1206,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         beginAuth()
         setToken(null)
         try {
+          await cancelNativeReminders(true)
           await clearSecureSessions()
           for (const key of Object.keys(localStorage)) {
             if (key === LEGACY_KEY || key.startsWith(LEGACY_KEY + ':') || key.startsWith('realm.session.pending:')) localStorage.removeItem(key)
@@ -1182,6 +1259,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         toast(keep.length > 1 ? 'Hopping geplant – beide bleiben im Plan' : t('Entschieden: {artist}', { artist: actById[keep[0]].artist }))
       },
       toggleReminder: (id) => {
+        if (isNativeApp) { void nativeReminders.toggle(id); return }
         // the latest state, not this render's: two quick taps must switch on and off again
         const on = !sRef.current.reminders[id]
         sRef.current = { ...sRef.current, reminders: { ...sRef.current.reminders, [id]: on } }
@@ -1189,6 +1267,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         if (on && 'Notification' in window && Notification.permission === 'default') Notification.requestPermission().catch(() => {})
         toast(on ? t('Erinnerung 15 Min. vorher · nur solange Realm geöffnet ist') : t('Erinnerung entfernt'))
       },
+      nativeReminders,
       setPhase: (phase) => setS((p) => ({ ...p, phase, clockMode: 'demo' })),
       setNickname: async (nickname, color) => {
         const actionRevision = identityActionRevision.current
@@ -1271,13 +1350,19 @@ export function AppProvider({ children }: { children: ReactNode }) {
         setS((p) => ({ ...p, chat: [...p.chat, { id: 'c' + rid(), from: 'me', text, min: now.min }] }))
       },
       reset: () => {
-        localStorage.removeItem(storageKey())
-        setS(fresh())
-        setStack([])
-        setTabRaw('home')
+        if (authLock.current) return
+        beginAuth()
+        void cancelNativeReminders().then(() => {
+          localStorage.removeItem(storageKey())
+          const next = fresh()
+          sRef.current = next
+          setState(next)
+          setStack([])
+          setTabRaw('home')
+        }).catch(fail).finally(endAuth)
       },
     }
-  }, [s, tick, tab, stack, toastMsg, focusPoi, scrollTopSignal, openSheet, closeSheet, setTab, toast, fail, refresh, ensureSession, flush, netOnline, authBusy, deletionUncertain])
+  }, [s, tick, tab, stack, toastMsg, focusPoi, scrollTopSignal, openSheet, closeSheet, setTab, toast, fail, refresh, ensureSession, flush, netOnline, authBusy, deletionUncertain, nativeReminders])
 
   if (sessionFailure) return <div className="stagewrap"><div className="card" role="alert"><h1>{t('Sitzung nicht verfügbar')}</h1><p>{t('Entsperre dein iPhone und versuche es erneut. Deine gespeicherten Daten werden nicht zurückgesetzt.')}</p><button className="btn primary" onClick={() => location.reload()}>{t('Erneut versuchen')}</button></div></div>
   return <C.Provider value={value}><div style={{ display: 'contents' }} inert={authBusy || undefined}>{children}</div>{authBusy && <div role="status" aria-live="polite" style={{ position: 'fixed', inset: 0, zIndex: 10000, display: 'grid', placeItems: 'center', background: '#0a0a0dee' }}><p>{t('Sitzung wird gesichert …')}</p></div>}</C.Provider>

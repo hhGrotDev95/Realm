@@ -12,6 +12,8 @@ import { isNativeApp } from './platform'
 import { bootSecureSession } from './secureSession'
 import { startNativeInvitations, subscribeInvitations, takeInitialInvitation } from './nativeInvitations'
 import { invitationPath } from './invitations'
+import { startNativeReminders, subscribeReminderActions, takeInitialReminder } from './nativeReminders'
+import { reminderPath } from './reminders'
 
 // The organizer console lives at /#admin and is loaded only there.
 const Admin = lazy(() => import('./admin/Admin'))
@@ -21,7 +23,9 @@ const root = createRoot(document.getElementById('root')!)
 
 function FailedBootLinkIntake() {
   useEffect(() => {
-    return subscribeInvitations(invitation => location.assign(invitationPath(invitation)))
+    const invitations = subscribeInvitations(invitation => location.assign(invitationPath(invitation)))
+    const reminders = subscribeReminderActions(action => location.assign(reminderPath(action)))
+    return () => { invitations(); reminders() }
   }, [])
   return null
 }
@@ -58,8 +62,10 @@ if (isAdmin()) {
     </StrictMode>,
   )
 } else {
-  startNativeInvitations().then(() => {
+  Promise.all([startNativeInvitations(), startNativeReminders()]).then(() => {
     const invitation = takeInitialInvitation()
+    const reminder = takeInitialReminder()
+    if (reminder) history.replaceState(null, '', reminderPath(reminder))
     if (invitation) history.replaceState(null, '', invitationPath(invitation))
     return bootSecureSession()
   }).then(() => bootFestival()).then((boot) => {

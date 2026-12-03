@@ -1,5 +1,7 @@
 # Winter 2027 · Release-Fahrplan
 
+**Native Erinnerungen · 03.12.2026:** PR #63 ist nach grüner CI integriert; Main-CI, Staging und Owner-Portal sind erfolgreich. Das nächste Paket auf `codex/realm-native-reminders` verbindet Act-Erinnerungen mit lokalen iOS-Mitteilungen und dem Öffnen des passenden Acts. Unabhängiger Review, Swift-Kern-/SDK-Build und Browserprüfungen bestehen. Die Geräteabnahme steht aus; Build 10 ist vorbereitet, noch nicht verteilt. A2b/B4 bleiben offen und 3/17 Gates unverändert. Aktueller Prüf-/Verteilstand in der jüngsten Übergabe; [Funktionsvertrag](NATIVE_REMINDERS.md).
+
 
 **Fortsetzung 02.12.2026 – Build 8 intern hochgeladen:** Der direkte Einzelact-Kalendereditor ab iOS 17 ist in PR #60 (`805a7eb8`) implementiert. Xcode-Simulatorbuild, signiertes Release-Archiv und interner Upload zu App Store Connect bestanden; Apple-Verarbeitung begonnen. Hannes bestätigt TestFlight-Installation, Datenübernahme und Editor/Angaben/Abbruch/Wiederöffnung. Hannes bestätigt inzwischen auch den gespeicherten Termin mit korrektem Titel, Datum und Uhrzeit. Auch Offline-Speichern nach App-Neuöffnung und Plan-Datei über „In Dateien sichern“ sind laut Hannes erfolgreich; Netz ist wiederhergestellt. Die neue Simulator-Instanz meldete beim Start einen Systemdienstfehler (-308); Chromium-Kalender-/Smoke-Tests ersetzen diese native Prüfung nicht. Kein USB-Update, Merge, Web-Deploy oder öffentliche Einreichung. A1/A2b/B4/B5 bleiben offen; vollständige aktuelle Nachweise stehen in der jüngsten Übergabe von `REALM_PROGRESS.md`.
 
