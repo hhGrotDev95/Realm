@@ -1498,6 +1498,12 @@ Kein tatsächlicher Crew-Beitritt, Offline-/Fehlerpfad oder Erhalt von Profil/Fa
 - Geänderte Bereiche: MapEditor/MapWorkflow, AreaInspector, admin/mapNetwork,
   gemeinsame Planprüfung/freeRouting, Besucher-Routentext/Übersetzung, Styles,
   API-Altclient-Erhalt, Tests sowie Karten-/Owner-/Fortschrittsdokumentation.
-  Paket lokal geprüft; Veröffentlichung im separaten Review-PR folgt. Kein
+  Paket lokal geprüft; separater Review-PR #70 veröffentlicht. Kein
   Merge oder Live-Deploy dieses neuen Pakets. Native Nachweise und 3/17 Gates
   bleiben unverändert. Nächster Schritt: PR/CI prüfen, danach PC-Ablauf erproben.
+- Erste PR-CI: Web/Chromium, Firefox, WebKit, API und Owner-Prüfung bestanden.
+  Die Backend-Integration wartete im alten Bildplan-Szenario auf nun eingeklappte
+  Einstellungen. Der Test öffnet sie jetzt ausdrücklich beim Einstieg sowie nach
+  dem Speichern; seine Upload-, Positions- und Persistenzprüfungen bleiben erhalten.
+  Die vollständige Integration und PR-CI werden für diesen Testnachtrag erneut
+  ausgeführt; Abschlussbelege folgen im PR und in der privaten Dokumentation.
