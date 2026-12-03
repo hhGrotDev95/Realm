@@ -63,6 +63,7 @@ export function MapEditor({ token, flash, slug, reload }: { token: string; flash
   const [from, setFrom] = useState(''), [to, setTo] = useState('')
   const [drawing, setDrawing] = useState<Point[]>([]), [areaKind, setAreaKind] = useState<MapArea['kind']>('zone')
   const [areaPreset, setAreaPreset] = useState<(typeof AREA_PRESETS)[number] | null>(null)
+  const [draftUsesAerial, setDraftUsesAerial] = useState(false)
   const [frameDrawing, setFrameDrawing] = useState<Point[]>([]), [cursor, setCursor] = useState<Point | null>(null)
   const [locationInput, setLocationInput] = useState(''), [draftGeo, setDraftGeo] = useState<GeoAnchor | null>(null)
   const viewGeo = plan.geo ?? draftGeo
@@ -122,7 +123,7 @@ export function MapEditor({ token, flash, slug, reload }: { token: string; flash
     const id = nextId('area', design.areas.map(a => a.id))
     const area: MapArea = { id, name: template?.name ?? areaPreset?.name ?? AREA_LABEL[areaKind], kind: template ? 'stage' : areaKind, points, color: template?.color ?? areaPreset?.color ?? AREA_COLOR[areaKind], height: template || ['stage', 'building'].includes(areaKind) ? 8 : 0, blocked: !!template || ['building', 'restricted', 'water'].includes(areaKind), label: { x: points.reduce((n, p) => n + p.x, 0) / points.length, y: points.reduce((n, p) => n + p.y, 0) / points.length }, labelSize: 24, labelAngle: 0 }
     if (template) { const frame = areaFrame(area); area.label = templateLabel(template, frame.center, frame.depth); area.labelSize = Math.max(8, Math.min(20, frame.width / (area.name.length * .6))) }
-    changePlan(p => ({ ...p, design: { ...(p.design ?? emptyDesign()), areas: [...(p.design?.areas ?? []), area] } })); setDrawing([]); setCursor(null); setMode('select'); select('area:' + id)
+    changePlan(p => ({ ...p, design: { ...(p.design ?? emptyDesign()), ...(drawing.length && draftUsesAerial ? { source: 'cuzk' as const } : {}), areas: [...(p.design?.areas ?? []), area] } })); setDrawing([]); setCursor(null); setMode('select'); select('area:' + id)
   }
   const changeMode = (next: Mode) => { drag.current = null; cameraDrag.current = null; setCursor(null); setMode(next); select(null); setLastNode(null); setActiveWall(null) }
   const position = (id: string): Point | undefined => {
@@ -162,6 +163,7 @@ export function MapEditor({ token, flash, slug, reload }: { token: string; flash
     setLastNode(node); select('node:' + node)
   }
   const addAt = (p: Point) => {
+    if (mode === 'frame' || mode === 'area') setDraftUsesAerial(previous => (mode === 'frame' ? frameDrawing.length : drawing.length) === 0 ? reference === 'cuzk' : previous || reference === 'cuzk')
     if (mode === 'frame') { if (frameDrawing.length < 4) setFrameDrawing(v => [...v, p]); return }
     if (mode === 'pan' || mode === 'select') { select(null); return }
     if (needsFrame) return flash('err', 'Zuerst die vier Geländepunkte setzen und das Gelände übernehmen.')
@@ -200,6 +202,7 @@ export function MapEditor({ token, flash, slug, reload }: { token: string; flash
     if (!viewGeo) return
     try {
       const next = frameWorkspace(data, frameDrawing, viewGeo)
+      if (draftUsesAerial) next.plan = { ...next.plan, design: { ...(next.plan.design ?? emptyDesign()), source: 'cuzk' } }
       update(() => next); setGeoInput(geoValues(next.plan.geo)); setCoordinateInput(''); setFrameDrawing([]); setReferenceImage(null)
       if (reference === 'image') setReference('none')
       setViewport(fitCamera(next.plan.boundary, next.plan.geo)); changeMode('select')

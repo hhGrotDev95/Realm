@@ -1322,7 +1322,9 @@ Kein tatsächlicher Crew-Beitritt, Offline-/Fehlerpfad oder Erhalt von Profil/Fa
 - ČÚZK-Ortofoto ČR als direkte Luftbild-Zeichenhilfe für Tschechien, nach 250 ms
   Kameraruhe nachgeladen. Voriges Bild bleibt dabei an den ursprünglichen
   Koordinaten. OSM für andere Standorte; höchstens 64 sichtbare Kacheln, kein
-  Bulk-/Offline-Download. Google bleibt ein ausdrücklich geöffneter externer
+  Bulk-/Offline-Download. Offene Lassos und Geländepunkt-Entwürfe behalten die
+  Quellenkennzeichnung auch nach Ausblenden der Luftbildhilfe. Google bleibt
+  ein ausdrücklich geöffneter externer
   Orientierungslink; keine Google-Ableitung eigener Geometrie, kein Konto/Key/Abo.
   Anbieterquellen und Bediengrenzen stehen in docs/MAP_PLANNING.md.
 - Karten-Unitprüfungen einschließlich global begrenzter Kamera/Kacheln,

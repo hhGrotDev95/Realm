@@ -190,7 +190,9 @@ bezogen. Der Dienst erhält IP/Browserdaten und den Kartenausschnitt. Keine
 Besucher-GPS-Daten, Hintergrunddownloads oder Service-Worker-Kachelpakete.
 Bei einem Fehler bleiben eigene Geometrien editierbar. Der Provider und CC BY 4.0
 sind sichtbar verlinkt; Geometrieänderungen bei aktiver ČÚZK-Unterlage markieren
-den gespeicherten Plan als daraus bearbeitet. Dieser Quellenhinweis bleibt auch
+den gespeicherten Plan als daraus bearbeitet. Bei offenen Lassos und
+Geländepunkt-Entwürfen bleibt diese Herkunft auch dann erhalten, wenn die
+Unterlage vor dem Abschließen ausgeblendet wird. Dieser Quellenhinweis bleibt auch
 in der bildlosen Besucher- und 3D-Ansicht erhalten. Eigene Bildvorlagen brauchen
 passende Nutzungsrechte und einen zum Maßstab passenden, nordorientierten Ausschnitt.
 
