@@ -1424,3 +1424,32 @@ Kein tatsächlicher Crew-Beitritt, Offline-/Fehlerpfad oder Erhalt von Profil/Fa
 - Nächster Schritt: PR-CI abschließen und dieses Paket gezielt zur Übernahme
   freigeben. Danach Heidewitzka im Adminportal anhand bestätigter Geländedaten
   bearbeiten. Luftbildauflösung ersetzt keine Vermessung oder Vor-Ort-Wegeprüfung.
+
+
+## Freigegebene Veröffentlichung der Thüringen-Luftbilder (03.12.2026, Codex)
+
+- Hannes beauftragt ausdrücklich die Live-Übernahme von PR #69 ins bestehende
+  Adminportal. Umsetzung ausschließlich in realm-admin; iPhone-Arbeitskopie,
+  native Builds und TestFlight-Verteilung bleiben außerhalb dieses Pakets.
+- Produktstand 506f7ef472544faf64cde85de9d046b3fba0ca86: alle fünf CI-Jobs
+  (47136054831) und Owner-Prüfung (47136054849) bestanden. Thüringen- und ČR-
+  Unterlagen, Quellenwahl, Lasso und Quellenhinweise wurden in Chromium,
+  Firefox und WebKit geprüft; API und vollständige Live-Integration grün.
+  Ein zusätzlicher echter Browserabruf des Thüringer DOP20-Luftbildes mit
+  isolierter Festival-API lieferte HTTP 200/JPEG und keine Festival-Schreibanfrage.
+- Dieser Freigabenachtrag ändert nur Fortschritts- und Owner-Dokumentation;
+  Produktcode entspricht exakt dem geprüften Commit. Owner-Build, 15 Owner-
+  Tests und `git diff --check` bestanden für diesen Nachtrag. Kein neues Kartendokument,
+  keine Besucher-GPS-Funktion und keine neue Datenbankmigration. Die vorhandene
+  Pipeline prüft Migrationen idempotent im expliziten Staging-Environment.
+- Vorher/Nachher öffentliche Festivaldokumente vergleichen; App/Assets/API,
+  AASA GET/HEAD und native/Web-CORS kontrollieren. Auf den ausgelieferten Assets
+  den Thüringen-Ablauf mit isolierten API-Fixtures prüfen, ohne reale Festival-
+  daten zu schreiben. Erfolg erst bei sauberer, übereinstimmender öffentlicher
+  Buildinfo und bestandenen Nachprüfungen melden. Belege folgen im PR und privat.
+- Owner-Status auf die nun freigegebene Thüringen-Unterlage und deren Erprobung
+  ausgerichtet. Build-9-Einladungsevidenz und native Erinnerungen als paralleler
+  iPhone-Schritt bleiben erhalten; Release-Gates unverändert 3/17.
+- Nächster Schritt: Freigabenachtrag prüfen, PR #69 zusammenführen und main-/
+  Staging-Pipeline sowie öffentliche Auslieferung bestätigen. Danach im
+  Adminportal unter Karte Heidewitzka anhand bestätigter Geländedaten bearbeiten.

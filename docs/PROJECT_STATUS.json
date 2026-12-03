@@ -1,7 +1,7 @@
 {
   "projectName": "Realm · Winter 2027",
   "reviewedAt": "2026-12-03",
-  "reviewedHandoff": "## Thüringen-Luftbilder für den Karteneditor (03.12.2026, Codex)",
+  "reviewedHandoff": "## Freigegebene Veröffentlichung der Thüringen-Luftbilder (03.12.2026, Codex)",
   "releaseDate": "2027-01-22",
   "reviewedGateStates": {
     "A1": false,
@@ -52,8 +52,8 @@
       "owner": "Hannes + Entwicklung"
     },
     {
-      "title": "Thüringen-Luftbilder für Heidewitzka prüfen und übernehmen",
-      "text": "Der Karteneditor erkennt Thüringen und bietet die amtliche GDI-Th-Luftbildunterlage sowie eine manuelle Quellenwahl. Koordinatenabbildung, vier Geländepunkte, Lasso, Speicherung und Quellenhinweise in 2D/3D sind lokal geprüft. Dieses Folgepaket liegt separat zur Übernahme vor und ist noch nicht live. Danach das reale Gelände anhand bestätigter Veranstalterdaten kontrollieren; Luftbilder können älter sein als der aktuelle Aufbau.",
+      "title": "Thüringen-Luftbildablauf für Heidewitzka im Adminportal erproben",
+      "text": "Hannes hat die Veröffentlichung des vollständig geprüften PR #69 beauftragt. Nach bestätigter Auslieferung unter Karte ungefähre Koordinaten anzeigen; Thüringen wird automatisch erkannt. Vier Geländepunkte übernehmen und Bereiche mit dem Lasso zeichnen. Stageformen bleiben skalierbar und 3D optional. Reale Geländezuordnung und aktuelle Wege anhand bestätigter Veranstalterdaten kontrollieren; Luftbildauflösung ersetzt keine Vermessung.",
       "owner": "Hannes + Entwicklung"
     },
     {
@@ -244,7 +244,7 @@
     {
       "label": "Festivalposition und Wegeplanung",
       "url": "https://github.com/hhGrotDev95/Realm/blob/codex/realm-thueringen-aerial/docs/MAP_PLANNING.md",
-      "description": "Kartenablauf, Thüringen-/ČR-Luftbilder, Koordinatenkontrolle und Grenzen. Thüringen-Folgepaket noch nicht live.",
+      "description": "Kartenablauf, Thüringen-/ČR-Luftbilder, Koordinatenkontrolle und Grenzen. Auslieferungsstand separat unter /development prüfen.",
       "group": "Dokumentation"
     },
     {
@@ -257,6 +257,12 @@
       "label": "Freier Kartenworkflow · Veröffentlichung",
       "url": "https://github.com/hhGrotDev95/Realm/pull/68",
       "description": "Geprüftes, zur Veröffentlichung freigegebenes Kartenpaket mit abschließenden CI- und Auslieferungsbelegen.",
+      "group": "Code"
+    },
+    {
+      "label": "Thüringen-Luftbilder · Veröffentlichung",
+      "url": "https://github.com/hhGrotDev95/Realm/pull/69",
+      "description": "Geprüftes, zur Veröffentlichung freigegebenes Luftbildpaket mit abschließenden CI- und Auslieferungsbelegen.",
       "group": "Code"
     }
   ],
