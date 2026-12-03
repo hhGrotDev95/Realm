@@ -1,7 +1,9 @@
 # Festivalposition und Wegeplanung
 
 Das Kartenpaket baut auf dem getrennten Admin-Bedienpaket (PR #64) auf. Umsetzung
-auf `codex/realm-admin-map`; noch kein Merge, Backend- oder Staging-Deploy.
+auf `codex/realm-admin-map`. Hannes hat die Online-Übernahme am 03.12.2026
+freigegeben. Der tatsächliche Auslieferungsstand ist unter /development
+nachprüfbar; PR-/Build-Prüfungen allein belegen keine Veröffentlichung.
 Die bestehende iPhone-Arbeitskopie und TestFlight-Verteilung bleiben unabhängig.
 
 ## Bedienung
@@ -82,7 +84,7 @@ kostenpflichtiger Dienst eingerichtet.
 - Veröffentlichung erst nach Review: Migration, kompatiblen Worker und Frontend
   gemeinsam übernehmen. Alte iOS-Builds ignorieren neue Felder; die neue
   Wegdarstellung erfordert später einen eigenen App-Build und Geräteprüfung.
-- Kein automatischer Merge oder Deploy aus diesem Arbeitszweig. Gemeinsame
+- Die freigegebene Übernahme erfolgt über PR #64/#65 und die main-Pipeline. Gemeinsame
   Statusdokumente bei Integration mit den parallelen Nachträgen #62/#63 abgleichen.
 
 ## Prüfungen

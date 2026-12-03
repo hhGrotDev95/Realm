@@ -1095,3 +1095,25 @@ separate nächste Schritte; Development-Build 7 belegt keinen TestFlight-Upload.
   Gates unverändert. Bedienung, Datenfluss und technische Grenzen in
   [MAP_PLANNING.md](docs/MAP_PLANNING.md). Das Vorpaket #64 hat inzwischen alle
   fünf CI-Jobs sowie den lokalen vollständigen Live-Lauf bestanden.
+
+## Freigegebene Veröffentlichung der Admin-Pakete (03.12.2026, Codex)
+
+- Hannes hat nach der Empfehlung zur Online-Übernahme ausdrücklich „dann los“
+  bestätigt. Autorisiert sind PR #64/#65 und die Veröffentlichung auf dem
+  bestehenden Realm-Staging. Keine öffentliche App-Store-Einreichung, neue
+  TestFlight-Version oder Änderung an der parallelen iPhone-Arbeitskopie.
+- Vor Übernahme main erneut abgerufen: 728f8f2d. PR #64 und #65 sind mergebar.
+  Alle fünf CI-Jobs für 58331608 bestanden im Lauf 47000749683; Portalprüfung
+  47000750160 grün, Deploy dort übersprungen. PR #64 ebenfalls vollständig grün.
+  Die Produktquellen dieses Integrationsnachtrags sind unverändert.
+- Aktuellen öffentlichen Native-Status aus PR #63 (ab5cda93) in Releaseplan und
+  Statusübersicht erhalten: Build 9 installiert; Linköffnung am Gerät weiterhin
+  ungeklärt, kein neuer Gerätebeleg aus dieser Admin-Veröffentlichung. PR #62/#63
+  werden dabei nicht gemergt und ihre Arbeitskopien bleiben unverändert.
+- Owner-Build, 15 Owner-Tests und Diff-Prüfung für diesen reinen
+  Dokumentationsabgleich bestanden. 3/17 Freigabepunkte bleiben unverändert.
+- Veröffentlichung erfolgt über die main-Pipeline: additive Migration 0022 vor
+  kompatiblem Worker und Web-Assets. Danach Quellcommit, öffentliche API,
+  Festivaldaten, native CORS-Origin und AASA prüfen. Keine echten Wege oder
+  Festivalpositionen werden ohne verlässliche Daten eingetragen. Das finale
+  Auslieferungsergebnis wird im PR und in der lokalen Übergabe protokolliert.
