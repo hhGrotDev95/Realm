@@ -1,7 +1,7 @@
 {
   "projectName": "Realm · Winter 2027",
   "reviewedAt": "2026-12-03",
-  "reviewedHandoff": "## Freigegebene Veröffentlichung des Geländeplan-Editors (03.12.2026, Codex)",
+  "reviewedHandoff": "## Einladungslinks nach TestFlight bestätigt (03.12.2026, Codex)",
   "releaseDate": "2027-01-22",
   "reviewedGateStates": {
     "A1": false,
@@ -24,7 +24,7 @@
   },
   "schedule": {
     "label": "Zeitplan unter Druck",
-    "summary": "Die November-Prüf- und Betatermine sind verstrichen. Build 9 ist über TestFlight installiert; kalte und warme Einladungslinks landen weiterhin im Browser. Vollständige Zielgeräteprüfung und externe Beta-Voraussetzungen fehlen; das Januarziel ist keine Freigabezusage."
+    "summary": "Die November-Prüf- und Betatermine sind verstrichen. Build 9 bestätigt nach einmaliger Auswahl „In Realm öffnen“ den korrekten laufenden und kalten Einladungslink-Einstieg einschließlich Festivalwechsel. Vollständige Zielgeräteprüfung und externe Beta-Voraussetzungen fehlen weiterhin; das Januarziel ist keine Freigabezusage."
   },
   "foundation": [
     {
@@ -37,18 +37,13 @@
     },
     {
       "title": "Releasegrenzen",
-      "text": "Sitzung auf Build 5, Text-/Link-Teilen auf Build 6 und Kalendereditor einschließlich Offline-Speichern und Plan-Datei auf TestFlight-Build 8 am iPhone geprüft. Universal Links, native Erinnerungen und vollständige Geräte-/Store-Abnahme bleiben offen."
+      "text": "Sitzung auf Build 5, Text-/Link-Teilen auf Build 6 und Kalendereditor einschließlich Offline-Speichern und Plan-Datei auf Build 8 geprüft. Build 9 bestätigt den Kernpfad der Universal Links: nach einmaliger Auswahl „In Realm öffnen“ öffnen normale Notizen-Tipps die richtige Festival-Einladung im laufenden und kalten App-Start, einschließlich Festivalwechsel. „Beitreten“ wurde nicht angetippt. Native Erinnerungen, Offline-/Fehlerpfade und vollständige Geräte-/Store-Abnahme bleiben offen."
     }
   ],
   "nextActions": [
     {
-      "title": "Nordlicht-Link nach nächster iOS-Prüfung erneut öffnen",
-      "text": "Build 9 ist installiert; Nordlicht öffnete auch nach iPhone-Neustart und App-Symbolstart den Browser. Der gefilterte lokale Zuordnungsstatus zeigte Nutzer- und Site-/Frameworkfreigabe als unspecified. LastChecked (02.12.2026 23:46:11 Berlin) stimmt mit der alten 404-Antwort vor dem AASA-Deployment überein: plausible Erklärung, kein belegter Grund. Drei separate Apple-CDN-Abrufe um 03.12.2026 01:15:03 Berlin-Zeit lieferten korrektes JSON. iPhone online lassen und den Notizen-Link nach 03:05 am 03.12.2026 oder später am Morgen erneut öffnen. NextCheck ist ein gespeicherter Prüfzeitpunkt und garantiert weder Ausführung noch Erfolg.",
-      "owner": "Entwicklung + Hannes"
-    },
-    {
       "title": "Native Erinnerungen ergänzen",
-      "text": "Im Betriebssystem geplante Erinnerungen folgen nach dem Link-Einstieg. Kalender-Speichern belegt keine Alarmzustellung. Simulator-UI und iOS-16.4-Laufzeit bleiben eigene offene Nachweise.",
+      "text": "Native Erinnerungen sind das nächste iPhone-Arbeitspaket. Build 9 belegt weder Alarmzustellung noch Offline-/Fehlerpfade. Simulator-UI und iOS-16.4-Laufzeit bleiben eigene offene Nachweise.",
       "owner": "Entwicklung"
     },
     {
@@ -262,6 +257,11 @@
   "recent": [
     {
       "date": "2026-12-03",
+      "title": "Build 9 öffnet Einladungslinks in der richtigen Festivalansicht",
+      "summary": "Hannes wählte in Notizen einmal „In Realm öffnen“ für den Nordlicht-Link; Realm öffnete Nordlicht Sessions mit der Einladung. Danach öffnete der Realm-Open-Air-Link bei laufender App das Ziel Realm Open Air; nach vollständigem Schließen öffnete der Nordlicht-Link Nordlicht Sessions. Beide mit Einladung und ohne Browser. „Beitreten“ wurde nicht angetippt. Kein Offline-/Fehlerpfad oder Profil-/Favoritenerhalt auf Build 9 belegt."
+    },
+    {
+      "date": "2026-12-03",
       "title": "Admin-Bedienung und Kartenplanung zur Veröffentlichung freigegeben",
       "summary": "Hannes hat die Übernahme von PR #64/#65 ins bestehende Online-Testsystem freigegeben. Alle fünf CI-Jobs und die Portalprüfungen für den Kartenstand 58331608 sind grün. Enthalten sind Entwurfsschutz, Festivalposition, Kartenunterlage, Umriss, Sperren, Wege und Stand-Symbole. Der tatsächlich ausgelieferte Quellstand wird unter /development geprüft; kein neuer iPhone-Build."
     },
@@ -312,12 +312,12 @@
     }
   ],
   "device": {
-    "label": "Build 9 installiert · Zuordnungsstatus ungeklärt",
-    "summary": "Build 9 ist über TestFlight installiert. Kalter Nordlicht- und warmer Link mit Ziel Realm Open Air öffneten zunächst den Browser; nur Nordlicht wurde nach Neustart/App-Symbolstart erneut geprüft und landete wieder im Browser. Der gefilterte lokale Zuordnungsstatus zeigte Nutzer- und Site-/Frameworkfreigabe als unspecified. LastChecked entsprach einer bekannten Vor-Deployment-404-Zeit; möglicher Erklärungsansatz, keine belegte Ursache. Drei separate CDN-Abrufe um 01:15:03 Berlin-Zeit waren 200 mit korrektem JSON und gingen an mindestens zwei Kanten; keine Aussage über alle Caches. Build-9-Profil-/Favoritenerhalt ist nicht berichtet; A2b/B4 bleiben offen."
+    "label": "Build 9 · Einladungslinks im Gerät bestätigt",
+    "summary": "Nach einmaliger Auswahl „In Realm öffnen“ in Notizen öffnen normale Link-Tipps die richtige Festival-Einladung ohne Browser: der Realm-Open-Air-Link bei laufender App öffnet Realm Open Air, der Nordlicht-Link nach vollständigem Schließen Nordlicht Sessions. „Beitreten“ wurde nicht angetippt. Keine neuen Build-/Installationsaktionen; Profil-/Favoritenerhalt sowie Offline-/Fehlerpfade sind nicht belegt. Native Erinnerungen folgen; vollständige A2b-/B4-Abnahme bleibt offen."
   },
   "web": {
     "label": "Web-Stand separat nachprüfbar",
-    "summary": "Der gemeinsame Quellstand enthält Kalender, Einladungslinks, sichere Admin-Bearbeitung und geografische Kartenplanung. Die Admin-Pakete sind zur Veröffentlichung auf dem bestehenden Testsystem freigegeben. /development zeigt den tatsächlich ausgelieferten Commit; Merge und Browser-CI ersetzen diese Auslieferungsprüfung nicht. Die installierte iPhone-App wird durch ein Web-Deployment nicht aktualisiert.",
+    "summary": "Öffentliches /build-info.json bestätigt den zuletzt hier geprüften sauberen Web-Commit 198ec16d73fdb9de5644fbc448c4d1a0abad14db (dirty=false; erstellt 03.12.2026 09:32:39 UTC / 10:32:39 Europe/Berlin). AASA-GET lieferte korrektes JSON mit Realm- und Apple-Bot-User-Agents. Der Web-Stand enthält Admin- und Kartenänderungen; ein Web-Deploy aktualisiert die installierte iPhone-App nicht. /development zeigt den tatsächlichen Web-Commit.",
     "url": "https://realm-staging.heidlhannes95.workers.dev/development"
   },
   "gateOverrides": {
@@ -329,7 +329,7 @@
     "A2b": {
       "state": "in-progress",
       "owner": "Entwicklung",
-      "note": "Build 9 ist installiert. Nordlicht öffnete auch nach Neustart/App-Symbolstart weiter den Browser. Der gefilterte lokale Zuordnungsstatus zeigte Nutzer- und Site-/Frameworkfreigabe als unspecified; LastChecked stimmte mit einer alten 404-Antwort vor AASA-Deployment überein. Plausible Erklärung, keine belegte Ursache. Drei CDN-Anfragen um 01:15:03 Berlin-Zeit lieferten korrektes JSON. Nordlicht-Link nach angezeigter Prüfung oder später am Morgen erneut öffnen; Zeitpunkt/Erfolg nicht garantiert. Native Erinnerungen und weitere B4-Fälle offen."
+      "note": "Build 9 bestätigt nach einmaliger Auswahl „In Realm öffnen“ den Universal-Link-Kernpfad: normale Notizen-Tipps öffnen im laufenden und kalten App-Start das richtige Festival mit Einladung, einschließlich Festivalwechsel, ohne Browser. „Beitreten“ wurde nicht angetippt. Offline-/Fehlerpfade, tatsächlicher Crew-Beitritt, Profil-/Favoritenerhalt auf Build 9 und weitere B4-Fälle bleiben offen; native Erinnerungen folgen. Gate bleibt in Bearbeitung."
     },
     "A3": {
       "state": "blocked",

@@ -1,6 +1,6 @@
 # Realm · iPhone-Integration
 
-Stand: 02.12.2026. Realm ist die gewählte Produktbasis: dieselbe React-Oberfläche,
+Stand: 03.12.2026. Realm ist die gewählte Produktbasis: dieselbe React-Oberfläche,
 dieselben Funktionen und derselbe Cloudflare-Worker mit D1. Die iPhone-App
 bündelt diese Oberfläche mit Capacitor. Das separate V2 bleibt pausiert und
 wurde für diese Integration weder geändert noch gebaut.
@@ -10,8 +10,11 @@ wurde für diese Integration weder geändert noch gebaut.
 - Capacitor Core/CLI/iOS sind auf **8.5.3** festgelegt; Swift Package Manager
   bindet dieselbe Version. Das Xcode-Projekt liegt unter `ios/App/`.
 - Ursprünglich als lokale Entwicklungs-ID angelegt: `app.realm.festival`,
-  Anzeigename **Realm**, Version 1.0/Build 1. Der aktuelle interne TestFlight-
-  Stand ist Version 1.0/Build 8. Mindestziel **iOS 16.4**, passend zum expliziten
+  Anzeigename **Realm**, Version 1.0/Build 1. Build 9 ist laut Hannes über
+  TestFlight installiert. Nach einmaliger Auswahl „In Realm öffnen“ bei einem
+  Notizen-Link öffnen normale Tipps die richtige Festival-Einladung im laufenden
+  und kalten App-Start. Build-9-Profil-/Favoritenerhalt ist nicht berichtet.
+  Mindestziel **iOS 16.4**, passend zum expliziten
   Safari-16.4-Buildziel und der bestehenden Web-CSS. Die Bundle-ID ist im Realm-
   App-Store-Connect-Eintrag registriert. Build 8 wurde mit automatischer
   Distributionssignierung als TestFlight Internal Only hochgeladen und laut Hannes
@@ -496,10 +499,41 @@ Planimport in einen Kalender, Simulator-UI und iOS-16.4-Laufzeit bleiben unbest�
 A2b/B4 bleiben offen. Als Nächstes folgen Universal Links und native Erinnerungen.
 
 
-### Einladungslinks · Build 9 vorbereitet
+### Einladungslinks · Build 9 Gerätepfade bestätigt · 03.12.2026
 
 Der native Link-Einstieg und das serverseitige AASA-Dokument sind implementiert;
 [UNIVERSAL_LINKS.md](UNIVERSAL_LINKS.md) beschreibt Hosts, Einmalverarbeitung,
-Festival-/Sitzungsgrenzen und den Geräteablauf. Build 8 enthält dies noch nicht.
-Kompilierung und simulierte Bridge-Fälle ersetzen weder die Signierungs- und
-Domain-Aktivierung noch den TestFlight-Gerätenachweis.
+Festival-/Sitzungsgrenzen und den Geräteablauf. Build 9 (Version 1.0) wurde aus
+einem sauberen Quellstand als Release-Archiv erstellt; `codesign --verify --deep --strict`
+bestand und alle 53 gebündelten Webdateien waren bytegleich. Das signierte App-Entitlement enthält
+`applinks:realm-staging.heidlhannes95.workers.dev`; das Provisionierungsprofil
+gestattet Associated Domains. Der automatische
+Distributionsexport wurde als `TestFlight Internal Only` geprüft, mit
+`testFlightInternalTestingOnly=true` und `get-task-allow=false`; der Upload war
+erfolgreich.
+Build 8 enthält diese Funktion nicht; Build 9 ist laut Hannes über TestFlight
+installiert.
+
+PR #60 und #61 sind nach vollständig grüner PR-CI und ausdrücklicher Freigabe
+integriert. Main-CI bestand; Staging liefert den erwarteten Quellstand. Der erste
+Pipeline-Asset-Check scheiterte, die spätere vollständige öffentliche Nachprüfung
+bestand. AASA liefert inzwischen korrektes JSON für GET/HEAD und Apples Bot.
+Apple-CDN-Anfragen lieferten am 03.12.2026 mehrfach korrekten AASA-Inhalt, auch
+über getrennte Kanten; das belegt keine Aktualisierung aller Caches. Die ersten
+kalten und warmen Linkversuche öffneten den Browser. Hannes wählte danach in
+Notizen einmal „In Realm öffnen“ beim Nordlicht-Link; Realm öffnete Nordlicht
+Sessions mit der Einladung. Bei den anschließenden normalen Notizen-Tipps öffnete
+der Realm-Open-Air-Link bei weiterlaufender App das richtige Festival Realm Open Air;
+nach vollständigem Schließen von Realm öffnete der Nordlicht-Link Nordlicht
+Sessions. Beide Ziele zeigten die Einladung ohne Browser-Fallback. Damit ist der
+Kernpfad für laufende App, Kaltstart und Festivalwechsel auf Build 9 als
+Nutzerbeobachtung bestätigt. „Beitreten“ wurde nicht angetippt. Offline-/Fehlerpfade,
+Crew-Beitritt und Build-9-Profil-/Favoritenerhalt sind nicht belegt. Keine neue
+Buildnummer, Neuinstallation oder App-Löschung. Der lokale CDN-Zuordnungsbefund
+steht in der jüngsten Übergabe in `REALM_PROGRESS.md`; er war vor dem erfolgreichen
+Open-in-Realm-Schritt aufgenommen worden.
+
+Der vollständige lokale Live-Lauf einschließlich Konsolen-Reload und die
+Einladungsfälle in Chromium, Firefox und WebKit bestehen; Browser-Bridge-Tests
+ersetzen keine weiteren Gerätepfade. Native Erinnerungen folgen als nächster
+iPhone-Schritt. A2b/B4 bleiben offen, weiterhin 3/17.
