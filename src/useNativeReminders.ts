@@ -68,7 +68,12 @@ export function useNativeReminders(options: Options) {
       setStatus(null)
       try {
         const actual = await nativeReminderAPI.getStatus({ festival: current.festival })
-        if (active) setStatus(actual)
+        if (active) {
+          setStatus(actual)
+          if (e?.code === 'NOT_AUTHORIZED' && actual.authorization === 'notDetermined') {
+            setError(t('Erlaube Mitteilungen, damit Realm deine ausgewählten Erinnerungen planen kann.'))
+          }
+        }
       } catch { /* The error stays visible; never infer a successful schedule. */ }
     }).finally(() => { if (active) setSyncBusy(false) })
     return () => { active = false }
@@ -120,5 +125,26 @@ export function useNativeReminders(options: Options) {
   const openSettings = () => {
     void nativeReminderAPI.openSettings().catch(e => setError(reminderError(e)))
   }
-  return { status, error, busy: syncBusy || permissionBusy, toggle, openSettings, retry: () => retry(n => n + 1) }
+  const allow = async () => {
+    const current = latest.current
+    if (!isNativeApp || current.paused || !current.enabled || changing.current || !current.entries.some(entry => entry.fireAt > Date.now())) return
+    const valid = current.guard()
+    changing.current = true
+    setPermissionBusy(true)
+    setError(null)
+    try {
+      const actual = await nativeReminderAPI.requestPermission({ festival: current.festival })
+      if (!valid() || latest.current.paused || !latest.current.enabled) return
+      setStatus(actual)
+      if (!['authorized', 'provisional', 'ephemeral'].includes(actual.authorization)) {
+        setError(t('Mitteilungen sind ausgeschaltet. Du kannst sie in den iPhone-Einstellungen erlauben.'))
+        return
+      }
+      // Upgrade from the web-only bell: keep every saved selection and reconcile after consent.
+      retry(n => n + 1)
+    } catch (e) { if (valid()) setError(reminderError(e)) }
+    finally { changing.current = false; setPermissionBusy(false) }
+  }
+  const permissionNeeded = options.enabled && status?.authorization === 'notDetermined' && options.entries.some(entry => entry.fireAt > Date.now())
+  return { status, error, busy: syncBusy || permissionBusy, permissionNeeded, allow, toggle, openSettings, retry: () => retry(n => n + 1) }
 }

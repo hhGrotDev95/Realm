@@ -258,13 +258,19 @@
       "url": "https://github.com/hhGrotDev95/Realm/blob/codex/realm-native-reminders/docs/NATIVE_REMINDERS.md",
       "description": "Verhalten, technische Grenzen und noch ausstehender Geräteablauf.",
       "group": "Dokumentation"
+    },
+    {
+      "label": "GitHub · Native Erinnerungen PR #67",
+      "url": "https://github.com/hhGrotDev95/Realm/pull/67",
+      "description": "Native Planung und Act-Einstieg mit unabhängiger Prüfung; noch nicht übernommen.",
+      "group": "Code"
     }
   ],
   "recent": [
     {
       "date": "2026-12-03",
       "title": "PR #63 übernommen; Erinnerungscode geprüft",
-      "summary": "Main-CI, Staging und Portal für PR #63 erfolgreich. Native Erinnerungen bestehen Review, Swift-/SDK- und Browserprüfungen einschließlich Fehlern, Festivalwechsel und Abmelden. Build 10 ist vorbereitet; echte iPhone-Zustellung und TestFlight-Verteilung noch nicht bestätigt."
+      "summary": "Main-CI, Staging und Portal für PR #63 erfolgreich. Native Erinnerungen bestehen Review, Swift-/SDK- und Browserprüfungen einschließlich Fehlern, Festivalwechsel und Abmelden. Build 10 ist vorbereitet; echte iPhone-Zustellung und TestFlight-Verteilung noch nicht bestätigt. Bereits gespeicherte Erinnerungen haben einen ausdrücklichen Erlaubnis-Schritt; Zustimmung und Ablehnung sind geprüft. PR #67 bleibt ungemergt."
     },
     {
       "date": "2026-12-03",

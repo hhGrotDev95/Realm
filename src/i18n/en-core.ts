@@ -14,6 +14,8 @@ export const EN_CORE: Record<string, string> = {
   "Geplante Erinnerungen funktionieren auch bei geschlossener App und ohne Netz. Fokus und Mitteilungsübersicht können Hinweise verzögern. Zeitänderungen werden übernommen, sobald Realm neue Festivaldaten lädt.": "Scheduled reminders work when the app is closed and offline. Focus and Scheduled Summary can delay alerts. Time changes are applied when Realm loads updated festival data.",
   "Mitteilungseinstellungen öffnen": "Open notification settings",
   "Deine iPhone-Einstellungen schränken sichtbare Hinweise ein. Prüfe die Mitteilungseinstellungen.": "Your iPhone settings restrict visible alerts. Check your notification settings.",
+  "Mitteilungen erlauben": "Allow notifications",
+  "Erlaube Mitteilungen, damit Realm deine ausgewählten Erinnerungen planen kann.": "Allow notifications so Realm can schedule your selected reminders.",
   "Zurück zum letzten Festival": "Back to the last festival",
   "Festivalwechsel nicht möglich: Deine Änderungen konnten nicht gespeichert werden. Öffne den Einladungslink später erneut.": "Cannot switch festivals: your changes could not be saved. Open the invitation link again later.",
   "Crew-Einladungen sind für dieses Festival deaktiviert.": "Crew invitations are disabled for this festival.",

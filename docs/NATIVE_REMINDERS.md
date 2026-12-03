@@ -10,6 +10,9 @@ Garantie. Die Website behält ihre bisherigen Timer bei geöffneter App.
 
 - Die Glocke fragt beim ersten bewussten Einschalten nach der Berechtigung.
   Beim Start oder Festivalwechsel gibt es keine ungefragte Systemabfrage.
+  Bereits in Build 9 ausgewählte Erinnerungen bleiben erhalten; bei noch nicht
+  angefragter Berechtigung startet „Mitteilungen erlauben“ die ausdrückliche
+  Freigabe und anschließende Planung, ohne die Auswahl aus-/einschalten zu müssen.
 - Auswahl und tatsächlich von iOS bestätigte Planung sind getrennt. Fehler
   bleiben sichtbar; „Auf dem iPhone geplant“ erscheint nur für den passenden
   Act und Zeitpunkt im zurückgelesenen iOS-Plan.

@@ -1,6 +1,6 @@
 /**
  * Set reminders (audit F15): 15 minutes before a set, on any festival day, in the festival's time zone.
- * Without push (no server yet), a reminder can only fire while the app is open – the app says so.
+ * Website timers require the app to stay open; native plans hand absolute dates to iOS.
  */
 export const REMINDER_LEAD_MIN = 15
 /** browsers cap timers at ~24.8 days; later reminders are planned when the app opens again */

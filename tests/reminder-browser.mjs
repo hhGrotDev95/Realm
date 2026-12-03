@@ -91,10 +91,16 @@ async function open({ authorization = 'notDetermined', permissionResult = 'autho
           return fixture.status(options.festival)
         }
         if (method === 'replace') {
+          fixture.scheduled = fixture.scheduled.filter(x => x.festival !== options.festival)
           if (fixture.failNextReplace) {
             fixture.failNextReplace = false
             const error = new Error('OS rejected notification request')
             error.code = 'OS_REJECTED'
+            throw error
+          }
+          if (options.reminders.length && !['authorized', 'provisional', 'ephemeral'].includes(fixture.authorization)) {
+            const error = new Error('Notification permission is not authorized')
+            error.code = 'NOT_AUTHORIZED'
             throw error
           }
           fixture.scheduled = fixture.scheduled.filter(x => x.festival !== options.festival).concat(options.reminders.map(x => ({ ...x, festival: options.festival })))
@@ -194,6 +200,57 @@ try {
       await page.waitForFunction(() => window.__realmReminder.calls.some(x => x.method === 'cancel' || (x.method === 'replace' && x.options.reminders?.length === 0)))
       assert.equal(await section.getByText('Auf dem iPhone geplant · 15 Min. vorher', { exact: true }).count(), 0, 'removed requests are not reported as scheduled')
       assert.equal(await button.getAttribute('aria-pressed'), 'false')
+      assert.deepEqual(errors, [])
+    } finally { await context.close() }
+  }
+
+  // Migrated saved intent remains selected without a startup prompt; permission is requested by an explicit settings CTA.
+  {
+    const { context, page, errors } = await open({ stateOverrides: { reminders: { '1-maduk': true } } })
+    try {
+      const sheet = await openAct(page, '1-maduk')
+      const section = sheet.getByTestId('native-reminder-status')
+      const button = reminderButton(sheet)
+      await button.waitFor()
+      assert.equal(await button.getAttribute('aria-pressed'), 'true', 'the preexisting reminder choice is retained')
+      const allow = section.getByRole('button', { name: 'Mitteilungen erlauben' })
+      await allow.waitFor()
+      let calls = await nativeCalls(page)
+      assert.equal(calls.filter(call => call.method === 'requestPermission').length, 0, 'startup never prompts without a tap')
+      assert.ok(calls.some(call => call.method === 'replace' && call.options.reminders?.some(entry => entry.actId === '1-maduk')), 'startup reconciles the retained request and observes the OS denial')
+      assert.equal(await section.getByText('Auf dem iPhone geplant · 15 Min. vorher', { exact: true }).count(), 0)
+      await allow.click()
+      await section.getByText('Auf dem iPhone geplant · 15 Min. vorher', { exact: true }).waitFor()
+      calls = await nativeCalls(page)
+      assert.equal(calls.filter(call => call.method === 'requestPermission').length, 1, 'one explicit tap makes one permission request')
+      assert.equal(await button.getAttribute('aria-pressed'), 'true')
+      assert.ok(await page.evaluate(() => window.__realmReminder.scheduled.some(entry => entry.actId === '1-maduk')))
+      const persisted = await page.evaluate(() => JSON.parse(localStorage.getItem('realm.v2:realm-open-air')))
+      assert.equal(persisted.reminders['1-maduk'], true)
+      assert.deepEqual(errors, [])
+    } finally { await context.close() }
+  }
+
+  // If that explicit permission tap is denied, keep the old intent and show settings, never a false schedule.
+  {
+    const { context, page, errors } = await open({ permissionResult: 'denied', stateOverrides: { reminders: { '1-maduk': true } } })
+    try {
+      const sheet = await openAct(page, '1-maduk')
+      const section = sheet.getByTestId('native-reminder-status')
+      const button = reminderButton(sheet)
+      const allow = section.getByRole('button', { name: 'Mitteilungen erlauben' })
+      await allow.waitFor()
+      assert.equal(await button.getAttribute('aria-pressed'), 'true')
+      const replaceCallsBeforeRequest = (await nativeCalls(page)).filter(call => call.method === 'replace' && call.options.reminders?.some(entry => entry.actId === '1-maduk')).length
+      await allow.click()
+      await section.getByText('Mitteilungen sind ausgeschaltet. Du kannst sie in den iPhone-Einstellungen erlauben.').waitFor()
+      assert.equal(await button.getAttribute('aria-pressed'), 'true')
+      assert.equal(await page.evaluate(() => window.__realmReminder.scheduled.length), 0)
+      assert.equal(await section.getByText('Auf dem iPhone geplant · 15 Min. vorher', { exact: true }).count(), 0)
+      assert.equal(await section.getByRole('button', { name: 'Mitteilungseinstellungen öffnen' }).count(), 1)
+      const calls = await nativeCalls(page)
+      assert.equal(calls.filter(call => call.method === 'requestPermission').length, 1)
+      assert.equal(calls.filter(call => call.method === 'replace' && call.options.reminders?.some(entry => entry.actId === '1-maduk')).length, replaceCallsBeforeRequest, 'denial does not retry the unauthorized schedule')
       assert.deepEqual(errors, [])
     } finally { await context.close() }
   }

@@ -278,8 +278,9 @@ function ActSheet({ id }: { id: string }) {
           : t('Mit der Glocke 15 Minuten vor Beginn erinnern lassen.')}</p>
         {app.nativeReminders.status?.alerts === false && ['authorized', 'provisional', 'ephemeral'].includes(app.nativeReminders.status.authorization) && <p>{t('Deine iPhone-Einstellungen schränken sichtbare Hinweise ein. Prüfe die Mitteilungseinstellungen.')}</p>}
         <p>{t('Geplante Erinnerungen funktionieren auch bei geschlossener App und ohne Netz. Fokus und Mitteilungsübersicht können Hinweise verzögern. Zeitänderungen werden übernommen, sobald Realm neue Festivaldaten lädt.')}</p>
+        {app.nativeReminders.permissionNeeded && <button className="btn secondary" disabled={app.nativeReminders.busy} onClick={() => void app.nativeReminders.allow()}>{t('Mitteilungen erlauben')}</button>}
         {(app.nativeReminders.status?.authorization === 'denied' || app.nativeReminders.status?.alerts === false && app.nativeReminders.status?.authorization !== 'notDetermined') && <button className="btn secondary" onClick={app.nativeReminders.openSettings}>{t('Mitteilungseinstellungen öffnen')}</button>}
-        {app.nativeReminders.error && <button className="btn secondary" disabled={app.nativeReminders.busy} onClick={app.nativeReminders.retry}>{t('Erneut versuchen')}</button>}
+        {app.nativeReminders.error && !app.nativeReminders.permissionNeeded && <button className="btn secondary" disabled={app.nativeReminders.busy} onClick={app.nativeReminders.retry}>{t('Erneut versuchen')}</button>}
       </div>}
 
       {st !== 'past' && !a.change?.cancelled && calendarEditor.available && (
