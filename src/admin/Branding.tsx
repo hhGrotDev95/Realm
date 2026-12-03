@@ -1,3 +1,4 @@
+import { useAdminForm } from './Editing'
 import { Check, ImageUp, Trash2, X } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { adminApi } from '../api'
@@ -39,6 +40,7 @@ export function Branding({ token, flash, slug, reload }: { token: string; flash:
   const [theme, setTheme] = useState<Theme>(() => ({ brand: DEFAULT_BRAND, font: 'bricolage', ...FESTIVAL.theme }))
   const [hex, setHex] = useState(theme.brand ?? DEFAULT_BRAND)
   const [busy, setBusy] = useState(false)
+  useAdminForm('Branding', { theme, hex }, busy)
   const preview = useRef<HTMLDivElement>(null)
   const fileRef = useRef<HTMLInputElement>(null)
   const valid = HEX.test(hex)
@@ -122,11 +124,13 @@ export function Branding({ token, flash, slug, reload }: { token: string; flash:
                 const file = e.target.files?.[0]
                 e.target.value = ''
                 if (!file) return
+                setBusy(true)
                 try {
-                  setTheme({ ...theme, logo: await readLogo(file) })
+                  const logo = await readLogo(file)
+                  setTheme(current => ({ ...current, logo }))
                 } catch (err) {
                   flash('err', errText(err))
-                }
+                } finally { setBusy(false) }
               }}
             />
             <button type="button" className="btn secondary sm" onClick={() => fileRef.current?.click()}>

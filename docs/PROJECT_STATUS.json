@@ -1,7 +1,7 @@
 {
   "projectName": "Realm · Winter 2027",
-  "reviewedAt": "2026-12-02",
-  "reviewedHandoff": "## Native Einladungslinks und Festivalwechsel (02.12.2026, Codex)",
+  "reviewedAt": "2026-12-03",
+  "reviewedHandoff": "## Admin-Bedienung und sichere Bearbeitungsabläufe (03.12.2026, Codex)",
   "releaseDate": "2027-01-22",
   "reviewedGateStates": {
     "A1": false,
@@ -55,6 +55,11 @@
       "title": "Bestätigte Winterdaten beschaffen",
       "text": "Nur freigegebene Timetable- und Geländedaten übernehmen; unveröffentlichte Zeiten und ungeprüfte Orte klar als nicht verfügbar behandeln.",
       "owner": "Hannes + Entwicklung"
+    },
+    {
+      "title": "Admin-Bedienpaket prüfen und getrennt übernehmen",
+      "text": "Übersicht, Entwurfsschutz, getrennte Rechtstexte und Importprüfung sind vorbereitet. PR-CI und Review abschließen; beim Zusammenführen die parallelen Statusnachträge erhalten. Versionskonflikte zwischen mehreren Admins bleiben ein nächstes Paket.",
+      "owner": "Entwicklung"
     }
   ],
   "ownerTasks": [
@@ -209,7 +214,7 @@
     {
       "label": "GitHub · PR #60",
       "url": "https://github.com/hhGrotDev95/Realm/pull/60",
-      "description": "Kalenderdatei und direkter iOS-Einzelact-Editor; offen, nicht gemergt.",
+      "description": "Zusammengeführte Kalenderdatei und direkter iOS-Einzelact-Editor.",
       "group": "Code"
     },
     {
@@ -223,9 +228,20 @@
       "url": "https://github.com/hhGrotDev95/Realm/blob/codex/realm-universal-links/docs/UNIVERSAL_LINKS.md",
       "description": "Verhalten, Domain-Zuordnung, Prüfungen und verbleibende Aktivierungsschritte.",
       "group": "Dokumentation"
+    },
+    {
+      "label": "Admin-Bedienung und Bearbeitungsschutz",
+      "url": "https://github.com/hhGrotDev95/Realm/blob/codex/realm-admin-editing/docs/ADMIN_EDITING.md",
+      "description": "Vorbereitetes Admin-Paket, aktuelle Grenzen und nächste Schritte; noch nicht veröffentlicht.",
+      "group": "Dokumentation"
     }
   ],
   "recent": [
+    {
+      "date": "2026-12-03",
+      "title": "Admin-Bedienpaket separat vorbereitet",
+      "summary": "Neue Übersicht und Schutz vor ungewolltem Verwerfen in einer eigenen Arbeitskopie umgesetzt. Zehn Admin-Browserfälle und 18 Web-Smoke-Szenarien lokal bestanden. Separate PR-Prüfung; noch kein Merge oder Deploy dieses Admin-Pakets. iPhone-Entwicklung läuft getrennt weiter."
+    },
     {
       "date": "2026-12-02",
       "title": "Direkte Einladungslinks im Code vorbereitet",
@@ -278,7 +294,7 @@
   },
   "web": {
     "label": "Web-Stand separat nachprüfbar",
-    "summary": "Zuletzt dokumentierter Web-Stand: aca4ff48 nach PR #59. Kalender-Erweiterung 805a7eb8 liegt in offenem PR #60; Build 8 ist ein getrenntes natives TestFlight-Artefakt. Kein neuer Web-Deploy; /development weist die tatsächliche Website aus.",
+    "summary": "Dokumentierter Web-Stand nach den Kalender- und Einladungs-Merges: main 728f8f2d. Der öffentliche Prüfstand wird separat unter /development ausgewiesen. Das neue Admin-Bedienpaket ist ein ungemergter Entwurf und noch nicht auf Staging.",
     "url": "https://realm-staging.heidlhannes95.workers.dev/development"
   },
   "gateOverrides": {

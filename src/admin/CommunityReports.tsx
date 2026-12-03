@@ -1,3 +1,4 @@
+import { useAdminDraft } from './Editing'
 import { DecisionReason, FlagReasons } from './ModerationReason'
 import { BadgeCheck, RefreshCw, Undo2, X } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useState } from 'react'
@@ -15,18 +16,20 @@ export function CommunityReports({ token, flash, slug }: { token: string; flash:
   const admin = useMemo(() => adminApi(token), [token])
   const [reasons, setReasons] = useState<Record<string, string>>({})
   const [busy, setBusy] = useState(false)
+  useAdminDraft('Moderationsbegründungen', Object.values(reasons).some(value => !!value.trim()), busy)
   const [rows, setRows] = useState<Row[] | null>(null)
   const load = useCallback(() => admin.reports(slug).then(setRows, (e) => flash('err', errText(e))), [admin, slug, flash])
   useEffect(() => {
     load()
   }, [load])
-  const act = async (fn: () => Promise<unknown>, ok: string) => {
+  const act = async (fn: () => Promise<unknown>, ok: string, clearId?: string) => {
     if (busy) return
     setBusy(true)
     try {
       await fn()
+      if (clearId) setReasons(current => { const next = { ...current }; delete next[clearId]; return next })
       flash('ok', ok)
-      load()
+      await load()
     } catch (e) {
       flash('err', errText(e))
     } finally { setBusy(false) }
@@ -68,7 +71,7 @@ export function CommunityReports({ token, flash, slug }: { token: string; flash:
               <FlagReasons reasons={r.reasons} />
               {r.reviewed && <span className="tag">geprüft und beibehalten</span>}
               <DecisionReason value={reasons[r.id] ?? ''} change={(v) => setReasons((p) => ({ ...p, [r.id]: v }))} />
-              {r.reasons.length > 0 && !r.reviewed && <button type="button" className="btn ghost sm" disabled={busy || (reasons[r.id]?.trim().length ?? 0) < 3} onClick={() => act(() => admin.reviewReport(slug, r.id, reasons[r.id].trim()), 'Meldung geprüft und beibehalten')}>Inhalt beibehalten</button>}
+              {r.reasons.length > 0 && !r.reviewed && <button type="button" className="btn ghost sm" disabled={busy || (reasons[r.id]?.trim().length ?? 0) < 3} onClick={() => act(() => admin.reviewReport(slug, r.id, reasons[r.id].trim()), 'Meldung geprüft und beibehalten', r.id)}>Inhalt beibehalten</button>}
               {r.verified ? (
                 <button type="button" className="btn ghost sm" onClick={() => act(() => admin.verifyReport(slug, r.id, false), 'Nicht mehr offiziell')}>
                   <Undo2 size={15} /> Zurücknehmen
@@ -78,7 +81,7 @@ export function CommunityReports({ token, flash, slug }: { token: string; flash:
                   <BadgeCheck size={15} /> Bestätigen
                 </button>
               )}
-              <button type="button" className="btn ghost sm" aria-label={`„${r.title}“ beenden`} disabled={busy || (reasons[r.id]?.trim().length ?? 0) < 3} onClick={() => act(() => admin.endReport(slug, r.id, reasons[r.id].trim()), 'Meldung beendet')}>
+              <button type="button" className="btn ghost sm" aria-label={`„${r.title}“ beenden`} disabled={busy || (reasons[r.id]?.trim().length ?? 0) < 3} onClick={() => act(() => admin.endReport(slug, r.id, reasons[r.id].trim()), 'Meldung beendet', r.id)}>
                 <X size={15} /> Beenden
               </button>
             </div>

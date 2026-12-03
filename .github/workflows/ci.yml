@@ -20,6 +20,7 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: npm run test:e2e
       - run: npm run test:calendar
+      - run: npm run test:admin
       - run: npm run test:invitations
       - run: npm run test:sharing
       - run: npm run test:chat-keyboard
@@ -51,6 +52,9 @@ jobs:
         env:
           BROWSER: ${{ matrix.browser }}
       - run: npm run test:calendar
+        env:
+          BROWSER: ${{ matrix.browser }}
+      - run: npm run test:admin
         env:
           BROWSER: ${{ matrix.browser }}
       - run: npm run test:invitations

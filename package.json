@@ -30,7 +30,8 @@
     "test:calendar": "node --experimental-strip-types --no-warnings tests/calendar-browser.mjs",
     "test:invitations": "node --experimental-strip-types --no-warnings tests/invitation-browser.mjs",
     "test:native:links": "node scripts/test-native-links.mjs",
-    "check:app-links": "node scripts/check-app-links.mjs"
+    "check:app-links": "node scripts/check-app-links.mjs",
+    "test:admin": "node --experimental-strip-types --no-warnings tests/admin-editing-browser.mjs"
   },
   "dependencies": {
     "@capacitor/core": "8.5.3",

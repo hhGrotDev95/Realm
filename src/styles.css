@@ -557,3 +557,17 @@ select.field { appearance: none; }
 
 /* Moderation reasons may include long references or identifiers. */
 .bubble.removed { overflow-wrap: anywhere; }
+
+/* The organizer's edit state stays visible while navigation is guarded. */
+.admin-edit-boundary { border: 0; padding: 0; margin: 0; min-width: 0; }
+.admin-edit-status { position: sticky; top: 0; z-index: 80; display: flex; flex-wrap: wrap; gap: 4px 12px; padding: 12px 20px; background: var(--bg-elev); border-bottom: 1px solid var(--line-strong); font-size: 13px; }
+.admin-edit-status span { color: var(--text-2); }
+.admin-edit-status + .admin-edit-boundary .admin-bar { position: static; }
+.admin-quick-actions { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
+.admin-task-list { list-style: none; padding: 0; margin: 12px 0; }
+.admin-task-list li { padding: 10px 0; border-bottom: 1px solid var(--line); overflow-wrap: anywhere; }
+@media (max-width: 600px) {
+  .admin-bar { display: grid; grid-template-columns: 32px minmax(0, 1fr); align-items: start; }
+  .admin-bar > button { grid-column: 2; justify-self: end; }
+  .admin-main > .row > .admin-field { flex-basis: 100%; max-width: none !important; }
+}
