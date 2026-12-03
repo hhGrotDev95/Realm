@@ -2,7 +2,7 @@
 import { spawn } from 'node:child_process'
 import { launch, promiseScrollIntoView } from './browser.mjs'
 
-const PORT = 4321
+const PORT = Number(process.env.SMOKE_PORT ?? 4321)
 const server = spawn('npx', ['vite', 'preview', '--port', String(PORT), '--strictPort'], { stdio: 'ignore', detached: true })
 const url = `http://localhost:${PORT}`
 for (let i = 0; i < 50; i++) {
@@ -112,7 +112,7 @@ try {
     await page.getByRole('button', { name: 'Red Bull Bar' }).click()
     await page.locator('.sheet').getByRole('button', { name: 'Richtung', exact: true }).click()
     // a direction with an honest estimate, not a promised path (audit F04)
-    await page.locator('.route-banner').getByText(/Luftlinie · folge Wegen und Schildern/).waitFor()
+    await page.locator('.route-banner').getByText(/kein durchgängiger Weg freigegeben/).waitFor()
   })
   await step('crew suggests a fair meeting point and routes there', async () => {
     await page.locator('nav').getByText('Crew').click()

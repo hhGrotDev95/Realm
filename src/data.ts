@@ -1,3 +1,4 @@
+import { readMapPlan, type MapPlan } from './map/plan.ts'
 import { DEFAULT_TZ, festivalClock, instant } from './festivalTime.ts'
 import type { Theme } from './theme/apply'
 import { lang, locale, t } from './i18n/index.ts'
@@ -317,6 +318,7 @@ export const FESTIVAL = {
   modules: {} as ModuleState,
   /** uploaded site plan (data: URL); null = the built-in illustration */
   siteMap: null as string | null,
+  mapPlan: null as MapPlan | null,
   /** the festival's time zone: every time in the app is wall-clock time there (audit F15) */
   timezone: DEFAULT_TZ as string,
   /** legal notice and privacy information (the organizer's, then the platform's); null = not provided */
@@ -410,7 +412,7 @@ function localizeFaq(f: Faq): Faq {
 
 /** The public festival document served by GET /api/festivals/:slug. */
 export interface FestivalBundle {
-  festival: { slug: string; name: string; location: string | null; status: 'draft' | 'published' | 'archived'; theme: Theme; modules: Record<string, boolean>; siteMap?: string | null; timezone?: string; updatedAt: number }
+  festival: { slug: string; name: string; location: string | null; status: 'draft' | 'published' | 'archived'; theme: Theme; modules: Record<string, boolean>; siteMap?: string | null; mapPlan?: MapPlan | null; timezone?: string; updatedAt: number }
   days: FestivalDay[]
   stages: Stage[]
   acts: Omit<Act, 'change'>[]
@@ -436,7 +438,7 @@ export function loadFestivalBundle(b: FestivalBundle) {
   // remember the line-up this copy replaces, so a planned act that left it can still be named
   if (bundleLoaded && FESTIVAL.slug === b.festival.slug) EARLIER_LINEUPS.push(new Map(ACTS.map((a) => [a.id, { artist: a.artist, day: a.day, start: ORIGINAL.get(a.id)?.start ?? a.start }])))
   bundleLoaded = true
-  Object.assign(FESTIVAL, { slug: b.festival.slug, name: b.festival.name, location: b.festival.location, status: b.festival.status, theme: b.festival.theme ?? {}, modules: b.festival.modules ?? {}, siteMap: b.festival.siteMap ?? null, timezone: b.festival.timezone ?? DEFAULT_TZ, legal: b.legal ?? { imprint: null, privacy: null, minAge: 16, platform: { imprint: null, privacy: null } } })
+  Object.assign(FESTIVAL, { slug: b.festival.slug, name: b.festival.name, location: b.festival.location, status: b.festival.status, theme: b.festival.theme ?? {}, modules: b.festival.modules ?? {}, siteMap: b.festival.siteMap ?? null, mapPlan: readMapPlan(b.festival.mapPlan), timezone: b.festival.timezone ?? DEFAULT_TZ, legal: b.legal ?? { imprint: null, privacy: null, minAge: 16, platform: { imprint: null, privacy: null } } })
   replace(DAYS, b.days)
   replace(STAGES, b.stages)
   refill(stageById, STAGES.map((st) => [st.id, st]))

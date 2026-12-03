@@ -1,3 +1,4 @@
+import { useAdminDraft, useAdminEditing } from './Editing'
 import { DecisionReason, FlagReasons } from './ModerationReason'
 import { Eye, RefreshCw, Trash2 } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
@@ -13,6 +14,8 @@ export function ChatModeration({ token, flash, slug }: { token: string; flash: F
   const [kind, setKind] = useState<'festival' | 'crew'>('festival')
   const [reasons, setReasons] = useState<Record<string, string>>({})
   const [busy, setBusy] = useState(false)
+  useAdminDraft('Moderationsbegründungen', Object.values(reasons).some(value => !!value.trim()), busy)
+  const { leave } = useAdminEditing()
   const [rows, setRows] = useState<Row[] | null>(null)
   const request = useRef(0)
   const load = useCallback(async () => {
@@ -28,13 +31,14 @@ export function ChatModeration({ token, flash, slug }: { token: string; flash: F
     load()
     return () => { request.current++ }
   }, [load])
-  const act = async (fn: () => Promise<void>, ok: string) => {
+  const act = async (fn: () => Promise<void>, ok: string, clearId?: string) => {
     if (busy) return
     setBusy(true)
     try {
       await fn()
+      if (clearId) setReasons(current => { const next = { ...current }; delete next[clearId]; return next })
       flash('ok', ok)
-      load()
+      await load()
     } catch (e) {
       flash('err', errText(e))
     } finally { setBusy(false) }
@@ -51,7 +55,7 @@ export function ChatModeration({ token, flash, slug }: { token: string; flash: F
         </button>
       </div>
       <label className="admin-field">Bereich
-        <select className="field" aria-label="Bereich" value={kind} disabled={busy} onChange={(e) => { request.current++; setRows(null); setKind(e.target.value as typeof kind) }}>
+        <select className="field" aria-label="Bereich" value={kind} disabled={busy} onChange={(e) => { const next = e.target.value as typeof kind; leave(() => { request.current++; setRows(null); setReasons({}); setKind(next) }) }}>
           <option value="festival">Festival-Chat</option>
           <option value="crew">Gemeldete Crew-Nachrichten</option>
         </select>
@@ -83,11 +87,11 @@ export function ChatModeration({ token, flash, slug }: { token: string; flash: F
                 <FlagReasons reasons={r.reasons} />
                 <DecisionReason value={reasons[r.id] ?? ''} change={(v) => setReasons((p) => ({ ...p, [r.id]: v }))} />
                 {r.flags > 0 && (
-                  <button type="button" className="btn ghost sm" disabled={busy || (reasons[r.id]?.trim().length ?? 0) < 3} onClick={() => act(() => admin.restoreChat(slug, r.id, reasons[r.id].trim(), r.kind), 'Nachricht wiederhergestellt')}>
+                  <button type="button" className="btn ghost sm" disabled={busy || (reasons[r.id]?.trim().length ?? 0) < 3} onClick={() => act(() => admin.restoreChat(slug, r.id, reasons[r.id].trim(), r.kind), 'Nachricht wiederhergestellt', r.id)}>
                     <Eye size={15} /> Wiederherstellen
                   </button>
                 )}
-                <button type="button" className="btn ghost sm" aria-label={`Nachricht von ${r.name} löschen`} disabled={busy || (reasons[r.id]?.trim().length ?? 0) < 3} onClick={() => confirm('Nachricht für alle löschen?') && act(() => admin.deleteChat(slug, r.id, reasons[r.id].trim(), r.kind), 'Nachricht gelöscht')}>
+                <button type="button" className="btn ghost sm" aria-label={`Nachricht von ${r.name} löschen`} disabled={busy || (reasons[r.id]?.trim().length ?? 0) < 3} onClick={() => confirm('Nachricht für alle löschen?') && act(() => admin.deleteChat(slug, r.id, reasons[r.id].trim(), r.kind), 'Nachricht gelöscht', r.id)}>
                   <Trash2 size={15} /> Löschen
                 </button>
               </div>

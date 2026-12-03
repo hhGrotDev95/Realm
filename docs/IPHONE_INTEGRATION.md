@@ -11,9 +11,9 @@ wurde für diese Integration weder geändert noch gebaut.
   bindet dieselbe Version. Das Xcode-Projekt liegt unter `ios/App/`.
 - Ursprünglich als lokale Entwicklungs-ID angelegt: `app.realm.festival`,
   Anzeigename **Realm**, Version 1.0/Build 1. Build 9 ist laut Hannes über
-  TestFlight installiert. Seine Universal Links öffnen auf diesem Gerät weiter
-  den Browser; der lokale Routingbefund ist ungeklärt. Build-9-Profil- und
-  Favoritenerhalt ist nicht berichtet.
+  TestFlight installiert. Nach einmaliger Auswahl „In Realm öffnen“ bei einem
+  Notizen-Link öffnen normale Tipps die richtige Festival-Einladung im laufenden
+  und kalten App-Start. Build-9-Profil-/Favoritenerhalt ist nicht berichtet.
   Mindestziel **iOS 16.4**, passend zum expliziten
   Safari-16.4-Buildziel und der bestehenden Web-CSS. Die Bundle-ID ist im Realm-
   App-Store-Connect-Eintrag registriert. Build 8 wurde mit automatischer
@@ -499,7 +499,7 @@ Planimport in einen Kalender, Simulator-UI und iOS-16.4-Laufzeit bleiben unbest�
 A2b/B4 bleiben offen. Als Nächstes folgen Universal Links und native Erinnerungen.
 
 
-### Einladungslinks · Build 9 installiert, Geräteübergabe offen · 03.12.2026
+### Einladungslinks · Build 9 Gerätepfade bestätigt · 03.12.2026
 
 Der native Link-Einstieg und das serverseitige AASA-Dokument sind implementiert;
 [UNIVERSAL_LINKS.md](UNIVERSAL_LINKS.md) beschreibt Hosts, Einmalverarbeitung,
@@ -518,37 +518,22 @@ PR #60 und #61 sind nach vollständig grüner PR-CI und ausdrücklicher Freigabe
 integriert. Main-CI bestand; Staging liefert den erwarteten Quellstand. Der erste
 Pipeline-Asset-Check scheiterte, die spätere vollständige öffentliche Nachprüfung
 bestand. AASA liefert inzwischen korrektes JSON für GET/HEAD und Apples Bot.
-Apple-CDN-Abrufe lieferten am 03.12.2026 (Europe/Berlin) um 00:43 HTTP 200,
-um 00:45 noch 404 und um 00:46 sowie über drei getrennte Verbindungen/an
-unterschiedliche Kanten um 00:47:38 jeweils HTTP 200 mit identischem korrektem
-AASA-Inhalt. Das belegt
-erfolgreiche Abrufe, nicht die Aktualisierung aller Caches oder Geräteaktivierung.
-Kalter Nordlicht- und warmer Link mit Ziel Realm Open Air öffnen am iPhone den
-Browser; der warme Linkversuch belegt nicht, dass Realm Open Air zuvor geöffnet war.
-Langdruck bietet keine Realm-Option. Die kopierte URL ist exakt die kanonische
-synthetische Nordlicht-Adresse `https://realm-staging.heidlhannes95.workers.dev/?f=nordlicht&join=ABCD-EFGH`.
-Developer Diagnostics meldet „Opens Installed Application“ / URL Universal Link
-für `WWD3BX28GT.app.realm.festival`, aber auch die frische Rohtext-URL in einer
-neuen Notiz öffnet den Browser. Kein konkreter Konfigurations- oder Routingfehler
-ist festgestellt; die Diskrepanz bleibt offen. Vollständiger iPhone-Neustart,
-App-Symbolstart und erneuter Nordlicht-Link aus Notizen landeten ebenfalls im
-Browser. Der gefilterte lokale `swcutil_show.txt`-Ausschnitt für Realm-App und
-Domain zeigt Nutzer- und Site-/Frameworkfreigabe als unspecified. `LastChecked`
-(02.12.2026 23:46:11 Europe/Berlin) stimmt mit dem bekannten gecachten 404 vor
-dem AASA-Deployment überein: plausible Erklärung, kein belegter Grund. `NextCheck`
-ist im iPhone-Eintrag gespeicherter nächster Prüfzeitpunkt 03.12.2026 03:05:03
-Europe/Berlin, keine Garantie für Ausführung oder Erfolg. Drei separate Apple-CDN-Abrufe um 03.12.2026 01:15:03 Berlin-Zeit lieferten HTTP 200 mit korrektem
-identischem Inhalt und gingen an mindestens zwei Kanten; keine Aussage über alle
-Caches oder Geräteaktivierung. Aus dem lokalen Diagnosearchiv wurde nur das Mitglied
-`swcutil_show.txt` verarbeitet; ausgegeben wurden ausschließlich Realm-/Domainfelder.
-Keine weiteren Archivdateien
-wurden ausgewertet und keine Rohprotokolle veröffentlicht. Der vollständige lokale Live-Lauf einschließlich Konsolen-Reload
-und die Einladungsfälle in Chromium, Firefox und WebKit bestehen. Der letzte
-Browserlauncher-Fix ändert nur eine Testdatei, keinen ausgelieferten App-Code.
-Build- und Simulatorprüfungen ersetzen den fehlenden nativen Link-Erfolg nicht.
-Bislang gab es keinen neuen Build, keine App-Löschung und keine Neuinstallation;
-Profil-/Favoritenerhalt auf Build 9 wurde nicht berichtet. iPhone online lassen
-und Notizen-Nordlicht-Link nach 03:05 am 03.12.2026 oder später am Morgen erneut öffnen; der
-gespeicherte Prüfzeitpunkt garantiert keine Ausführung oder Aktivierung. Weitere
-Schritte richten sich nach dem Ergebnis; native Erinnerungen folgen nach Klärung
-des Link-Einstiegs.
+Apple-CDN-Anfragen lieferten am 03.12.2026 mehrfach korrekten AASA-Inhalt, auch
+über getrennte Kanten; das belegt keine Aktualisierung aller Caches. Die ersten
+kalten und warmen Linkversuche öffneten den Browser. Hannes wählte danach in
+Notizen einmal „In Realm öffnen“ beim Nordlicht-Link; Realm öffnete Nordlicht
+Sessions mit der Einladung. Bei den anschließenden normalen Notizen-Tipps öffnete
+der Realm-Open-Air-Link bei weiterlaufender App das richtige Festival Realm Open Air;
+nach vollständigem Schließen von Realm öffnete der Nordlicht-Link Nordlicht
+Sessions. Beide Ziele zeigten die Einladung ohne Browser-Fallback. Damit ist der
+Kernpfad für laufende App, Kaltstart und Festivalwechsel auf Build 9 als
+Nutzerbeobachtung bestätigt. „Beitreten“ wurde nicht angetippt. Offline-/Fehlerpfade,
+Crew-Beitritt und Build-9-Profil-/Favoritenerhalt sind nicht belegt. Keine neue
+Buildnummer, Neuinstallation oder App-Löschung. Der lokale CDN-Zuordnungsbefund
+steht in der jüngsten Übergabe in `REALM_PROGRESS.md`; er war vor dem erfolgreichen
+Open-in-Realm-Schritt aufgenommen worden.
+
+Der vollständige lokale Live-Lauf einschließlich Konsolen-Reload und die
+Einladungsfälle in Chromium, Firefox und WebKit bestehen; Browser-Bridge-Tests
+ersetzen keine weiteren Gerätepfade. Native Erinnerungen folgen als nächster
+iPhone-Schritt. A2b/B4 bleiben offen, weiterhin 3/17.

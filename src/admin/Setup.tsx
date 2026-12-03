@@ -1,3 +1,4 @@
+import { useAdminDraft, useAdminEditing, useAdminForm } from './Editing'
 import { Archive, Check, Eye, FileUp, Plus, RotateCcw, Rocket, Trash2, Upload, Users } from 'lucide-react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { adminApi, type Readiness, ApiError, type ImportResult, type PlanImpact } from '../api'
@@ -44,6 +45,7 @@ export function CreateFestival({ token, flash, onCreated, onCancel }: { token: s
   const [f, setF] = useState({ name: '', slug: '', location: '', startDate: '', days: '3' })
   const [slugTouched, setSlugTouched] = useState(false)
   const [busy, setBusy] = useState(false)
+  useAdminForm('Neues Festival', f, busy)
   const autoSlug = f.name
     .toLowerCase()
     .replace(/ä/g, 'ae').replace(/ö/g, 'oe').replace(/ü/g, 'ue').replace(/ß/g, 'ss')
@@ -123,6 +125,7 @@ export function CreateFestival({ token, flash, onCreated, onCancel }: { token: s
 
 /** Steps 2–4 for an existing draft (resumable). */
 export function SetupWizard({ token, flash, slug, reload }: { token: string; flash: Flash; slug: string; reload: () => Promise<void> }) {
+  const { leave } = useAdminEditing()
   const [step, setStepRaw] = useState(() => Math.max(2, setupStep(slug)))
   const setStep = (n: number) => {
     saveStep(slug, n)
@@ -136,10 +139,10 @@ export function SetupWizard({ token, flash, slug, reload }: { token: string; fla
         <>
           <ImportPanel token={token} flash={flash} slug={slug} reload={reload} />
           <div className="row" style={{ gap: 8, marginTop: 16 }}>
-            <button className="btn ghost" onClick={() => setStep(2)}>
+            <button className="btn ghost" onClick={() => leave(() => setStep(2))}>
               Zurück
             </button>
-            <button className="btn primary" disabled={!ACTS.length} onClick={() => setStep(4)}>
+            <button className="btn primary" disabled={!ACTS.length} onClick={() => leave(() => setStep(4))}>
               Weiter{ACTS.length ? ` (${ACTS.length} Acts)` : ''}
             </button>
           </div>
@@ -148,7 +151,7 @@ export function SetupWizard({ token, flash, slug, reload }: { token: string; fla
       {step === 4 && (
         <>
           <Settings token={token} flash={flash} slug={slug} reload={reload} />
-          <button className="btn ghost" style={{ marginTop: 12 }} onClick={() => setStep(3)}>
+          <button className="btn ghost" style={{ marginTop: 12 }} onClick={() => leave(() => setStep(3))}>
             Zurück zum Timetable
           </button>
         </>
@@ -161,6 +164,7 @@ export function StagesEditor({ token, flash, slug, reload, onDone }: { token: st
   const admin = useMemo(() => adminApi(token), [token])
   const [rows, setRows] = useState(() => (STAGES.length ? STAGES.map((s) => ({ id: s.id as string | undefined, name: s.name, color: s.color })) : [{ id: undefined, name: '', color: PALETTE[0] }]))
   const [busy, setBusy] = useState(false)
+  useAdminForm('Bühnen', rows, busy)
   const valid = rows.length > 0 && rows.every((r) => r.name.trim()) && new Set(rows.map((r) => r.name.trim().toLowerCase())).size === rows.length
   return (
     <form
@@ -249,6 +253,8 @@ export function ImportPanel({ token, flash, slug, reload }: { token: string; fla
   const [mode, setMode] = useState<'merge' | 'replace'>('merge')
   const [check, setCheck] = useState<ImportResult | null>(null)
   const [busy, setBusy] = useState(false)
+  const { canLeave } = useAdminEditing()
+  useAdminDraft('Timetable-Import', !!parsed || !!paste, busy)
   const [snapshots, setSnapshots] = useState<{ id: string; createdAt: number; note: string }[]>([])
   const fileRef = useRef<HTMLInputElement>(null)
   const days = DAYS.map((d) => ({ idx: d.idx, date: d.date, label: d.label }))
@@ -261,12 +267,13 @@ export function ImportPanel({ token, flash, slug, reload }: { token: string; fla
   const runCheck = async (p: ParseResult, m = mode) => {
     setCheck(null)
     if (!p.rows.length) return
+    setBusy(true)
     try {
       setCheck(await admin.importTimetable(slug, { mode: m, dryRun: true, rows: p.rows }))
     } catch (e) {
       if (e instanceof ApiError && e.data && typeof e.data === 'object' && 'summary' in e.data) setCheck(e.data as ImportResult)
       else flash('err', errText(e))
-    }
+    } finally { setBusy(false) }
   }
   const take = async (p: ParseResult, source: string) => {
     setParsed({ ...p, source })
@@ -292,9 +299,12 @@ export function ImportPanel({ token, flash, slug, reload }: { token: string; fla
             const file = e.target.files?.[0]
             if (!file) return
             setBusy(true)
-            await take(await parseFile(file, days), file.name)
-            setBusy(false)
-            e.target.value = ''
+            setParsed(null); setCheck(null)
+            try {
+              await take(await parseFile(file, days), file.name)
+            } catch (error) {
+              flash('err', errText(error))
+            } finally { setBusy(false); e.target.value = '' }
           }}
         />
         <button className="btn secondary" onClick={() => fileRef.current?.click()} disabled={busy}>
@@ -302,7 +312,7 @@ export function ImportPanel({ token, flash, slug, reload }: { token: string; fla
         </button>
         <span className="small faint">oder Tabelle unten einfügen</span>
       </div>
-      <textarea className="field" style={{ height: 110, fontFamily: 'ui-monospace, monospace', fontSize: 13 }} aria-label="Timetable als CSV einfügen" placeholder={'Act;Bühne;Tag;Beginn;Ende\nMorgentau;Wiese;1;20:00;21:00'} value={paste} onChange={(e) => setPaste(e.target.value)} />
+      <textarea className="field" style={{ height: 110, fontFamily: 'ui-monospace, monospace', fontSize: 13 }} aria-label="Timetable als CSV einfügen" placeholder={'Act;Bühne;Tag;Beginn;Ende\nMorgentau;Wiese;1;20:00;21:00'} value={paste} onChange={(e) => { setPaste(e.target.value); setParsed(null); setCheck(null) }} />
       <button className="btn secondary sm" style={{ marginTop: 8 }} disabled={!paste.trim() || busy} onClick={() => take(parseTable(parseCsv(paste), days), 'Einfügen')}>
         Eingefügten Text prüfen
       </button>
@@ -427,14 +437,16 @@ export function ImportPanel({ token, flash, slug, reload }: { token: string; fla
                 <button
                   className="btn ghost sm"
                   onClick={async () => {
+                    if (!canLeave()) return
                     if (!confirm('Timetable auf diesen Stand zurücksetzen? Danach importierte Acts gehen verloren.')) return
+                    setBusy(true)
                     try {
                       const r = await admin.restoreSnapshot(slug, s.id)
                       await reload()
                       flash('ok', `${r.restored} Acts wiederhergestellt`)
                     } catch (e) {
                       flash('err', errText(e))
-                    }
+                    } finally { setBusy(false) }
                   }}
                 >
                   <RotateCcw size={15} /> Wiederherstellen
@@ -465,6 +477,7 @@ export function Settings({ token, flash, slug, reload }: { token: string; flash:
   const [checks, setChecks] = useState<Readiness[] | null>(null)
   const [confirmed, setConfirmed] = useState<string[]>([])
   const [previewed, setPreviewed] = useState(false)
+  useAdminDraft('Freigabebestätigungen', confirmed.length > 0, busy)
   const check = useCallback(() => admin.readiness(slug).then((r) => setChecks(r.checks), (e) => flash('err', errText(e))), [admin, slug, flash])
   useEffect(() => {
     check()
@@ -564,6 +577,7 @@ export function Settings({ token, flash, slug, reload }: { token: string; flash:
 function TimeZone({ admin, slug, flash, reload }: { admin: ReturnType<typeof adminApi>; slug: string; flash: Flash; reload: () => Promise<void> }) {
   const [tz, setTz] = useState(FESTIVAL.timezone)
   const [busy, setBusy] = useState(false)
+  useAdminForm('Zeitzone', tz, busy)
   return (
     <form
       className="row"

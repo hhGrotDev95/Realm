@@ -1,9 +1,11 @@
 import { AnimatePresence, m as motion } from 'framer-motion'
 import { Check, Layers, LocateFixed, Search, X, MapPin, TriangleAlert, Users, Satellite, Minus, Plus } from 'lucide-react'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { FESTIVAL, on, POIS, stageById, walkMinutes, type Poi, type PoiCat } from '../data'
+import { FESTIVAL, on, POIS, stageById, type Poi, type PoiCat } from '../data'
 import { useApp } from '../store'
-import { CAT_ICON } from './mapIcons'
+import { CAT_ICON, poiIcon, pinInk } from './mapIcons'
+import { mapIssues, walkingRoute } from '../map/plan'
+import { MapTiles, MapAttribution, PlanGeometry, pointList, useMapTiles } from '../map/MapLayers'
 import { Ground, MAP_H as H, MAP_W as W } from './MapGround'
 import { AppBar } from '../App'
 import { t } from '../i18n'
@@ -15,13 +17,15 @@ const CATS: { id: PoiCat; label: string }[] = [
   { id: 'food', label: t('Food') },
   { id: 'medical', label: t('Medical') },
   { id: 'bar', label: t('Bars') },
+  { id: 'info', label: t('Stände & Service') },
+  { id: 'entrance', label: t('Eingänge') },
 ]
 
 type View = { x: number; y: number; k: number }
 
 export function MapScreen() {
   const { crew } = useApp()
-  const { here, openSheet, focusPoi, setFocusPoi, shareLocation, myPins, updates, votes, sheet, set, toast, requireIdentity } = useApp()
+  const { here, myPlace, openSheet, focusPoi, setFocusPoi, shareLocation, myPins, updates, votes, sheet, set, toast, requireIdentity } = useApp()
   const wrap = useRef<HTMLDivElement>(null)
   const topRef = useRef<HTMLDivElement>(null)
   const fabsRef = useRef<HTMLDivElement>(null)
@@ -32,6 +36,7 @@ export function MapScreen() {
   const [layersOpen, setLayersOpen] = useState(false)
   const [layers, setLayers] = useState({ friends: true, reports: true, pins: true, satellite: false })
   const [route, setRoute] = useState<string | null>(null)
+  const tiles = useMapTiles()
   const pointers = useRef(new Map<number, { x: number; y: number }>())
   const last = useRef<{ x: number; y: number; d?: number } | null>(null)
   const moved = useRef(0)
@@ -168,6 +173,9 @@ export function MapScreen() {
   }
 
   const routePoi = route ? POIS.find((p) => p.id === route) : null
+  const routePath = useMemo(() => route && myPlace ? walkingRoute(FESTIVAL.mapPlan, POIS, myPlace, route) : null, [route, myPlace, FESTIVAL.mapPlan])
+  const pathsReviewed = useMemo(() => !!FESTIVAL.mapPlan?.verified && mapIssues(FESTIVAL.mapPlan, POIS).length === 0, [FESTIVAL.mapPlan])
+  const tileViewport = { x: -view.x / view.k, y: -view.y / view.k, width: (wrap.current?.clientWidth ?? W) / view.k, height: (wrap.current?.clientHeight ?? H) / view.k }
   const reports = updates.filter((u) => u.poi && u.source !== 'official' && votes[u.id] !== 'fixed')
   const inv = 1 / view.k
   const selectedPoi = sheet?.kind === 'poi' ? sheet.id : null
@@ -187,17 +195,22 @@ export function MapScreen() {
             transition: animate ? 'transform .45s cubic-bezier(.22,1,.36,1)' : undefined,
           }}
         >
-          <Ground satellite={layers.satellite} siteMap={FESTIVAL.siteMap} />
-          {routePoi && here && (
+          <Ground satellite={layers.satellite} siteMap={tiles.enabled ? null : FESTIVAL.siteMap} plain={!!FESTIVAL.mapPlan?.geo || !!FESTIVAL.mapPlan?.boundary.length} />
+          {FESTIVAL.mapPlan && <svg width={W} height={H} style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
+            {tiles.enabled && FESTIVAL.mapPlan.geo && <MapTiles geo={FESTIVAL.mapPlan.geo} viewport={tileViewport} scale={view.k} onError={tiles.fail} />}
+            <PlanGeometry plan={FESTIVAL.mapPlan} showPaths={pathsReviewed} />
+          </svg>}
+          {routePoi && here && routePath && (
             <svg width={W} height={H} style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
-              {/* a straight direction, not a path: the plan does not know walkable ways or closures */}
+              {/* Only the explicitly reviewed graph; no nearest-point or straight-line fallback. */}
               <motion.path
-                d={`M${here.x},${here.y} L${routePoi.x},${routePoi.y}`}
+                data-testid="walking-route"
+                d={'M' + pointList(routePath.points).replaceAll(' ', ' L')}
                 fill="none"
                 stroke="var(--brand)"
                 strokeWidth={6 * Math.max(1, inv * 0.6)}
                 strokeLinecap="round"
-                strokeDasharray="2 14"
+                strokeDasharray="none"
                 initial={{ pathLength: 0 }}
                 animate={{ pathLength: 1 }}
                 transition={{ duration: 0.8 }}
@@ -255,6 +268,7 @@ export function MapScreen() {
         </div>
       </div>
 
+      {tiles.enabled && <div className="visitor-map-attribution"><MapAttribution failed={tiles.failed} /></div>}
       <AppBar floating />
       <div ref={topRef} className="map-overlay-top" style={{ top: 58 }}>
         <div className="map-search">
@@ -270,7 +284,7 @@ export function MapScreen() {
           {results.length > 0 && (
             <motion.div initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className="card" style={{ padding: 6, background: 'rgba(23,23,29,.96)', backdropFilter: 'blur(16px)' }}>
               {results.map((p) => {
-                const I = CAT_ICON[p.cat]
+                const I = poiIcon(p)
                 return (
                   <button key={p.id} className="tile" style={{ background: 'none', padding: 10 }} onClick={() => select(p)}>
                     <span className="tile-icon" style={{ width: 34, height: 34 }}>
@@ -279,7 +293,7 @@ export function MapScreen() {
                     <span className="grow">
                       <span style={{ fontWeight: 600 }}>{p.name}</span>
                       <span className="tiny faint" style={{ display: 'block' }}>
-                        {here ? `${t('ca. {n} Min.', { n: walkMinutes(here.x, here.y, p.x, p.y) })} · ` : ''}
+
                         {p.detail}
                       </span>
                     </span>
@@ -308,7 +322,7 @@ export function MapScreen() {
           <motion.div className="route-banner" initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 30, opacity: 0 }}>
             <span className="grow">
               <span style={{ display: 'block', fontSize: 17 }}>{t('Richtung {place}', { place: routePoi.name })}</span>
-              <span style={{ fontSize: 13, opacity: 0.8 }}>{t('ca. {n} Min. Luftlinie · folge Wegen und Schildern', { n: walkMinutes(here.x, here.y, routePoi.x, routePoi.y) })}</span>
+              <span style={{ fontSize: 13, opacity: 0.8 }}>{routePath ? t('ca. {n} Min. · {m} m über eingezeichnete Wege. Beschilderung beachten.', { n: routePath.minutes, m: routePath.meters }) : t('Für diese Strecke ist kein durchgängiger Weg freigegeben. Bitte folge der Beschilderung vor Ort.')}</span>
             </span>
             <button className="icon-btn" style={{ color: 'var(--brand-ink)' }} onClick={() => setRoute(null)} aria-label={t('Route beenden')}>
               <X size={20} />
@@ -334,13 +348,14 @@ export function MapScreen() {
                   ] as const
                 )
                   // the satellite look only exists for the built-in illustration
-                  .filter(([k]) => k !== 'satellite' || !FESTIVAL.siteMap)
+                  .filter(([k]) => k !== 'satellite' || !FESTIVAL.siteMap && !FESTIVAL.mapPlan?.geo)
                   .map(([k, label, I]) => (
                   <button key={k} onClick={() => setLayers((l) => ({ ...l, [k]: !l[k] }))} aria-pressed={layers[k]}>
                     <I size={18} className="faint" /> {label}
                     {layers[k] && <Check size={18} className="chk" />}
                   </button>
                 ))}
+                {FESTIVAL.mapPlan?.geo && <button onClick={() => tiles.enable(!tiles.enabled)} aria-pressed={tiles.enabled}><Layers size={18} /> {tiles.enabled ? t('Kartenunterlage ausblenden') : t('OpenStreetMap laden')}{tiles.enabled && <Check size={18} />}</button>}
               </motion.div>
             )}
           </AnimatePresence>
@@ -371,7 +386,7 @@ const COMPACT_K = 0.5
 const MIN_K = 0.25
 
 function Marker({ p, inv, selected, compact, onClick }: { p: Poi; inv: number; selected: boolean; compact: boolean; onClick: () => void }) {
-  const I = CAT_ICON[p.cat]
+  const I = poiIcon(p)
   const stage = p.cat === 'stage' ? stageById[p.id.replace('stage-', '') as keyof typeof stageById] : null
   const closed = p.status === 'closed'
   return (
@@ -388,8 +403,8 @@ function Marker({ p, inv, selected, compact, onClick }: { p: Poi; inv: number; s
           height: stage ? undefined : 32,
           justifyContent: 'center',
           borderRadius: stage ? 99 : 11,
-          background: stage ? '#111116' : closed ? '#2a2a34' : '#f4f3f8',
-          color: stage ? '#fff' : closed ? '#7d7c8a' : '#111',
+          background: stage ? '#111116' : closed ? '#2a2a34' : FESTIVAL.mapPlan?.styles[p.id]?.color ?? '#f4f3f8',
+          color: stage ? '#fff' : closed ? '#b9b8c2' : pinInk(FESTIVAL.mapPlan?.styles[p.id]?.color ?? '#f4f3f8'),
           boxShadow: selected ? '0 0 0 3px var(--brand), 0 8px 24px rgba(0,0,0,.5)' : stage ? `0 0 0 1.5px ${stage.color}, 0 8px 24px rgba(0,0,0,.45)` : '0 0 0 2px #0d0f12, 0 4px 14px rgba(0,0,0,.4)',
           whiteSpace: 'nowrap',
           fontSize: 13,
@@ -398,7 +413,7 @@ function Marker({ p, inv, selected, compact, onClick }: { p: Poi; inv: number; s
       >
         {stage ? (
           <>
-            <span style={{ width: 22, height: 22, borderRadius: 99, background: stage.color, color: '#111', display: 'grid', placeItems: 'center' }}>
+            <span style={{ width: 22, height: 22, borderRadius: 99, background: FESTIVAL.mapPlan?.styles[p.id]?.color ?? stage.color, color: pinInk(FESTIVAL.mapPlan?.styles[p.id]?.color ?? stage.color), display: 'grid', placeItems: 'center' }}>
               <I size={12} strokeWidth={2.6} />
             </span>
             {(!compact || selected) && stage.name}

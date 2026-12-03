@@ -1,25 +1,14 @@
-import { ImageUp, MapPin, Plus, Trash2, X } from 'lucide-react'
+import { ImageUp, Plus, Minus, Trash2, X, Undo2, Redo2 } from 'lucide-react'
 import { useMemo, useRef, useState } from 'react'
 import { adminApi } from '../api'
 import { FESTIVAL, POIS, STAGES, type Poi, type PoiCat } from '../data'
-import { Ground, MAP_H, MAP_W } from '../screens/MapGround'
-import { CAT_ICON } from '../screens/mapIcons'
-
+import { Ground } from '../screens/MapGround'
+import { poiIcon, pinInk } from '../screens/mapIcons'
+import { useAdminForm } from './Editing'
+import { emptyPlan, mapIssues, parseMapPlan, walkingRoute, MAP_W, MAP_H, POI_ICONS, type Point, type MapPlan, type GeoAnchor, type PoiIcon } from '../map/plan'
+import { FULL_MAP, MapTiles, MapAttribution, PlanGeometry, pointList, useMapTiles, type MapViewport } from '../map/MapLayers'
 type Flash = (k: 'ok' | 'err', t: string) => void
-type Pin = { x: number; y: number }
-const errText = (e: unknown) => (e instanceof Error ? e.message : 'Fehler')
-
-export const CAT_LABEL: Record<Exclude<PoiCat, 'stage'>, string> = {
-  water: 'Wasser',
-  wc: 'WC',
-  food: 'Essen',
-  bar: 'Bar',
-  medical: 'Sanitäter',
-  entrance: 'Eingang',
-  camping: 'Camping',
-  info: 'Info',
-  shuttle: 'Shuttle',
-}
+const errText = (e: unknown) => e instanceof Error ? e.message : 'Fehler'
 const SITE_MAP_MAX = 900_000
 const clamp = (v: number, max: number) => Math.round(Math.min(max, Math.max(0, v)))
 
@@ -48,259 +37,144 @@ async function readSiteMap(file: File): Promise<string> {
   throw new Error('Geländeplan ist auch komprimiert zu groß')
 }
 
-/**
- * Map editor: upload the site plan, drag stages and points into place, add points with a
- * click on the map. Arrow keys move the selected pin (Shift = larger steps).
- */
+type EditorState = { siteMap: string | null; stages: Record<string, Point>; pois: Poi[]; plan: MapPlan }
+type Mode = 'select' | 'poi' | 'boundary' | 'wall' | 'way'
+const ICON_LABEL: Record<PoiIcon, string> = { default: 'Nach Kategorie', food: 'Essensstand', bar: 'Getränkestand', coffee: 'Kaffee', merch: 'Merchandise', cloakroom: 'Garderobe', charging: 'Ladestation', parking: 'Parkplatz', accessible: 'Barrierefreier Service', water: 'Trinkwasser', wc: 'WC', medical: 'Sanität', info: 'Information', entrance: 'Eingang', camping: 'Camping', shuttle: 'Shuttle' }
+const CAT_LABEL: Record<Exclude<PoiCat, 'stage'>, string> = { water: 'Wasser', wc: 'WC', food: 'Essen', bar: 'Bar', medical: 'Sanität', entrance: 'Eingang', camping: 'Camping', info: 'Info / Stand', shuttle: 'Shuttle' }
+const nextId = (prefix: string, ids: string[]) => { let n = 1; while (ids.includes(prefix + n)) n++; return prefix + n }
+
 export function MapEditor({ token, flash, slug, reload }: { token: string; flash: Flash; slug: string; reload: () => Promise<void> }) {
   const admin = useMemo(() => adminApi(token), [token])
-  const [siteMap, setSiteMap] = useState<string | null>(FESTIVAL.siteMap)
-  const [stages, setStages] = useState<Record<string, Pin>>(() => Object.fromEntries(STAGES.map((s) => [s.id, { x: s.x, y: s.y }])))
-  const [pois, setPois] = useState<Poi[]>(() => POIS.filter((p) => p.cat !== 'stage').map((p) => ({ ...p })))
-  const [sel, setSel] = useState<string | null>(null)
-  const [dirty, setDirty] = useState(false)
-  const [busy, setBusy] = useState(false)
-  const svg = useRef<SVGSVGElement>(null)
-  const fileRef = useRef<HTMLInputElement>(null)
-  const drag = useRef<{ id: string; moved: boolean } | null>(null)
-
-  const toMap = (e: { clientX: number; clientY: number }): Pin => {
-    const r = svg.current!.getBoundingClientRect()
-    return { x: clamp(((e.clientX - r.left) / r.width) * MAP_W, MAP_W), y: clamp(((e.clientY - r.top) / r.height) * MAP_H, MAP_H) }
+  const [history, setHistory] = useState<{ past: EditorState[]; present: EditorState; future: EditorState[] }>(() => ({ past: [], future: [], present: { siteMap: FESTIVAL.siteMap, stages: Object.fromEntries(STAGES.map(s => [s.id, { x: s.x, y: s.y }])), pois: POIS.filter(p => p.cat !== 'stage').map(p => ({ ...p })), plan: structuredClone(FESTIVAL.mapPlan ?? emptyPlan()) } }))
+  const data = history.present, plan = data.plan
+  const [mode, setMode] = useState<Mode>('select'), [selected, select] = useState<string | null>(null)
+  const [lastNode, setLastNode] = useState<string | null>(null), [activeWall, setActiveWall] = useState<number | null>(null)
+  const [busy, setBusy] = useState(false), [filter, setFilter] = useState('')
+  const [viewport, setViewport] = useState<MapViewport>(FULL_MAP)
+  const [from, setFrom] = useState(''), [to, setTo] = useState('')
+  const [coordinateInput, setCoordinateInput] = useState('')
+  const geoValues = (geo: GeoAnchor | null) => ({ lat: geo ? String(geo.lat) : '', lng: geo ? String(geo.lng) : '', width: String(geo?.widthMeters ?? 1000) })
+  const [geoInput, setGeoInput] = useState(() => geoValues(plan.geo))
+  const geoPending = JSON.stringify(geoInput) !== JSON.stringify(geoValues(plan.geo))
+  const form = useAdminForm('Karte', { data, geoInput, coordinateInput }, busy)
+  const dirty = JSON.stringify(data) !== JSON.stringify({ siteMap: FESTIVAL.siteMap, stages: Object.fromEntries(STAGES.map(s => [s.id, { x: s.x, y: s.y }])), pois: POIS.filter(p => p.cat !== 'stage'), plan: FESTIVAL.mapPlan ?? emptyPlan() })
+  const tiles = useMapTiles(), svg = useRef<SVGSVGElement>(null), fileRef = useRef<HTMLInputElement>(null)
+  const startedOnPin = useRef(false)
+  const drag = useRef<{ id: string; moved: boolean; last: Point } | null>(null)
+  const points = useMemo(() => [...data.pois, ...STAGES.map(s => ({ ...s, ...data.stages[s.id], id: 'stage-' + s.id, cat: 'stage' as const, detail: s.vibe }))], [data.pois, data.stages])
+  const issues = useMemo(() => mapIssues(plan, points), [plan, points])
+  const preview = useMemo(() => walkingRoute(plan, points, from, to, true), [plan, points, from, to])
+  const selectedPoi = points.find(p => p.id === selected)
+  const selectedNode = plan.nodes.find(n => 'node:' + n.id === selected)
+  const update = (fn: (value: EditorState) => EditorState, record = true, geometry = true) => setHistory(h => { const next = fn(h.present); return { past: record ? [...h.past, h.present].slice(-30) : h.past, present: geometry ? { ...next, plan: { ...next.plan, verified: false } } : next, future: [] } })
+  const changePlan = (fn: (p: MapPlan) => MapPlan, geometry = true) => update(d => ({ ...d, plan: fn(d.plan) }), true, geometry)
+  const changeMode = (next: Mode) => { drag.current = null; setMode(next); select(null); setLastNode(null); setActiveWall(null) }
+  const position = (id: string): Point | undefined => {
+    if (id.startsWith('node:')) return plan.nodes.find(n => n.id === id.slice(5))
+    if (id.startsWith('boundary:')) return plan.boundary[Number(id.slice(9))]
+    if (id.startsWith('wall:')) { const [, w, i] = id.split(':').map(Number); return plan.barriers[w]?.[i] }
+    return points.find(p => p.id === id)
   }
-  const pos = (id: string): Pin | undefined => (id.startsWith('stage:') ? stages[id.slice(6)] : pois.find((p) => p.id === id))
-  const move = (id: string, p: Pin) => {
-    setDirty(true)
-    if (id.startsWith('stage:')) setStages((s) => ({ ...s, [id.slice(6)]: p }))
-    else setPois((list) => list.map((x) => (x.id === id ? { ...x, ...p } : x)))
+  const move = (id: string, p: Point, record = true) => update(d => {
+    if (id.startsWith('node:')) return { ...d, plan: { ...d.plan, nodes: d.plan.nodes.map(n => n.id === id.slice(5) ? { ...n, ...p } : n) } }
+    if (id.startsWith('boundary:')) return { ...d, plan: { ...d.plan, boundary: d.plan.boundary.map((v, i) => i === Number(id.slice(9)) ? p : v) } }
+    if (id.startsWith('wall:')) { const [, w, i] = id.split(':').map(Number); return { ...d, plan: { ...d.plan, barriers: d.plan.barriers.map((wall, j) => j === w ? wall.map((v, k) => k === i ? p : v) : wall) } } }
+    if (id.startsWith('stage-')) return { ...d, stages: { ...d.stages, [id.slice(6)]: p } }
+    return { ...d, pois: d.pois.map(poi => poi.id === id ? { ...poi, ...p } : poi) }
+  }, record)
+  const toMap = (e: { clientX: number; clientY: number }): Point => {
+    const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.current!.getScreenCTM()!.inverse())
+    return { x: clamp(p.x, MAP_W), y: clamp(p.y, MAP_H) }
   }
-  const patch = (id: string, change: Partial<Poi>) => {
-    setDirty(true)
-    setPois((list) => list.map((x) => (x.id === id ? { ...x, ...change } : x)))
+  const addPoi = (p: Point) => { const id = nextId('p', data.pois.map(p => p.id)); update(d => ({ ...d, pois: [...d.pois, { id, ...p, name: 'Neuer Stand', cat: 'info', detail: '', important: true }] })); select(id) }
+  const connect = (node: string) => {
+    if (lastNode && node !== lastNode && !plan.edges.some(e => [e.from, e.to].includes(node) && [e.from, e.to].includes(lastNode))) changePlan(p => ({ ...p, edges: [...p.edges, { from: lastNode, to: node, blocked: false }] }))
+    setLastNode(node); select('node:' + node)
   }
-  const add = (p: Pin) => {
-    let n = pois.length + 1
-    while (pois.some((x) => x.id === `p${n}`)) n++
-    const poi: Poi = { id: `p${n}`, cat: 'info', name: 'Neuer Punkt', detail: '', x: p.x, y: p.y }
-    setPois((list) => [...list, poi])
-    setSel(poi.id)
-    setDirty(true)
+  const addAt = (p: Point) => {
+    if (mode === 'poi') addPoi(p)
+    else if (mode === 'boundary') { changePlan(v => ({ ...v, boundary: [...v.boundary, p] })); select('boundary:' + plan.boundary.length) }
+    else if (mode === 'wall') {
+      const idx = activeWall ?? plan.barriers.length
+      changePlan(v => ({ ...v, barriers: activeWall === null ? [...v.barriers, [p]] : v.barriers.map((wall, i) => i === idx ? [...wall, p] : wall) }))
+      setActiveWall(idx); select(`wall:${idx}:${plan.barriers[idx]?.length ?? 0}`)
+    } else if (mode === 'way') {
+      const id = nextId('w', plan.nodes.map(n => n.id))
+      changePlan(v => ({ ...v, nodes: [...v.nodes, { id, ...p }], edges: lastNode ? [...v.edges, { from: lastNode, to: id, blocked: false }] : v.edges }))
+      setLastNode(id); select('node:' + id)
+    } else select(null)
   }
-  const selected = sel && !sel.startsWith('stage:') ? pois.find((p) => p.id === sel) : undefined
-  const selectedStage = sel?.startsWith('stage:') ? STAGES.find((s) => s.id === sel.slice(6)) : undefined
-  const invalid = pois.find((p) => !p.name.trim())
-
-  const save = async () => {
-    setBusy(true)
-    try {
-      await admin.saveMap(slug, {
-        siteMap: siteMap === FESTIVAL.siteMap ? undefined : siteMap,
-        stages: Object.entries(stages).map(([id, p]) => ({ id, ...p })),
-        pois: pois.map(({ confirmedMin: _c, ...p }) => ({ ...p, name: p.name.trim(), detail: p.detail.trim() })),
-      })
-      setDirty(false)
-      flash('ok', 'Karte gespeichert')
-      await reload()
-    } catch (e) {
-      flash('err', errText(e))
-    }
-    setBusy(false)
-  }
-
-  const pinProps = (id: string, label: string) => ({
-    tabIndex: 0,
-    role: 'button',
-    'aria-label': `${label} – mit Pfeiltasten verschieben`,
-    'aria-pressed': sel === id,
-    onPointerDown: (e: React.PointerEvent) => {
-      e.stopPropagation()
-      ;(e.currentTarget as Element).setPointerCapture(e.pointerId)
-      drag.current = { id, moved: false }
-      setSel(id)
-    },
-    onKeyDown: (e: React.KeyboardEvent) => {
-      const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]
-      const p = pos(id)
-      if (!d || !p) return
-      e.preventDefault()
-      const step = e.shiftKey ? 25 : 5
-      move(id, { x: clamp(p.x + d[0] * step, MAP_W), y: clamp(p.y + d[1] * step, MAP_H) })
-    },
-    onFocus: () => setSel(id),
-  })
-
-  return (
-    <div className="admin-grid map-editor">
-      <div className="card">
-        <div className="row" style={{ gap: 8, marginBottom: 10, flexWrap: 'wrap' }}>
-          <h2 className="admin-h grow" style={{ margin: 0 }}>
-            Geländekarte
-          </h2>
-          <input
-            ref={fileRef}
-            type="file"
-            accept="image/png,image/jpeg,image/webp"
-            hidden
-            onChange={async (e) => {
-              const f = e.target.files?.[0]
-              e.target.value = ''
-              if (!f) return
-              try {
-                setSiteMap(await readSiteMap(f))
-                setDirty(true)
-              } catch (err) {
-                flash('err', errText(err))
-              }
-            }}
-          />
-          <button type="button" className="btn secondary sm" onClick={() => fileRef.current?.click()}>
-            <ImageUp size={16} /> {siteMap ? 'Plan ersetzen' : 'Geländeplan hochladen'}
-          </button>
-          {siteMap && (
-            <button
-              type="button"
-              className="btn ghost sm"
-              onClick={() => {
-                setSiteMap(null)
-                setDirty(true)
-              }}
-            >
-              <X size={16} /> Plan entfernen
-            </button>
-          )}
+  const patchPoi = (id: string, patch: Partial<Poi>) => update(d => ({ ...d, pois: d.pois.map(p => p.id === id ? { ...p, ...patch } : p) }))
+  const pinProps = (id: string, label: string) => ({ tabIndex: 0, role: 'button', 'aria-label': `${label} – mit Pfeiltasten verschieben`, 'aria-pressed': selected === id,
+    onPointerDown: (e: React.PointerEvent) => { e.stopPropagation(); startedOnPin.current = true; if (mode === 'way' && id.startsWith('node:')) { drag.current = null; connect(id.slice(5)); return } e.currentTarget.setPointerCapture(e.pointerId); drag.current = { id, moved: false, last: position(id)! }; select(id) },
+    onClick: (e: React.MouseEvent) => e.stopPropagation(),
+    onKeyDown: (e: React.KeyboardEvent) => { if (e.key === 'Enter' && mode === 'way' && id.startsWith('node:')) { e.preventDefault(); connect(id.slice(5)); return } const delta = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; const p = position(id); if (!delta || !p) return; e.preventDefault(); const step = e.shiftKey ? 25 : 5; move(id, { x: clamp(p.x + delta[0] * step, MAP_W), y: clamp(p.y + delta[1] * step, MAP_H) }) }, onFocus: () => select(id) })
+  const zoom = (factor: number) => setViewport(v => { const width = Math.max(200, Math.min(MAP_W, v.width * factor)), height = width * MAP_H / MAP_W; return { width, height, x: Math.max(0, Math.min(MAP_W - width, v.x + (v.width - width) / 2)), y: Math.max(0, Math.min(MAP_H - height, v.y + (v.height - height) / 2)) } })
+  const pan = (x: number, y: number) => setViewport(v => ({ ...v, x: Math.max(0, Math.min(MAP_W - v.width, v.x + x * v.width / 3)), y: Math.max(0, Math.min(MAP_H - v.height, v.y + y * v.height / 3)) }))
+  const undo = (redo = false) => { drag.current = null; const next = redo ? history.future[0] : history.past.at(-1); if (!next) return; setGeoInput(geoValues(next.plan.geo)); setCoordinateInput(''); setHistory(h => redo ? { past: [...h.past, h.present], present: next, future: h.future.slice(1) } : { past: h.past.slice(0, -1), present: next, future: [h.present, ...h.future] }); select(null); setLastNode(null); setActiveWall(null) }
+  const save = async () => { setBusy(true); try { parseMapPlan(plan); await admin.saveMap(slug, { siteMap: data.siteMap === FESTIVAL.siteMap ? undefined : data.siteMap, mapPlan: plan, stages: Object.entries(data.stages).map(([id, p]) => ({ id, ...p })), pois: data.pois.map(({ confirmedMin: _c, ...p }) => ({ ...p, name: p.name.trim(), detail: p.detail.trim() })) }); form.saved(); await reload(); flash('ok', 'Karte gespeichert') } catch (e) { flash('err', errText(e)) } finally { setBusy(false) } }
+  const applyGeo = () => { try { const geo = { lat: Number(geoInput.lat), lng: Number(geoInput.lng), widthMeters: Number(geoInput.width) }; if (!geoInput.lat.trim() || !geoInput.lng.trim()) throw new Error('Breiten- und Längengrad fehlen'); parseMapPlan({ ...plan, geo }); changePlan(p => ({ ...p, geo })); setGeoInput(geoValues(geo)); setCoordinateInput(''); tiles.enable(true) } catch (e) { flash('err', errText(e)) } }
+  return <div className="map-workbench">
+    <section className="card map-workbench-header">
+      <div className="row" style={{ gap: 12, flexWrap: 'wrap' }}><div className="grow"><h2 className="admin-h">Geländekarte · {FESTIVAL.name}</h2><p className="small muted">Standort festlegen, Gelände umranden, begehbare Wege verbinden und Orte anschließen.</p></div><span className={`tag ${plan.verified ? 'ok' : ''}`}>{plan.verified ? 'Wege freigegeben' : 'Wege im Entwurf'}</span></div>
+      <div className="map-editor-toolbar" role="group" aria-label="Kartenwerkzeuge">{([['select', 'Auswählen / Verschieben'], ['poi', 'Ort setzen'], ['boundary', 'Gelände umranden'], ['wall', 'Wand / Sperre zeichnen'], ['way', 'Wegpunkte verbinden']] as const).map(([id, label]) => <button key={id} className={`btn sm ${mode === id ? 'primary' : 'secondary'}`} aria-pressed={mode === id} onClick={() => changeMode(id)}>{label}</button>)}</div>
+      <div className="row" style={{ gap: 8, flexWrap: 'wrap', marginTop: 10 }}><button className="btn ghost sm" disabled={!history.past.length} onClick={() => undo()}><Undo2 size={16} /> Rückgängig</button><button className="btn ghost sm" disabled={!history.future.length} onClick={() => undo(true)}><Redo2 size={16} /> Wiederholen</button>{(mode === 'way' || mode === 'wall') && <button className="btn secondary sm" onClick={() => { setLastNode(null); setActiveWall(null) }}>Neue Linie beginnen</button>}<span className="small muted">{mode === 'way' ? 'Punkte nacheinander anklicken. Vorhandene Wegpunkte schließen eine Verbindung.' : mode === 'boundary' ? 'Eckpunkte nacheinander setzen. Der letzte verbindet sich mit dem ersten.' : mode === 'wall' ? 'Wände und Sperren als Linien einzeichnen; offene Wege dürfen sie nicht berühren.' : mode === 'poi' ? 'Auf die Karte klicken, um einen Stand oder Servicepunkt zu setzen.' : 'Punkte auswählen und ziehen. Pfeiltasten verschieben, Umschalt vergrößert den Schritt.'}</span></div>
+    </section>
+    <div className="map-workbench-grid">
+      <section className="card map-editor-surface">
+        <div className="row" style={{ gap: 8, flexWrap: 'wrap', marginBottom: 10 }}>
+          <button className="btn secondary sm" disabled={!plan.geo} onClick={() => tiles.enable(!tiles.enabled)}>{tiles.enabled ? 'Kartenunterlage ausblenden' : 'OpenStreetMap laden'}</button>
+          <button className="btn ghost sm" onClick={() => fileRef.current?.click()}><ImageUp size={16} /> {data.siteMap ? 'Plan ersetzen' : 'Geländeplan hochladen'}</button>
+          {data.siteMap && <button className="btn ghost sm" onClick={() => update(d => ({ ...d, siteMap: null }))}><X size={16} /> Plan entfernen</button>}
+          <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={async e => { const file = e.target.files?.[0]; e.target.value = ''; if (!file) return; setBusy(true); try { const image = await readSiteMap(file); update(d => ({ ...d, siteMap: image })); tiles.enable(false) } catch (error) { flash('err', errText(error)) } finally { setBusy(false) } }} />
         </div>
-        <p className="small muted" style={{ marginTop: 0 }}>
-          Punkte ziehen zum Verschieben, auf eine freie Stelle klicken für einen neuen Punkt.
-        </p>
-        <svg
-          ref={svg}
-          className="map-editor-canvas"
-          viewBox={`0 0 ${MAP_W} ${MAP_H}`}
-          onPointerMove={(e) => {
-            if (!drag.current) return
-            drag.current.moved = true
-            move(drag.current.id, toMap(e))
-          }}
-          onPointerUp={() => (drag.current = null)}
-          onPointerCancel={() => (drag.current = null)}
-          onClick={(e) => {
-            if (e.target === e.currentTarget || (e.target as Element).closest('[data-ground]')) add(toMap(e))
-          }}
-          aria-label="Karte bearbeiten"
-        >
-          <g data-ground>
-            <Ground satellite={false} siteMap={siteMap} />
-          </g>
-          {STAGES.map((s) => {
-            const p = stages[s.id]
-            const id = 'stage:' + s.id
-            return (
-              <g key={id} transform={`translate(${p.x} ${p.y})`} className={'ed-pin' + (sel === id ? ' on' : '')} {...pinProps(id, `Bühne ${s.name}`)}>
-                <circle r="20" fill={s.color} stroke="#0d0f12" strokeWidth="4" />
-                <text y="44" textAnchor="middle" className="ed-label">
-                  {s.name}
-                </text>
-              </g>
-            )
-          })}
-          {pois.map((p) => {
-            const I = CAT_ICON[p.cat] ?? MapPin
-            return (
-              <g key={p.id} transform={`translate(${p.x} ${p.y})`} className={'ed-pin' + (sel === p.id ? ' on' : '')} {...pinProps(p.id, p.name || 'Punkt ohne Namen')}>
-                <circle r="16" fill="#e9ecf1" stroke="#0d0f12" strokeWidth="4" />
-                <I x={-9} y={-9} width={18} height={18} color="#111" />
-              </g>
-            )
-          })}
+        <svg ref={svg} className="map-editor-canvas" viewBox={`${viewport.x} ${viewport.y} ${viewport.width} ${viewport.height}`} aria-label="Karte bearbeiten"
+          onPointerDown={() => { startedOnPin.current = false }}
+          onPointerMove={e => { if (!(e.buttons & 1)) { drag.current = null; return } const current = drag.current; if (!current) return; const point = toMap(e); if (point.x === current.last.x && point.y === current.last.y) return; const first = !current.moved; current.moved = true; current.last = point; move(current.id, point, first) }} onPointerUp={() => { drag.current = null }} onPointerCancel={() => { drag.current = null }}
+          onClick={e => { if (!startedOnPin.current && (e.target === e.currentTarget || (e.target as Element).closest('[data-ground]'))) addAt(toMap(e)) }}>
+          <g data-ground><Ground satellite={false} siteMap={tiles.enabled ? null : data.siteMap} plain={!!plan.geo || plan.boundary.length > 0} />{tiles.enabled && plan.geo && <MapTiles geo={plan.geo} viewport={viewport} scale={800 / viewport.width} onError={tiles.fail} />}</g>
+          <PlanGeometry plan={plan} />
+          {plan.access.map(access => { const p = points.find(p => p.id === access.poi), n = plan.nodes.find(n => n.id === access.node); return p && n ? <line key={access.poi} x1={p.x} y1={p.y} x2={n.x} y2={n.y} stroke="#facc15" strokeWidth="3" strokeDasharray="5 5" pointerEvents="none" /> : null })}
+          {preview && <polyline data-testid="route-preview" points={pointList(preview.points)} fill="none" stroke="#fff" strokeWidth="8" pointerEvents="none" />}
+          {points.map(p => { const I = poiIcon(p, plan), style = plan.styles[p.id], color = style?.color ?? (p.cat === 'stage' ? STAGES.find(s => 'stage-' + s.id === p.id)?.color : '#a78bfa'); return <g key={p.id} transform={`translate(${p.x} ${p.y})`} className={'ed-pin' + (selected === p.id ? ' on' : '')} {...pinProps(p.id, p.cat === 'stage' ? 'Bühne ' + p.name : p.name)}><circle r="18" fill={color} stroke="#111827" strokeWidth="3" /><I x={-10} y={-10} width={20} height={20} color={pinInk(color ?? '#a78bfa')} /><text y="37" textAnchor="middle" className="ed-label">{p.name}</text></g> })}
+          {plan.nodes.map(n => <g key={n.id} transform={`translate(${n.x} ${n.y})`} className={'ed-pin' + (selected === 'node:' + n.id ? ' on' : '')} {...pinProps('node:' + n.id, 'Wegpunkt ' + n.id)}><circle r="22" fill="transparent" /><circle r="10" fill={lastNode === n.id ? '#facc15' : '#2dd4bf'} stroke="#111827" strokeWidth="3" /><text y="-17" className="ed-label">{n.id}</text></g>)}
+          {mode === 'boundary' && plan.boundary.map((p, i) => <g key={i} transform={`translate(${p.x} ${p.y})`} className="ed-pin" {...pinProps('boundary:' + i, 'Geländeecke ' + (i + 1))}><rect x={-8} y={-8} width={16} height={16} fill="#c4b5fd" /></g>)}
+          {mode === 'wall' && plan.barriers.flatMap((wall, w) => wall.map((p, i) => <g key={`${w}:${i}`} transform={`translate(${p.x} ${p.y})`} className="ed-pin" {...pinProps(`wall:${w}:${i}`, `Wand ${w + 1}, Punkt ${i + 1}`)}><rect x={-7} y={-7} width={14} height={14} fill="#fb7185" /></g>))}
         </svg>
-      </div>
-
-      <div className="card">
-        {selectedStage && (
-          <>
-            <h2 className="admin-h">Bühne {selectedStage.name}</h2>
-            <p className="small muted">
-              Position {stages[selectedStage.id].x} / {stages[selectedStage.id].y}. Name und Farbe änderst du unter „Bühnen“.
-            </p>
-          </>
-        )}
-        {selected && (
-          <>
-            <h2 className="admin-h">Punkt bearbeiten</h2>
-            <label className="admin-field">
-              <span>Name</span>
-              <input className="field" value={selected.name} maxLength={40} onChange={(e) => patch(selected.id, { name: e.target.value })} />
-            </label>
-            <div className="admin-row">
-              <label className="admin-field">
-                <span>Kategorie</span>
-                <select className="field" value={selected.cat} onChange={(e) => patch(selected.id, { cat: e.target.value as PoiCat })}>
-                  {Object.entries(CAT_LABEL).map(([k, l]) => (
-                    <option key={k} value={k}>
-                      {l}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className="admin-field">
-                <span>Status</span>
-                <select className="field" value={selected.status ?? ''} onChange={(e) => patch(selected.id, { status: (e.target.value || undefined) as Poi['status'] })}>
-                  <option value="">ohne</option>
-                  <option value="open">offen</option>
-                  <option value="busy">voll</option>
-                  <option value="closed">geschlossen</option>
-                </select>
-              </label>
-            </div>
-            <label className="admin-field">
-              <span>Beschreibung</span>
-              <input className="field" value={selected.detail} maxLength={80} onChange={(e) => patch(selected.id, { detail: e.target.value })} />
-            </label>
-            <label className="row small" style={{ gap: 8, marginBottom: 12 }}>
-              <input type="checkbox" checked={!!selected.important} onChange={(e) => patch(selected.id, { important: e.target.checked })} />
-              Wichtig (auch herausgezoomt sichtbar)
-            </label>
-            <button
-              type="button"
-              className="btn ghost sm"
-              onClick={() => {
-                setPois((list) => list.filter((x) => x.id !== selected.id))
-                setSel(null)
-                setDirty(true)
-              }}
-            >
-              <Trash2 size={16} /> Punkt löschen
-            </button>
-          </>
-        )}
-        {!sel && (
-          <>
-            <h2 className="admin-h">Punkte</h2>
-            <p className="small muted">
-              {STAGES.length} Bühnen · {pois.length} Punkte. Wähle einen Punkt auf der Karte aus oder setze einen neuen.
-            </p>
-            <button type="button" className="btn secondary sm" onClick={() => add({ x: MAP_W / 2, y: MAP_H / 2 })}>
-              <Plus size={16} /> Punkt in der Mitte setzen
-            </button>
-          </>
-        )}
-        <hr className="admin-sep" />
-        {invalid && (
-          <p className="small" role="alert" style={{ color: 'var(--crit)' }}>
-            Jeder Punkt braucht einen Namen.
-          </p>
-        )}
-        <div className="row" style={{ gap: 8 }}>
-          {sel && (
-            <button type="button" className="btn ghost" onClick={() => setSel(null)}>
-              Auswahl aufheben
-            </button>
-          )}
-          <button type="button" className="btn primary grow" disabled={!dirty || busy || !!invalid} onClick={save}>
-            {busy ? 'Speichere …' : dirty ? 'Karte speichern' : 'Gespeichert'}
-          </button>
-        </div>
-      </div>
+        {tiles.enabled && <MapAttribution failed={tiles.failed} />}
+        <div className="map-editor-toolbar" style={{ marginTop: 10 }}><button className="btn secondary sm" aria-label="Karte vergrößern" onClick={() => zoom(.7)}><Plus size={16} /></button><button className="btn secondary sm" aria-label="Karte verkleinern" onClick={() => zoom(1.4)}><Minus size={16} /></button>{([[-1, 0, 'Nach links'], [1, 0, 'Nach rechts'], [0, -1, 'Nach oben'], [0, 1, 'Nach unten']] as const).map(([x, y, label]) => <button key={label} className="btn ghost sm" onClick={() => pan(x, y)}>{label}</button>)}<button className="btn ghost sm" onClick={() => setViewport(FULL_MAP)}>Ganzes Gelände</button></div>
+        <p className="tiny muted">Lila: Gelände · Rot: Wände/Sperren · Türkis: Wege · Gelb gestrichelt: Zugang zum Ort. Kartenunterlagen werden nur online geladen. Eingezeichnete Geometrie bleibt im Festivaldokument.</p>
+      </section>
+      <aside className="stack" style={{ gap: 14 }}>
+        <section className="card"><h3 className="admin-h">Festivalposition</h3><p className="small muted">Koordinaten des Geländemittelpunkts festlegen. Der Kartenausschnitt bestimmt den Maßstab. Bestehende Punkte danach auf der echten Karte prüfen.</p>
+          <label className="admin-field"><span>Koordinaten oder Kartenlink</span><input className="field" value={coordinateInput} placeholder="50.1234, 14.5678" onChange={e => setCoordinateInput(e.target.value)} /></label>
+          <button className="btn ghost sm" onClick={() => { const m = coordinateInput.match(/(?:@|map=\d+\/)?(-?\d+(?:\.\d+)?)\s*[,/]\s*(-?\d+(?:\.\d+)?)/); if (!m) return flash('err', 'Bitte Koordinaten oder einen vollständigen Link mit Koordinaten einfügen'); setGeoInput(g => ({ ...g, lat: m[1], lng: m[2] })); setCoordinateInput('') }}>Koordinaten auslesen</button>
+          <div className="admin-row"><label className="admin-field"><span>Breitengrad</span><input className="field" inputMode="decimal" value={geoInput.lat} onChange={e => setGeoInput({ ...geoInput, lat: e.target.value })} /></label><label className="admin-field"><span>Längengrad</span><input className="field" inputMode="decimal" value={geoInput.lng} onChange={e => setGeoInput({ ...geoInput, lng: e.target.value })} /></label></div>
+          <label className="admin-field"><span>Breite des Kartenausschnitts (m)</span><input className="field" type="number" min="100" max="10000" value={geoInput.width} onChange={e => setGeoInput({ ...geoInput, width: e.target.value })} /></label><button className="btn secondary" onClick={applyGeo}>Standort übernehmen</button>
+        </section>
+        <section className="card"><h3 className="admin-h">{selectedPoi ? selectedPoi.name : selectedNode ? 'Wegpunkt ' + selectedNode.id : 'Auswahl'}</h3>
+          {selectedPoi && <>
+            {selectedPoi.cat !== 'stage' && <><label className="admin-field"><span>Name</span><input className="field" maxLength={40} value={selectedPoi.name} onChange={e => patchPoi(selectedPoi.id, { name: e.target.value })} /></label><label className="admin-field"><span>Kategorie</span><select aria-label="Kategorie" className="field" value={selectedPoi.cat} onChange={e => patchPoi(selectedPoi.id, { cat: e.target.value as PoiCat })}>{Object.entries(CAT_LABEL).map(([id, label]) => <option key={id} value={id}>{label}</option>)}</select></label><label className="admin-field"><span>Beschreibung</span><input className="field" maxLength={80} value={selectedPoi.detail} onChange={e => patchPoi(selectedPoi.id, { detail: e.target.value })} /></label><label className="admin-field"><span>Status</span><select aria-label="Status" className="field" value={selectedPoi.status ?? ''} onChange={e => patchPoi(selectedPoi.id, { status: (e.target.value || undefined) as Poi['status'] })}><option value="">Ohne</option><option value="open">Offen</option><option value="busy">Voll</option><option value="closed">Geschlossen</option></select></label><label className="row small"><input type="checkbox" checked={!!selectedPoi.important} onChange={e => patchPoi(selectedPoi.id, { important: e.target.checked })} /> Auch in der Übersicht zeigen</label></>}
+            <div className="admin-row"><label className="admin-field"><span>Symbol</span><select aria-label="Symbol" className="field" value={plan.styles[selectedPoi.id]?.icon ?? 'default'} onChange={e => changePlan(p => ({ ...p, styles: { ...p.styles, [selectedPoi.id]: { color: p.styles[selectedPoi.id]?.color ?? '#a78bfa', icon: e.target.value as PoiIcon } } }), false)}>{POI_ICONS.map(id => <option key={id} value={id}>{ICON_LABEL[id]}</option>)}</select></label><label className="admin-field"><span>Farbe</span><input className="field" type="color" value={plan.styles[selectedPoi.id]?.color ?? '#a78bfa'} onChange={e => changePlan(p => ({ ...p, styles: { ...p.styles, [selectedPoi.id]: { icon: p.styles[selectedPoi.id]?.icon ?? 'default', color: e.target.value } } }), false)} /></label></div>
+            <label className="admin-field"><span>Zugang über Wegpunkt</span><select aria-label="Zugang über Wegpunkt" className="field" value={plan.access.find(a => a.poi === selectedPoi.id)?.node ?? ''} onChange={e => { const node = e.target.value; changePlan(p => ({ ...p, access: [...p.access.filter(a => a.poi !== selectedPoi.id), ...(node ? [{ poi: selectedPoi.id, node }] : [])] })) }}><option value="">Noch nicht verbunden</option>{plan.nodes.map(n => <option key={n.id} value={n.id}>{n.id}</option>)}</select></label><p className="tiny muted">Der gelbe Zugang muss ebenfalls frei begehbar sein. Es gibt keine automatische Verbindung zum nächstgelegenen Weg.</p>
+            {selectedPoi.cat !== 'stage' && <button className="btn ghost sm" onClick={() => { update(d => ({ ...d, pois: d.pois.filter(p => p.id !== selectedPoi.id), plan: { ...d.plan, access: d.plan.access.filter(a => a.poi !== selectedPoi.id), styles: Object.fromEntries(Object.entries(d.plan.styles).filter(([id]) => id !== selectedPoi.id)) } })); select(null) }}><Trash2 size={16} /> Ort löschen</button>}
+          </>}
+          {selectedNode && <><p className="small muted">Verbindungen dieses Wegpunkts:</p>{plan.edges.map((edge, i) => [edge.from, edge.to].includes(selectedNode.id) ? <div className="map-edge-row" key={i}><span>{edge.from} ↔ {edge.to}</span><button className="btn ghost sm" aria-label={`${edge.from} nach ${edge.to}: ${edge.blocked ? 'Weg öffnen' : 'Weg sperren'}`} onClick={() => changePlan(p => ({ ...p, edges: p.edges.map((e, j) => i === j ? { ...e, blocked: !e.blocked } : e) }))}>{edge.blocked ? 'Öffnen' : 'Sperren'}</button><button className="btn ghost sm" aria-label={`${edge.from} nach ${edge.to}: Verbindung löschen`} onClick={() => changePlan(p => ({ ...p, edges: p.edges.filter((_, j) => i !== j) }))}><Trash2 size={14} /></button></div> : null)}<button className="btn ghost sm" onClick={() => { changePlan(p => ({ ...p, nodes: p.nodes.filter(n => n.id !== selectedNode.id), edges: p.edges.filter(e => e.from !== selectedNode.id && e.to !== selectedNode.id), access: p.access.filter(a => a.node !== selectedNode.id) })); select(null); setLastNode(null) }}>Wegpunkt löschen</button></>}
+          {selected?.startsWith('boundary:') && <button className="btn ghost sm" onClick={() => { changePlan(p => ({ ...p, boundary: p.boundary.filter((_, i) => i !== Number(selected.slice(9))) })); select(null) }}>Geländeecke entfernen</button>}
+          {selected?.startsWith('wall:') && <button className="btn ghost sm" onClick={() => { const index = Number(selected.split(':')[1]); changePlan(p => ({ ...p, barriers: p.barriers.filter((_, i) => i !== index) })); select(null); setActiveWall(null) }}>Wand / Sperre entfernen</button>}
+          {!selected && <p className="small muted">Ort, Ecke oder Wegpunkt auf der Karte auswählen. Name und Farbe der Bühnen stehen zusätzlich unter „Bühnen“.</p>}
+          {selected && position(selected) && <div className="admin-row">{(['x', 'y'] as const).map(axis => <label className="admin-field" key={axis}><span>Position {axis.toUpperCase()}</span><input className="field" type="number" min="0" max={axis === 'x' ? MAP_W : MAP_H} value={position(selected)![axis]} onChange={e => move(selected, { ...position(selected)!, [axis]: clamp(Number(e.target.value), axis === 'x' ? MAP_W : MAP_H) })} /></label>)}</div>}
+        </section>
+        <section className="card"><h3 className="admin-h">Orte und Stände ({points.length})</h3><label className="admin-field"><span>Ort suchen</span><input className="field" value={filter} onChange={e => setFilter(e.target.value)} /></label><div className="map-place-list">{points.filter(p => p.name.toLowerCase().includes(filter.toLowerCase())).map(p => { const I = poiIcon(p, plan); return <button key={p.id} className="list-item" onClick={() => { select(p.id); setMode('select') }}><I size={18} /><span className="grow">{p.name}</span><span className="tiny muted">{plan.access.some(a => a.poi === p.id) ? 'Verbunden' : 'Ohne Zugang'}</span></button> })}</div><button className="btn secondary sm" onClick={() => addPoi({ x: MAP_W / 2, y: MAP_H / 2 })}><Plus size={16} /> Punkt in der Mitte setzen</button></section>
+      </aside>
     </div>
-  )
+    <section className="card"><h3 className="admin-h">Wege prüfen und freigeben</h3><div className="admin-row">{([['Startort', from, setFrom], ['Zielort', to, setTo]] as const).map(([label, value, set]) => <label className="admin-field" key={label}><span>{label}</span><select aria-label={label} className="field" value={value} onChange={e => set(e.target.value)}><option value="">Ort auswählen</option>{points.map(p => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>)}</div>
+      {from && to && <p role="status">{preview ? `Testweg: ${preview.meters} m · ungefähr ${preview.minutes} Min.` : 'Kein durchgängiger geprüfter Weg zwischen diesen Orten.'}</p>}
+      {issues.length > 0 && <div className="map-review-issues"><strong>Vor einer Wegefreigabe offen:</strong><ul>{issues.map(issue => <li key={issue}>{issue}</li>)}</ul><p className="small">Du kannst die Karte als Entwurf speichern und später weiterbearbeiten.</p></div>}
+      <label className="row small" style={{ gap: 10, margin: '14px 0' }}><input type="checkbox" checked={plan.verified} disabled={issues.length > 0 && !plan.verified} onChange={e => changePlan(p => ({ ...p, verified: e.target.checked }), false)} /> Gelände, Zugänge und offene Wege vor Ort oder anhand eines freigegebenen Plans geprüft.</label>
+      <p className="small muted">Die Kartenunterlage kennt nicht alle Zäune, Hallenwände oder temporären Sperren. Prüfe jede eingezeichnete Verbindung. Änderungen am Gelände oder den Wegen setzen die Freigabe zurück.</p>
+      {geoPending && <p role="status" className="small">Die geänderten Koordinaten zuerst mit „Standort übernehmen“ anwenden.</p>}
+      <button className="btn primary" disabled={!dirty || busy || geoPending || !!coordinateInput || data.pois.some(p => !p.name.trim()) || (plan.verified && !!issues.length)} onClick={save}>{busy ? 'Speichere …' : dirty ? 'Karte speichern' : 'Gespeichert'}</button>
+    </section>
+  </div>
 }

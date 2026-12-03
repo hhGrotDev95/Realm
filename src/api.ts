@@ -1,3 +1,4 @@
+import type { MapPlan } from './map/plan'
 // Thin client for the Realm API (worker/). Without VITE_API_URL the app runs in demo mode.
 import type { FestivalBundle, Poi, TimetableChange } from './data'
 import { solve } from './pow'
@@ -355,7 +356,7 @@ export const adminApi = (adminToken: string) => {
     deleteFaq: (slug: string, id: string) => req<void>('DELETE', `/api/admin/festivals/${slug}/faq/${id}`),
     setModules: (slug: string, modules: Record<string, boolean>) => req<Record<string, boolean>>('PUT', `/api/admin/festivals/${slug}/modules`, modules),
     setTheme: (slug: string, theme: { brand?: string; font?: string; logo?: string }) => req<Record<string, string>>('PUT', `/api/admin/festivals/${slug}/theme`, theme),
-    saveMap: (slug: string, m: { siteMap?: string | null; stages?: { id: string; x: number; y: number }[]; pois?: Poi[] }) => req<{ stages: number; pois: number }>('PUT', `/api/admin/festivals/${slug}/map`, m),
+    saveMap: (slug: string, m: { siteMap?: string | null; mapPlan?: MapPlan | null; stages?: { id: string; x: number; y: number }[]; pois?: Poi[] }) => req<{ stages: number; pois: number }>('PUT', `/api/admin/festivals/${slug}/map`, m),
     chat: (slug: string, kind: 'festival' | 'crew' = 'festival') => req<{ id: string; kind: 'festival' | 'crew'; reasons: ModerationFlag[]; name: string; text: string; at: number; flags: number; hidden: boolean; restored: boolean }[]>('GET', `/api/admin/festivals/${slug}/chat?kind=${kind}`),
     deleteChat: (slug: string, id: string, reason: string, kind: 'festival' | 'crew' = 'festival') => req<void>('DELETE', `/api/admin/festivals/${slug}/chat/${id}?kind=${kind}`, { reason }),
     restoreChat: (slug: string, id: string, reason: string, kind: 'festival' | 'crew' = 'festival') => req<void>('POST', `/api/admin/festivals/${slug}/chat/${id}/restore?kind=${kind}`, { reason }),

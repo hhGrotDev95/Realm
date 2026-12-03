@@ -2,13 +2,13 @@ import { STAGES } from '../data'
 import { t } from '../i18n'
 
 /** Map units: pins, routes and the editor all use this coordinate space. */
-export const MAP_W = 1000
-export const MAP_H = 940
+import { MAP_W, MAP_H } from '../map/plan'
+export { MAP_W, MAP_H } from '../map/plan'
 const W = MAP_W
 const H = MAP_H
 
 /** The map's base layer: the uploaded site plan, or the built-in illustration. */
-export function Ground({ satellite, siteMap }: { satellite: boolean; siteMap?: string | null }) {
+export function Ground({ satellite, siteMap, plain = false }: { satellite: boolean; siteMap?: string | null; plain?: boolean }) {
   if (siteMap)
     return (
       <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{ position: 'absolute', inset: 0 }} aria-hidden>
@@ -16,6 +16,10 @@ export function Ground({ satellite, siteMap }: { satellite: boolean; siteMap?: s
         <image href={siteMap} width={W} height={H} preserveAspectRatio="xMidYMid meet" />
       </svg>
     )
+  if (plain) return <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} aria-hidden>
+    <rect width={W} height={H} fill="#171b23" />
+    <g stroke="#303746" strokeWidth="1">{Array.from({ length: 20 }, (_, i) => <g key={i}><line x1={i * 50} x2={i * 50} y1={0} y2={H} /><line x1={0} x2={W} y1={i * 50} y2={i * 50} /></g>)}</g>
+  </svg>
   const grass = satellite ? '#1b2a1a' : '#14171c'
   const field = satellite ? '#243620' : '#191d23'
   const path = satellite ? '#4a4535' : '#262b33'

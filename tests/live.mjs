@@ -632,7 +632,7 @@ try {
     await lea.locator('.sheet').getByRole('heading', { name: 'Wo bist du gerade?' }).waitFor()
     await lea.locator('.sheet').getByRole('button', { name: 'Food Court' }).click()
     await lea.locator('.route-banner').getByText('Richtung Red Bull Bar').waitFor()
-    await lea.locator('.route-banner').getByText(/Luftlinie · folge Wegen und Schildern/).waitFor()
+    await lea.locator('.route-banner').getByText(/kein durchgängiger Weg freigegeben/).waitFor()
     await lea.locator('.me-dot').waitFor()
     await lea.getByRole('button', { name: 'Route beenden' }).click()
     // the medical tent: emergency number and staff, no pseudo-precise way
@@ -684,6 +684,7 @@ try {
     await org.getByLabel('Festival').locator('option', { hasText: 'Realm Open Air' }).waitFor({ state: 'attached' })
     const options = await org.getByLabel('Festival').locator('option').allInnerTexts()
     if (options.length !== 1 || !options[0].startsWith('Realm Open Air')) throw new Error('organizer sees other festivals: ' + options.join(', '))
+    await org.getByRole('tab', { name: 'Meldungen', exact: true }).click()
     await org.getByPlaceholder('z. B. Gewitterwarnung ab 22:30').fill('Shuttle fährt ab 23 Uhr alle 5 Min.')
     // the place field says whether the app will link the announcement to a map point (backlog l)
     const place = org.getByLabel('Ort (optional)')
@@ -770,7 +771,13 @@ try {
       const r = await fetch(`${API}/api/me/plan`, { method: 'PUT', headers: H(g.token), body: JSON.stringify({ acts: [ruby] }) })
       if (!r.ok) throw new Error('plan not saved: ' + r.status)
     }
-    await org.getByRole('tab', { name: /Live-Änderungen/ }).click()
+    // The earlier new-announcement draft still exists: leaving it now needs explicit consent.
+    const discardDraft = org.waitForEvent('dialog', { timeout: 10000 })
+    const switchToTimetable = org.getByRole('tab', { name: /Live-Änderungen/ }).click()
+    const warning = await discardDraft
+    if (!warning.message().includes('Ungespeicherte Änderungen')) throw new Error('missing draft warning')
+    await warning.accept()
+    await switchToTimetable
     await org.getByRole('button', { name: 'Freitag' }).click()
     await org.locator('.list-item', { hasText: quiet.artist }).click()
     const reach = org.getByTestId('plan-reach')
@@ -1102,6 +1109,7 @@ try {
     await org.getByLabel('Bühne Wiese – mit Pfeiltasten verschieben').waitFor() // stages are on the map from the start
     await org.locator('input[type=file][accept^="image/png"]').setInputFiles({ name: 'plan.png', mimeType: 'image/png', buffer: png })
     await org.getByRole('button', { name: 'Plan entfernen' }).waitFor()
+    await org.getByRole('button', { name: 'Ort setzen', exact: true }).click()
     const canvas = await org.getByLabel('Karte bearbeiten').boundingBox()
     await org.mouse.click(canvas.x + canvas.width * 0.8, canvas.y + canvas.height * 0.2)
     await org.getByLabel('Name', { exact: true }).fill('Schließfächer')

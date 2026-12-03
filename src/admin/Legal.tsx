@@ -1,3 +1,4 @@
+import { useAdminForm } from './Editing'
 import { Scale } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { adminApi } from '../api'
@@ -10,21 +11,24 @@ const errText = (e: unknown) => (e instanceof Error ? e.message : 'Fehler')
  * Legal notice, privacy information and minimum age (Welle 7). The texts are the operators' responsibility –
  * the console stores and shows them; going live needs an imprint and privacy information (festival or platform).
  */
-export function LegalEditor({ token, flash, slug, reload }: { token: string; flash: Flash; slug: string; reload: () => Promise<void> }) {
+export function LegalEditor({ token, flash, slug, reload }: { token: string; flash: Flash; slug: string; reload: (preserveEditor?: boolean) => Promise<void> }) {
   const admin = useMemo(() => adminApi(token), [token])
   const [imprint, setImprint] = useState(FESTIVAL.legal.imprint ?? '')
   const [privacy, setPrivacy] = useState(FESTIVAL.legal.privacy ?? '')
   const [minAge, setMinAge] = useState(FESTIVAL.legal.minAge)
   const [platform, setPlatform] = useState<{ imprint: string; privacy: string } | null>(null)
   const [busy, setBusy] = useState(false)
+  const festivalForm = useAdminForm('Festival-Rechtstexte', { imprint, privacy, minAge }, busy)
+  const platformForm = useAdminForm('Plattform-Rechtstexte', platform ?? { imprint: FESTIVAL.legal.platform.imprint ?? '', privacy: FESTIVAL.legal.platform.privacy ?? '' })
   useEffect(() => {
     admin.me().then((m) => m.role === 'platform' && setPlatform({ imprint: FESTIVAL.legal.platform.imprint ?? '', privacy: FESTIVAL.legal.platform.privacy ?? '' }), () => {})
   }, [admin])
-  const save = async (fn: () => Promise<unknown>, ok: string) => {
+  const save = async (fn: () => Promise<unknown>, ok: string, saved: () => void) => {
     setBusy(true)
     try {
       await fn()
-      await reload()
+      saved()
+      await reload(true)
       flash('ok', ok)
     } catch (e) {
       flash('err', errText(e))
@@ -53,7 +57,7 @@ export function LegalEditor({ token, flash, slug, reload }: { token: string; fla
           <input className="field" type="number" min={0} max={21} value={minAge} onChange={(e) => setMinAge(Number(e.target.value))} />
         </label>
         <p className="tiny faint">Besucher:innen bestätigen beim ersten Namen, dass sie mindestens so alt sind (0 = kein Hinweis). Das ist ein Hinweis, keine Altersprüfung.</p>
-        <button className="btn primary" disabled={busy} onClick={() => save(() => admin.setLegal(slug, { imprint: imprint.trim() || null, privacy: privacy.trim() || null, minAge }), 'Rechtstexte gespeichert')}>
+        <button className="btn primary" disabled={busy} onClick={() => save(() => admin.setLegal(slug, { imprint: imprint.trim() || null, privacy: privacy.trim() || null, minAge }), 'Rechtstexte gespeichert', festivalForm.saved)}>
           Speichern
         </button>
       </section>
@@ -62,7 +66,7 @@ export function LegalEditor({ token, flash, slug, reload }: { token: string; fla
           <h2 className="admin-h">Plattform (für alle Festivals)</h2>
           {area('Impressum der Plattform', platform.imprint, (v) => setPlatform({ ...platform, imprint: v }), 'Betreiber der Plattform …')}
           {area('Datenschutzhinweise der Plattform', platform.privacy, (v) => setPlatform({ ...platform, privacy: v }), 'Hosting, Auftragsverarbeitung, Speicherdauer …')}
-          <button className="btn secondary" disabled={busy} onClick={() => save(() => admin.setPlatformLegal({ imprint: platform.imprint.trim() || null, privacy: platform.privacy.trim() || null }), 'Plattform-Texte gespeichert')}>
+          <button className="btn secondary" disabled={busy} onClick={() => save(() => admin.setPlatformLegal({ imprint: platform.imprint.trim() || null, privacy: platform.privacy.trim() || null }), 'Plattform-Texte gespeichert', platformForm.saved)}>
             Plattform-Texte speichern
           </button>
         </section>

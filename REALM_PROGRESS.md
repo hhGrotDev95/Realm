@@ -1041,3 +1041,123 @@ Am 03.12.2026 01:15:03 Europe/Berlin lieferten drei separate Apple-CDN-Abrufe an
 **Nächster Schritt:** iPhone online lassen und den Notizen-Nordlicht-Link nach 03:05 am 03.12.2026 oder später am Morgen erneut antippen. Der im iPhone-Eintrag gespeicherte nächste Prüfzeitpunkt garantiert keine Ausführung oder erfolgreiche Aktivierung. Profildaten und Outbox erhalten; weitere Schritte nach dem Ergebnis wählen.
 
 **Statuspflege:** Aktualisierte Handoff-Dokumente für den offenen PR #63 auf `codex/realm-invitation-handoff`; kein App-Code, Build oder Deploy geändert. `npm run build:owner`, `npm run test:owner` (15 Tests) und `git diff --check` bestanden.
+
+## Admin-Bedienung und sichere Bearbeitungsabläufe (03.12.2026, Codex)
+
+- **Auftrag und Isolation:** Eigenständiges Admin-Bedienpaket in einer neuen
+  Arbeitskopie auf `codex/realm-admin-editing`, Basis `origin/main` `728f8f2d`.
+  Die bestehende iPhone-Arbeitskopie, Signierung, TestFlight, Backend und
+  Staging-Daten wurden nicht verändert. Kein Merge oder Deploy dieses Pakets.
+- **Ergebnis:** Übersicht mit vorhandenen Datenprüfungen und Audit-Vorgängen;
+  zentrale Entwurfsanzeige und Verwerfbestätigung bei Navigation, Festival- und
+  Datensatzwechseln sowie Abmelden; Browser-Unload-Warnung. Laufende Schreib- und
+  Importprüfvorgänge sperren Eingaben und Navigation. Fehler erhalten Texte;
+  auch bei einer inzwischen entfernten Meldung bleibt der Entwurf zum Kopieren.
+  Teilweises Speichern der Rechtstexte erhält den jeweils anderen Entwurf.
+  Importtextänderungen verlangen eine erneute Prüfung. Keine neue API oder Migration.
+- **Prüfstand vor PR-Veröffentlichung:** Web-Typprüfung und Build sowie die gesamte
+  `test:import`-Kette bestanden. Zehn neue Admin-Browserszenarien in lokalem Chrome
+  bestanden, einschließlich 320 px und ohne schwere/kritische axe-Befunde.
+  Alle 18 bestehenden Smoke-Szenarien bestanden auf eigenem Port. Owner-Build,
+  alle 15 Owner-Tests und `git diff --check` bestanden. Der umfassende
+  lokale Live-Lauf wurde nach Anpassung an die bewusste Entwurfsbestätigung neu
+  gestartet; sein vollständiges Ergebnis und Firefox/WebKit bleiben bis zum
+  Abschluss der aktuellen Läufe offen. CI enthält die neue Suite in drei Engines.
+- **Review und Grenzen:** Integrationsreview durch den Hauptagenten. In dieser
+  Seitenkonversation sind Subagenten ausgeschlossen; kein unabhängiger Agentenreview
+  behauptet. Keine dauerhafte Entwurfssicherung, keine Wiederanmeldung im offenen
+  Editor und kein Mehrbenutzer-Versionsabgleich. Ein unbekanntes Schreibergebnis
+  nach Netzabbruch wird nicht automatisch wiederholt. Browser-Unload-Schutz ist
+  keine Absicherung gegen mobile Prozessbeendigung.
+- **Status und Übernahme:** Quellpaket wird als separater PR-Entwurf bereitgestellt.
+  Gemeinsame Status-/Übergabedokumente bei der späteren Integration mit den offenen
+  Dokumentationsnachträgen #62/#63 abgleichen, ohne deren iPhone-/Deploybefunde zu
+  überschreiben. Releaseplan und 3/17 Freigabepunkte bleiben unverändert. Keine
+  Betreiberentscheidung erforderlich für diese lokale Umsetzung. Nach erfolgreicher
+  CI und Review folgt die bewusste Übernahme; Details und nächste Teilpakete in
+  [ADMIN_EDITING.md](docs/ADMIN_EDITING.md).
+
+## Festivalposition und Wegeplanung im Adminportal (03.12.2026, Codex)
+
+- **Auftrag und Isolation:** Standort, Kartenunterlage, Geländeumriss, Sperren,
+  verbundene Wegpunkte und Stand-Symbole; Besucher-GPS ausdrücklich zurückgestellt.
+  Eigene Arbeitskopie realm-admin, Branch codex/realm-admin-map auf dem
+  ungemergten Admin-Paket PR #64 (b0d905b7), Ausgangs-main 728f8f2d.
+  iPhone-Arbeitskopie, Signierung, TestFlight und Staging wurden nicht verändert.
+- **Ergebnis:** OpenStreetMap nach bewusster Aktivierung, Koordinaten-/Kartenlink-
+  Eingabe und Maßstab; Polygonumriss, Wände/Sperren, explizite Wegverbindungen und
+  Ortszugänge, Sperren einzelner Verbindungen, 16 Symboloptionen mit Farben,
+  Zoom/Verschieben, Suchliste, numerische/Tastaturpositionierung und Undo/Redo.
+  Entwurfsspeicherung und bewusste Wegefreigabe. Ein Wegpunkt-Klick kann nach einer
+  Neuzeichnung kein zusätzliches Hintergrundelement mehr erzeugen.
+- **Daten und Sicherheit:** Additive Migration 0022, optionales versioniertes
+  mapPlan; gleiche bestehende Pin-Koordinaten und Kategorien. Schema-/Mengenprüfung
+  auch für Entwürfe. Freigaben nur mit vollständigen Orts-/Bühnenpositionen in
+  derselben atomaren Schreiboperation. Offene Segmente und Ortszugänge dürfen keine
+  Sperre berühren und das Gelände auch bei konkaven Umrissen nicht verlassen.
+  Die Besucherkarten-Anbindung zeigt nur geprüfte Netze; fehlende Verbindungen
+  ergeben einen Hinweis statt einer Luftlinienroute. Ältere Karten-Schreibvorgänge,
+  Bühnenpflege, Import und Wiederherstellung entziehen die Freigabe.
+- **Lokale Prüfungen:** Web-/Worker-Typprüfung und Build bestanden; vollständige
+  Unit-/Import-/Native-Mock-/Sitzungskette bestanden. Neue Geometrie- und
+  Kacheltests prüfen Mauerumwege, gesperrte/getrennte Netze, Ortszugänge, konkave
+  Grenzen, Schema und geografische Ausrichtung. 46 API-Tests und Migration über
+  vier alte plus 18 neue Migrationen bestanden, Altdaten erhalten. Zehn vorhandene
+  Admin-Fälle und zwei neue vollständige Kartenabläufe bestanden, einschließlich
+  Speicherausfall, erneutes Laden, Undo/Redo, Kartenladefehler, Tastatur und 320 px
+  ohne schwere/kritische axe-Befunde. 18 Smoke-Szenarien und alle 30 Live-Szenarien bestanden. Owner-Build und 15
+  Owner-Tests bestanden. PR-CI 46999201113 bestätigt die Admin-/Kartenfälle in
+  Chromium, Firefox und WebKit sowie die API. Firefox scheiterte danach an einem
+  bereits vorhandenen Einladungstest: Er wartete nur auf Einladung B, nicht auf
+  die noch laufende Beitrittsantwort A. Die Wartebedingung prüft jetzt beide
+  Ergebnisse; Produktlogik unverändert. Abschließende CI nach dieser Testkorrektur
+  ist offen. Portalprüfung 46999201277 grün. Der Folgelauf 46999980073
+  bestätigt Firefox vollständig; WebKit fand beim schnellen Werkzeugwechsel
+  einen Kontrastfehler während der Hintergrundanimation. Kartenwerkzeuge wechseln
+  Schrift- und Hintergrundfarbe jetzt gleichzeitig. Kein Daten-/Routingwechsel.
+- **Review und Grenzen:** Eigener Integrationsreview; keine Subagenten in dieser
+  Seitenkonversation, kein unabhängiger Review behauptet. Keine dauerhaften
+  Entwürfe, Mehrbenutzer-Konfliktlösung, Adresssuche, Besucher-GPS, Indoor-Ebenen,
+  Hinderniserkennung oder Offline-Kacheln. OSM-Standarddienst ohne SLA;
+  Kartenanbieter/Datenschutzhinweise vor größerem Einsatz prüfen. Echte Position,
+  Sperren und Wege müssen aus freigegebenen Geländedaten übernommen und vor Ort
+  geprüft werden. Keine Winter-Gelände- oder native Geräteabnahme dadurch belegt.
+- **Bereitstellung und nächste Schritte:** [Entwurfs-PR #65](https://github.com/hhGrotDev95/Realm/pull/65) auf PR #64, Implementierungscommit bc4a2b7b;
+  noch kein Merge/Deploy. Erst Review und Browser-CI abschließen, dann Migration,
+  Worker und Web gemeinsam übernehmen. Für iOS ist später ein eigener Build
+  nötig. Statusnachträge #62/#63 bei Integration erhalten. Releaseplan und 3/17
+  Gates unverändert. Bedienung, Datenfluss und technische Grenzen in
+  [MAP_PLANNING.md](docs/MAP_PLANNING.md). Das Vorpaket #64 hat inzwischen alle
+  fünf CI-Jobs sowie den lokalen vollständigen Live-Lauf bestanden.
+
+## Freigegebene Veröffentlichung der Admin-Pakete (03.12.2026, Codex)
+
+- Hannes hat nach der Empfehlung zur Online-Übernahme ausdrücklich „dann los“
+  bestätigt. Autorisiert sind PR #64/#65 und die Veröffentlichung auf dem
+  bestehenden Realm-Staging. Keine öffentliche App-Store-Einreichung, neue
+  TestFlight-Version oder Änderung an der parallelen iPhone-Arbeitskopie.
+- Vor Übernahme main erneut abgerufen: 728f8f2d. PR #64 und #65 sind mergebar.
+  Alle fünf CI-Jobs für 58331608 bestanden im Lauf 47000749683; Portalprüfung
+  47000750160 grün, Deploy dort übersprungen. PR #64 ebenfalls vollständig grün.
+  Die Produktquellen dieses Integrationsnachtrags sind unverändert.
+- Aktuellen öffentlichen Native-Status aus PR #63 (ab5cda93) in Releaseplan und
+  Statusübersicht erhalten: Build 9 installiert; Linköffnung am Gerät weiterhin
+  ungeklärt, kein neuer Gerätebeleg aus dieser Admin-Veröffentlichung. PR #62/#63
+  werden dabei nicht gemergt und ihre Arbeitskopien bleiben unverändert.
+- Owner-Build, 15 Owner-Tests und Diff-Prüfung für diesen reinen
+  Dokumentationsabgleich bestanden. 3/17 Freigabepunkte bleiben unverändert.
+- Veröffentlichung erfolgt über die main-Pipeline: additive Migration 0022 vor
+  kompatiblem Worker und Web-Assets. Danach Quellcommit, öffentliche API,
+  Festivaldaten, native CORS-Origin und AASA prüfen. Keine echten Wege oder
+  Festivalpositionen werden ohne verlässliche Daten eingetragen. Das finale
+  Auslieferungsergebnis wird im PR und in der lokalen Übergabe protokolliert.
+
+## Einladungslinks nach TestFlight bestätigt (03.12.2026, Codex)
+
+Hannes wählte zunächst in Notizen „In Realm öffnen“ für den Nordlicht-Link; Realm öffnete Nordlicht Sessions mit der Einladung. „Beitreten“ wurde nicht angetippt. Bei den danach normalen Notizen-Tipps öffnete der Realm-Open-Air-Link bei weiterlaufender App das richtige Festival Realm Open Air; nach vollständigem Schließen von Realm öffnete der Nordlicht-Link das richtige Festival Nordlicht Sessions, jeweils mit Einladung und ohne Browser-Fallback. Damit ist der Kernpfad für laufende App, Kaltstart und Festivalwechsel auf Build 9 als Nutzerbeobachtung bestätigt.
+
+Kein tatsächlicher Crew-Beitritt, Offline-/Fehlerpfad oder Erhalt von Profil/Favoriten nach Build 9 ist damit belegt. Keine Neuinstallation, App-Löschung oder neuer Build. A2b bleibt offen, weiterhin 3/17; native Erinnerungen folgen als nächster iPhone-Schritt.
+
+**Webstatus:** Öffentlicher `/build-info.json`-Check bestätigt `198ec16d73fdb9de5644fbc448c4d1a0abad14db`, `dirty=false`, erstellt 03.12.2026 10:32:39 Europe/Berlin (09:32:39 UTC). AASA lieferte HTTP 200 mit korrektem JSON für Realm- und Apple-Bot-User-Agents. Das ist keine vollständige Admin-Smoke-Abnahme. Der Web-Stand enthält Admin- und Kartenänderungen; ein Web-Deploy aktualisiert die installierte iPhone-App nicht.
+
+**Statuspflege:** PR #63 Handoff auf `codex/realm-invitation-handoff`, aktueller main `198ec16d`. Admin-/Kartenhistorie und neue Statuslinks aus main erhalten. Owner-Build, 15 Owner-Tests und `git diff --check` bestanden. Keine App-Code-, Build- oder Deploymentänderung in diesem Handoff.
