@@ -1,3 +1,4 @@
+import { parseMapPlan, mapIssues, type MapPoi } from '../../src/map/plan'
 import { Hono, type Context } from 'hono'
 import { cors } from 'hono/cors'
 import { defaultOn, isEnabled, MODULE_KEYS, moduleConflicts, MODULES, type ModuleKey, type ModuleState } from '../../src/modules'
@@ -340,7 +341,7 @@ app.get('/api/legal', async (c) => c.json(await platformLegal(c.env.DB)))
 
 /* ---------- Festivals (public) ---------- */
 
-type FestivalRow = { id: string; slug: string; name: string; location: string | null; status: string; theme: string; modules: string; site_map: string | null; timezone: string; imprint: string | null; privacy: string | null; min_age: number; updated_at: number }
+type FestivalRow = { id: string; slug: string; name: string; location: string | null; status: string; theme: string; modules: string; site_map: string | null; map_plan: string | null; timezone: string; imprint: string | null; privacy: string | null; min_age: number; updated_at: number }
 
 app.get('/api/festivals', async (c) => {
   const rows = await c.env.DB.prepare("SELECT slug, name, location FROM festivals WHERE status = 'published' ORDER BY name").all()
@@ -360,7 +361,7 @@ app.get('/api/festivals/:slug', async (c) => {
     db.prepare("SELECT id, question, answer, category, keywords, source, updated_at AS updatedAt, question_en, answer_en, keywords_en FROM faqs WHERE festival_id = ? AND status = 'published' ORDER BY sort, category, question").bind(f.id),
   ])
   return c.json({
-    festival: { slug: f.slug, name: f.name, location: f.location, status: f.status, theme: JSON.parse(f.theme), modules: JSON.parse(f.modules), siteMap: f.site_map, timezone: f.timezone, updatedAt: f.updated_at },
+    festival: { slug: f.slug, name: f.name, location: f.location, status: f.status, theme: JSON.parse(f.theme), modules: JSON.parse(f.modules), siteMap: f.site_map, mapPlan: f.map_plan ? JSON.parse(f.map_plan) : null, timezone: f.timezone, updatedAt: f.updated_at },
     // legal notice and privacy information: the festival's own, and the platform's (Welle 7)
     legal: { imprint: f.imprint, privacy: f.privacy, minAge: f.min_age, platform: await platformLegal(c.env.DB) },
     days: days.results,
@@ -1112,6 +1113,7 @@ async function festivalBySlug(c: Context<App>) {
   if (!f || !canAccess(c.get('admin') ?? null, f.id)) throw new HttpError(404, 'Festival nicht gefunden')
   return f
 }
+const invalidateMapPlan = (db: D1Database, id: string) => db.prepare("UPDATE festivals SET map_plan = json_set(map_plan, '$.verified', json('false')) WHERE id = ? AND map_plan IS NOT NULL").bind(id)
 const touch = (db: D1Database, id: string) => db.prepare('UPDATE festivals SET updated_at = ? WHERE id = ?').bind(Date.now(), id)
 
 function daysFrom(start: string, count: number) {
@@ -1277,6 +1279,7 @@ app.put('/api/admin/festivals/:slug/stages', async (c) => {
         'INSERT INTO stages (festival_id, id, name, color, x, y, vibe, sort) VALUES (?, ?, ?, ?, ?, ?, ?, ?) ON CONFLICT(festival_id, id) DO UPDATE SET name = excluded.name, color = excluded.color, vibe = excluded.vibe, sort = excluded.sort',
       ).bind(f.id, s.id, s.name, s.color, pos.get(s.id)?.x ?? 200 + (i % 4) * 180, pos.get(s.id)?.y ?? 220 + Math.floor(i / 4) * 200, s.vibe, s.sort),
     ),
+    invalidateMapPlan(c.env.DB, f.id),
     touch(c.env.DB, f.id),
   ])
   return c.json({ stages })
@@ -1600,6 +1603,7 @@ app.put('/api/admin/festivals/:slug/map', async (c) => {
     const id = v.oneOf(s?.id, `Bühne ${i + 1}`, [...known])
     return { id, x: coord(s.x, `Bühne ${id}`, MAP_W), y: coord(s.y, `Bühne ${id}`, MAP_H) }
   })
+  if (new Set(stages.map(s => s.id)).size !== stages.length) throw new HttpError(400, 'Doppelte Bühnenposition')
   if (rawPois.length > 300) throw new HttpError(400, 'Höchstens 300 Punkte pro Karte')
   const pois = (rawPois as Record<string, unknown>[]).map((p, i) => {
     const n = `Punkt ${i + 1}`
@@ -1618,7 +1622,23 @@ app.put('/api/admin/festivals/:slug/map', async (c) => {
   })
   if (new Set(pois.map((p) => p.id)).size !== pois.length) throw new HttpError(400, 'Zwei Punkte haben dieselbe id')
   const db = c.env.DB
+  let mapPlan: string | null | undefined
+  if (b.mapPlan === null) mapPlan = null
+  else if (b.mapPlan !== undefined) {
+    try {
+      const plan = parseMapPlan(b.mapPlan)
+      // A verified plan and the complete pin layout are written in one atomic batch.
+      if (plan.verified && (b.pois === undefined || b.stages === undefined || stages.length !== known.size)) throw new Error('Freigabe erfordert alle Bühnen und Orte im selben Speichervorgang')
+      if (plan.verified) {
+        const points: MapPoi[] = [...pois, ...stages.map(st => ({ ...st, id: 'stage-' + st.id }))]
+        const issues = mapIssues(plan, points)
+        if (issues.length) throw new Error(issues.join(' '))
+      }
+      mapPlan = JSON.stringify(plan)
+    } catch (error) { throw new HttpError(400, error instanceof Error ? error.message : 'Ungültige Kartendaten') }
+  }
   await db.batch([
+    ...(mapPlan !== undefined ? [db.prepare('UPDATE festivals SET map_plan = ? WHERE id = ?').bind(mapPlan, f.id)] : b.pois !== undefined || b.stages !== undefined || siteMap !== undefined ? [invalidateMapPlan(db, f.id)] : []),
     ...(siteMap !== undefined ? [db.prepare('UPDATE festivals SET site_map = ? WHERE id = ?').bind(siteMap, f.id)] : []),
     ...stages.map((s) => db.prepare('UPDATE stages SET x = ?, y = ? WHERE festival_id = ? AND id = ?').bind(s.x, s.y, f.id, s.id)),
     ...(b.pois !== undefined
@@ -1776,7 +1796,7 @@ app.post('/api/admin/festivals/:slug/import', async (c) => {
          ON CONFLICT(festival_id, id) DO UPDATE SET day = excluded.day, stage_id = excluded.stage_id, artist = excluded.artist, start_min = excluded.start_min, end_min = excluded.end_min, genre = excluded.genre, bio = excluded.bio`,
       ).bind(f.id, a.id, a.day, a.stage, a.artist, a.start, a.end, a.genre, a.bio),
     )
-  writes.push(touch(db, f.id))
+  writes.push(invalidateMapPlan(db, f.id), touch(db, f.id))
   await db.batch(writes)
   return c.json({ dryRun: false, mode, summary, plans, errors, warnings, written: true, snapshotId })
 })
@@ -1857,6 +1877,7 @@ app.post('/api/admin/festivals/:slug/snapshots/:id/restore', async (c) => {
           ),
         ]
       : [db.prepare('DELETE FROM timetable_changes WHERE festival_id = ? AND act_id NOT IN (SELECT value FROM json_each(?))').bind(f.id, ids)]),
+    invalidateMapPlan(db, f.id),
     touch(db, f.id),
   ])
   return c.json({ restored: data.acts.length })

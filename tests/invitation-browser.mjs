@@ -362,7 +362,12 @@ try {
     await emitLink(page, native, inviteUrl(FESTIVALS[0], CODES[1]))
     joinGate.release.resolve()
     await page.getByRole('region', { name: 'Einladung' }).getByText('Du wurdest in eine Crew eingeladen').waitFor()
-    await page.waitForFunction((key) => JSON.parse(localStorage.getItem(key) ?? 'null')?.pendingJoin === 'JKMN-PQRS', stateKey(FESTIVALS[0]))
+    // B is persisted before A responds. Wait for A's acknowledged crew as well,
+    // otherwise a faster browser reads crewRef while the join is still in flight.
+    await page.waitForFunction(({ key, pending, joined }) => {
+      const state = JSON.parse(localStorage.getItem(key) ?? 'null')
+      return state?.pendingJoin === pending && state?.crewRef?.code === joined
+    }, { key: stateKey(FESTIVALS[0]), pending: CODES[1], joined: CODES[0] })
     assert.equal(joinCalls(api).length, 1, 'warm B must wait for a separate consent tap')
     assert.equal(joinCalls(api)[0].body.code, CODES[0])
     assert.equal((await page.evaluate((key) => JSON.parse(localStorage.getItem(key)), stateKey(FESTIVALS[0]))).crewRef.code, CODES[0])

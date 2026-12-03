@@ -194,8 +194,6 @@ export const EN_SHEETS: Record<string, string> = {
   "Standort vergessen": "Forget location",
   "Standort: {place}": "Location: {place}",
   "Wo bist du gerade?": "Where are you right now?",
-  "Wähle den Ort, an dem du bist. Die App ermittelt keinen Standort – Entfernungen sind grobe Luftlinien.": "Choose where you are. The app does not detect your location – distances are rough straight lines.",
-  "ca. {n} Min. Luftlinie von {place}": "approx. {n} min as the crow flies from {place}",
   "ca. {n} Min.": "approx. {n} min",
   "Von 1 Person gemeldet · nicht geprüft": "Reported by 1 person · not checked",
   "Von {n} Personen gemeldet · nicht geprüft": "Reported by {n} people · not checked",

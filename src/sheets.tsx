@@ -8,7 +8,8 @@ const FaqSheet = lazy(() => import('./FaqSheet').then((m) => ({ default: m.FaqSh
 const FestivalChat = lazy(() => import('./FestivalChat').then((m) => ({ default: m.FestivalChat })))
 import { api } from './api'
 import { on, FESTIVAL, ACTS, actById, DAYS, fmt, PHASES, POIS, stageById, walkMinutes, type FestivalUpdate, type UpdateSource } from './data'
-import { CAT_ICON } from './screens/mapIcons'
+import { poiIcon } from './screens/mapIcons'
+import { walkingRoute } from './map/plan'
 import { useCalendarExport } from './calendar/useCalendarExport'
 import { useCalendarEditor } from './calendar/useCalendarEditor'
 import { ActRow } from './screens/Lineup'
@@ -127,7 +128,7 @@ function PlacePicker({ then }: { then?: string }) {
       <div className="sheet-head">
         <div className="grow">
           <h2>{t('Wo bist du gerade?')}</h2>
-          <div className="small muted">{t('Wähle den Ort, an dem du bist. Die App ermittelt keinen Standort – Entfernungen sind grobe Luftlinien.')}</div>
+          <div className="small muted">{t('Wähle den Ort, an dem du bist. Die App ermittelt keine GPS-Position. Wege werden nur über freigegebene Verbindungen angezeigt.')}</div>
         </div>
       </div>
       <div className="search" style={{ marginBottom: 10 }}>
@@ -135,7 +136,7 @@ function PlacePicker({ then }: { then?: string }) {
       </div>
       <div className="list">
         {places.map((p) => {
-          const I = CAT_ICON[p.cat]
+          const I = poiIcon(p)
           return (
             <button
               key={p.id}
@@ -351,8 +352,8 @@ function PoiSheet({ id }: { id: string }) {
   const app = useApp()
   const { openSheet, requireIdentity, now, updates, votes, vote, plan } = app
   const p = POIS.find((x) => x.id === id)!
-  const I = CAT_ICON[p.cat]
-  const walk = app.here ? walkMinutes(app.here.x, app.here.y, p.x, p.y) : null
+  const I = poiIcon(p)
+  const path = app.myPlace ? walkingRoute(FESTIVAL.mapPlan, POIS, app.myPlace, p.id) : null
   // help points get no pseudo-precise guidance: in an emergency people need staff and signs (audit F04/D02)
   const safety = p.cat === 'medical' || p.cat === 'entrance'
   const reports = updates.filter((u) => u.poi === id && votes[u.id] !== 'fixed')
@@ -373,12 +374,12 @@ function PoiSheet({ id }: { id: string }) {
             {!statusText && p.detail}
           </div>
           <div className="small faint" style={{ marginTop: 2 }}>
-            {walk === null ? (
+            {!app.here ? (
               <button className="link" onClick={() => openSheet({ kind: 'place' })}>
                 {t('Entfernung: erst Standort wählen')}
               </button>
             ) : (
-              t('ca. {n} Min. Luftlinie von {place}', { n: walk, place: app.here!.label })
+              path ? t('ca. {n} Min. · {m} m über eingezeichnete Wege', { n: path.minutes, m: path.meters }) : t('Für diese Strecke ist noch kein Weg freigegeben.')
             )}
             {statusText ? ` · ${p.detail}` : ''}
           </div>

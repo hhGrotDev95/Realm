@@ -1,0 +1,52 @@
+import assert from 'node:assert/strict'
+import { emptyPlan, parseMapPlan, mapIssues, walkingRoute, inside, segmentInside, fromGeo, toGeo } from '../src/map/plan.ts'
+const pois = [{ id: 'a', x: 100, y: 200 }, { id: 'b', x: 900, y: 200 }]
+const plan = emptyPlan()
+plan.geo = { lat: 50.1, lng: 14.4, widthMeters: 1000 }
+plan.boundary = [{ x: 0, y: 0 }, { x: 1000, y: 0 }, { x: 1000, y: 940 }, { x: 0, y: 940 }]
+plan.barriers = [[{ x: 500, y: 0 }, { x: 500, y: 600 }]]
+plan.nodes = [{ id: 'n1', x: 100, y: 200 }, { id: 'n2', x: 100, y: 700 }, { id: 'n3', x: 900, y: 700 }, { id: 'n4', x: 900, y: 200 }]
+plan.edges = [{ from: 'n1', to: 'n2', blocked: false }, { from: 'n2', to: 'n3', blocked: false }, { from: 'n3', to: 'n4', blocked: false }]
+plan.access = [{ poi: 'a', node: 'n1' }, { poi: 'b', node: 'n4' }]
+plan.verified = true
+assert.deepEqual(parseMapPlan(plan), plan)
+assert.deepEqual(mapIssues(plan, pois), [])
+assert.equal(walkingRoute(plan, pois, 'a', 'b')?.meters, 1800)
+assert.equal(walkingRoute(plan, pois, 'b', 'a')?.meters, 1800)
+assert.equal(walkingRoute(plan, pois, 'a', 'a')?.meters, 0)
+assert.equal(walkingRoute({ ...plan, verified: false }, pois, 'a', 'b'), null)
+assert.equal(walkingRoute(null, pois, 'a', 'b'), null)
+assert.equal(walkingRoute(plan, pois, 'unknown', 'b'), null)
+assert.equal(walkingRoute(plan, [{ ...pois[0], status: 'closed' }, pois[1]], 'a', 'b'), null)
+const blocked = structuredClone(plan); blocked.edges[1].blocked = true
+assert.equal(walkingRoute(blocked, pois, 'a', 'b'), null)
+const shortcut = structuredClone(plan); shortcut.edges.push({ from: 'n1', to: 'n4', blocked: false })
+assert.match(mapIssues(shortcut, pois).join(' '), /Wand/)
+assert.equal(walkingRoute(shortcut, pois, 'a', 'b'), null)
+const unsafeAccess = structuredClone(plan); unsafeAccess.access[0].node = 'n4'
+assert.match(mapIssues(unsafeAccess, pois).join(' '), /Zugang/)
+assert.equal(walkingRoute(unsafeAccess, pois, 'a', 'b'), null)
+assert.equal(walkingRoute(plan, [pois[0]], 'a', 'b'), null)
+const concave = [{ x: 0, y: 0 }, { x: 400, y: 0 }, { x: 400, y: 600 }, { x: 600, y: 600 }, { x: 600, y: 0 }, { x: 1000, y: 0 }, { x: 1000, y: 900 }, { x: 0, y: 900 }]
+assert.equal(inside({ x: 200, y: 200 }, concave), true)
+assert.equal(segmentInside({ x: 200, y: 200 }, { x: 800, y: 200 }, concave), false)
+assert.equal(segmentInside({ x: 200, y: 800 }, { x: 800, y: 800 }, concave), true)
+const crossing = structuredClone(plan); crossing.boundary = [{ x: 0, y: 0 }, { x: 900, y: 900 }, { x: 0, y: 900 }, { x: 900, y: 0 }]
+assert.match(mapIssues(crossing, pois).join(' '), /überschneidet/)
+for (const value of [{ ...plan, version: 2 }, { ...plan, nodes: [{ id: '__proto__', x: 1, y: 1 }] }, { ...plan, geo: { lat: NaN, lng: 14, widthMeters: 1000 } }, { ...plan, nodes: Array(201).fill(plan.nodes[0]) }, { ...plan, edges: [{ from: 'n1', to: 'missing', blocked: false }] }, { ...plan, styles: { a: { icon: 'script', color: '#ffffff' } } }]) assert.throws(() => parseMapPlan(value))
+for (const point of [{ x: 0, y: 0 }, { x: 500, y: 470 }, { x: 1000, y: 940 }]) { const geo = toGeo(point, plan.geo); const back = fromGeo(geo.lat, geo.lng, plan.geo); assert.ok(Math.abs(back.x - point.x) < 1e-6 && Math.abs(back.y - point.y) < 1e-6) }
+console.log('✓ Map plan: bounded schema, wall detour, blocked/disconnected routes, explicit access, concave boundary and geographic round trips')
+
+// Tile origins align with standard slippy-map coordinates; off-canvas regions load nothing.
+const { visibleTiles, FULL_MAP } = await import('../src/map/tiles.ts')
+for (const lat of [-80, -45, 0, 50.1, 80]) {
+  const geo = { lat, lng: 14.4, widthMeters: 1000 }, tiles = visibleTiles(geo, FULL_MAP, 1)
+  assert.ok(tiles.length > 0 && tiles.length < 50)
+  const centerTile = tiles.find(t => t.x <= 500 && t.y <= 470 && t.x + t.size > 500 && t.y + t.size > 470)!
+  const [z, x, y] = centerTile.key.split('/').map(Number), n = 2 ** z, rad = lat * Math.PI / 180
+  assert.equal(x, Math.floor((geo.lng + 180) / 360 * n))
+  assert.equal(y, Math.floor((1 - Math.log(Math.tan(rad) + 1 / Math.cos(rad)) / Math.PI) / 2 * n))
+  for (const p of [{ x: 1, y: 1 }, { x: 999, y: 939 }, { x: 500, y: 470 }]) assert.ok(tiles.some(t => p.x >= t.x && p.x <= t.x + t.size && p.y >= t.y && p.y <= t.y + t.size))
+}
+assert.deepEqual(visibleTiles(plan.geo, { x: 1100, y: 0, width: 100, height: 100 }, 2), [])
+console.log('✓ Visible OSM tiles: geographic alignment, viewport coverage and off-canvas exclusion')

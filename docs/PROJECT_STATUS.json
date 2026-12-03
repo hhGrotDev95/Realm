@@ -1,7 +1,7 @@
 {
   "projectName": "Realm · Winter 2027",
   "reviewedAt": "2026-12-03",
-  "reviewedHandoff": "## Admin-Bedienung und sichere Bearbeitungsabläufe (03.12.2026, Codex)",
+  "reviewedHandoff": "## Freigegebene Veröffentlichung der Admin-Pakete (03.12.2026, Codex)",
   "releaseDate": "2027-01-22",
   "reviewedGateStates": {
     "A1": false,
@@ -24,7 +24,7 @@
   },
   "schedule": {
     "label": "Zeitplan unter Druck",
-    "summary": "Die November-Prüf- und Betatermine sind verstrichen. Build 8 ist über TestFlight installiert; Einzelact-Kalendereditor einschließlich Offline-Speichern und Plan-Dateiexport sind laut Hannes geprüft. Vollständige Zielgeräteprüfung und externe Beta-Voraussetzungen fehlen weiterhin; das Januarziel ist keine Freigabezusage."
+    "summary": "Die November-Prüf- und Betatermine sind verstrichen. Build 9 ist über TestFlight installiert; kalte und warme Einladungslinks landen weiterhin im Browser. Vollständige Zielgeräteprüfung und externe Beta-Voraussetzungen fehlen; das Januarziel ist keine Freigabezusage."
   },
   "foundation": [
     {
@@ -42,8 +42,8 @@
   ],
   "nextActions": [
     {
-      "title": "Direkte Einladungslinks am iPhone aktivieren und prüfen",
-      "text": "Routing, native Bridge und Domain-Dokument sind implementiert. Als Nächstes folgen die finalen Prüfungen, veröffentlichte Domain-Zuordnung und ein passender TestFlight-Build 9. Danach geschlossene und geöffnete App mit zwei Testfestivals prüfen.",
+      "title": "Nordlicht-Link nach nächster iOS-Prüfung erneut öffnen",
+      "text": "Build 9 ist installiert; Nordlicht öffnete auch nach iPhone-Neustart und App-Symbolstart den Browser. Der gefilterte lokale Zuordnungsstatus zeigte Nutzer- und Site-/Frameworkfreigabe als unspecified. LastChecked (02.12.2026 23:46:11 Berlin) stimmt mit der alten 404-Antwort vor dem AASA-Deployment überein: plausible Erklärung, kein belegter Grund. Drei separate Apple-CDN-Abrufe um 03.12.2026 01:15:03 Berlin-Zeit lieferten korrektes JSON. iPhone online lassen und den Notizen-Link nach 03:05 am 03.12.2026 oder später am Morgen erneut öffnen. NextCheck ist ein gespeicherter Prüfzeitpunkt und garantiert weder Ausführung noch Erfolg.",
       "owner": "Entwicklung + Hannes"
     },
     {
@@ -57,15 +57,20 @@
       "owner": "Hannes + Entwicklung"
     },
     {
-      "title": "Admin-Bedienpaket prüfen und getrennt übernehmen",
-      "text": "Übersicht, Entwurfsschutz, getrennte Rechtstexte und Importprüfung sind vorbereitet. PR-CI und Review abschließen; beim Zusammenführen die parallelen Statusnachträge erhalten. Versionskonflikte zwischen mehreren Admins bleiben ein nächstes Paket.",
+      "title": "Festivalposition und Wege mit bestätigten Daten pflegen",
+      "text": "Admin-Bedienung und Kartenplanung sind vollständig geprüft und zur Online-Übernahme freigegeben. Nach bestätigter Auslieferung das Kartenpanel mit echten Koordinaten und freigegebenen Geländeplänen nutzen. Wege erst nach Ortsprüfung freigeben; Besucher-GPS bleibt zurückgestellt.",
+      "owner": "Hannes + Entwicklung"
+    },
+    {
+      "title": "Bearbeitung durch mehrere Admins absichern",
+      "text": "Entwurfsschutz und Fehlererhalt sind enthalten. Dauerhaft gespeicherte Entwürfe und Versionskonflikte zwischen mehreren Admins bleiben ein späteres Paket.",
       "owner": "Entwicklung"
     }
   ],
   "ownerTasks": [
     {
       "title": "Apple-Konto und Betreiberidentität verifizieren",
-      "text": "Realm-App-Eintrag, automatische Distributionssignierung und interner Upload von Build 8 bestanden. Hannes bestätigt nach Verschlüsselungsangabe die TestFlight-Installation. Öffentliche Betreiberidentität und EU-Händlerstatus bleiben offen."
+      "text": "Realm-App-Eintrag, automatische Distributionssignierung und interner Upload von Build 8 bestanden. Build 9 wurde intern hochgeladen und laut Hannes über TestFlight installiert. Öffentliche Betreiberidentität und EU-Händlerstatus bleiben offen."
     },
     {
       "title": "Beta-Tester:innen und Support benennen",
@@ -214,7 +219,7 @@
     {
       "label": "GitHub · PR #60",
       "url": "https://github.com/hhGrotDev95/Realm/pull/60",
-      "description": "Zusammengeführte Kalenderdatei und direkter iOS-Einzelact-Editor.",
+      "description": "Zusammengeführter Kalender- und iPhone-Einzelact-Editor; gemergt.",
       "group": "Code"
     },
     {
@@ -225,27 +230,45 @@
     },
     {
       "label": "Native Einladungslinks",
-      "url": "https://github.com/hhGrotDev95/Realm/blob/codex/realm-universal-links/docs/UNIVERSAL_LINKS.md",
+      "url": "https://github.com/hhGrotDev95/Realm/blob/main/docs/UNIVERSAL_LINKS.md",
       "description": "Verhalten, Domain-Zuordnung, Prüfungen und verbleibende Aktivierungsschritte.",
       "group": "Dokumentation"
     },
     {
+      "label": "GitHub · Einladungslinks PR #61",
+      "url": "https://github.com/hhGrotDev95/Realm/pull/61",
+      "description": "Integrierte Universal Links; CI und Staging-Veröffentlichung abgeschlossen.",
+      "group": "Code"
+    },
+    {
       "label": "Admin-Bedienung und Bearbeitungsschutz",
       "url": "https://github.com/hhGrotDev95/Realm/blob/codex/realm-admin-editing/docs/ADMIN_EDITING.md",
-      "description": "Vorbereitetes Admin-Paket, aktuelle Grenzen und nächste Schritte; noch nicht veröffentlicht.",
+      "description": "Geprüfte Funktion, Bedienung und Grenzen; Online-Auslieferung separat unter /development nachprüfen.",
       "group": "Dokumentation"
+    },
+    {
+      "label": "Festivalposition und Wegeplanung",
+      "url": "https://github.com/hhGrotDev95/Realm/blob/codex/realm-admin-map/docs/MAP_PLANNING.md",
+      "description": "Geprüfte Funktion, Bedienung und Grenzen; Online-Auslieferung separat unter /development nachprüfen.",
+      "group": "Dokumentation"
+    },
+    {
+      "label": "Admin-Pakete · Prüfung und Veröffentlichung",
+      "url": "https://github.com/hhGrotDev95/Realm/pull/65",
+      "description": "Geprüftes Kartenpaket auf dem Bedienpaket #64, mit CI-Belegen und Veröffentlichungsstand.",
+      "group": "Code"
     }
   ],
   "recent": [
     {
       "date": "2026-12-03",
-      "title": "Admin-Bedienpaket separat vorbereitet",
-      "summary": "Neue Übersicht und Schutz vor ungewolltem Verwerfen in einer eigenen Arbeitskopie umgesetzt. Zehn Admin-Browserfälle und 18 Web-Smoke-Szenarien lokal bestanden. Separate PR-Prüfung; noch kein Merge oder Deploy dieses Admin-Pakets. iPhone-Entwicklung läuft getrennt weiter."
+      "title": "Admin-Bedienung und Kartenplanung zur Veröffentlichung freigegeben",
+      "summary": "Hannes hat die Übernahme von PR #64/#65 ins bestehende Online-Testsystem freigegeben. Alle fünf CI-Jobs und die Portalprüfungen für den Kartenstand 58331608 sind grün. Enthalten sind Entwurfsschutz, Festivalposition, Kartenunterlage, Umriss, Sperren, Wege und Stand-Symbole. Der tatsächlich ausgelieferte Quellstand wird unter /development geprüft; kein neuer iPhone-Build."
     },
     {
-      "date": "2026-12-02",
-      "title": "Direkte Einladungslinks im Code vorbereitet",
-      "summary": "Das verlinkte Festival und die Crew-Einladung werden vor dem bewussten Beitritt geöffnet. Neue Links ersetzen keine frühere Zustimmung; Festivaldaten bleiben getrennt. Build 9 ist vorbereitet, echte iPhone-Aktivierung und Veröffentlichung stehen noch aus."
+      "date": "2026-12-03",
+      "title": "iOS-Zuordnungsstatus erklärt möglichen alten Cache, Linktest offen",
+      "summary": "Gefilterter Realm-App-/Domain-Ausschnitt aus swcutil_show.txt: Nutzerfreigabe und Site-/Frameworkfreigabe unspecified. LastChecked (02.12. 23:46:11 Berlin) fällt mit der bekannten 404-Antwort vor dem AASA-Deployment zusammen: plausible Erklärung, kein bewiesener Grund. Drei separate Apple-CDN-Abrufe um 03.12. 01:15:03 Berlin lieferten korrektes JSON und gingen an mindestens zwei Kanten. Nächster Schritt: Nordlicht-Link nach angezeigter Prüfung oder später am Morgen erneut öffnen; Zeit und Erfolg nicht garantiert."
     },
     {
       "date": "2026-12-02",
@@ -289,12 +312,12 @@
     }
   ],
   "device": {
-    "label": "Build 8 über TestFlight · Kalender online/offline geprüft",
-    "summary": "Build 8 über TestFlight installiert. Laut Hannes Profil/Favoriten erhalten; Kalendereditor, Abbruch/Wiederöffnung, Speichern mit richtigen Angaben, Offline-Speichern nach App-Neuöffnung und Plan-Dateiexport als .ics bestanden. Netz wiederhergestellt. Universal Links, native Erinnerungen und vollständige A2b-/B4-Abnahme bleiben offen; Simulator-UI und iOS-16.4-Laufzeit unbestätigt."
+    "label": "Build 9 installiert · Zuordnungsstatus ungeklärt",
+    "summary": "Build 9 ist über TestFlight installiert. Kalter Nordlicht- und warmer Link mit Ziel Realm Open Air öffneten zunächst den Browser; nur Nordlicht wurde nach Neustart/App-Symbolstart erneut geprüft und landete wieder im Browser. Der gefilterte lokale Zuordnungsstatus zeigte Nutzer- und Site-/Frameworkfreigabe als unspecified. LastChecked entsprach einer bekannten Vor-Deployment-404-Zeit; möglicher Erklärungsansatz, keine belegte Ursache. Drei separate CDN-Abrufe um 01:15:03 Berlin-Zeit waren 200 mit korrektem JSON und gingen an mindestens zwei Kanten; keine Aussage über alle Caches. Build-9-Profil-/Favoritenerhalt ist nicht berichtet; A2b/B4 bleiben offen."
   },
   "web": {
     "label": "Web-Stand separat nachprüfbar",
-    "summary": "Dokumentierter Web-Stand nach den Kalender- und Einladungs-Merges: main 728f8f2d. Der öffentliche Prüfstand wird separat unter /development ausgewiesen. Das neue Admin-Bedienpaket ist ein ungemergter Entwurf und noch nicht auf Staging.",
+    "summary": "Der gemeinsame Quellstand enthält Kalender, Einladungslinks, sichere Admin-Bearbeitung und geografische Kartenplanung. Die Admin-Pakete sind zur Veröffentlichung auf dem bestehenden Testsystem freigegeben. /development zeigt den tatsächlich ausgelieferten Commit; Merge und Browser-CI ersetzen diese Auslieferungsprüfung nicht. Die installierte iPhone-App wird durch ein Web-Deployment nicht aktualisiert.",
     "url": "https://realm-staging.heidlhannes95.workers.dev/development"
   },
   "gateOverrides": {
@@ -306,7 +329,7 @@
     "A2b": {
       "state": "in-progress",
       "owner": "Entwicklung",
-      "note": "Build 8 bleibt der bestätigte TestFlight-Stand einschließlich Kalender-/Offline-Teilprüfung. Universal Links sind für Build 9 implementiert, aber Domain-Aktivierung und echte Cold-/Warm-Gerätetests noch offen. Native Erinnerungen, Simulator-UI und weitere B4-Fälle fehlen weiterhin."
+      "note": "Build 9 ist installiert. Nordlicht öffnete auch nach Neustart/App-Symbolstart weiter den Browser. Der gefilterte lokale Zuordnungsstatus zeigte Nutzer- und Site-/Frameworkfreigabe als unspecified; LastChecked stimmte mit einer alten 404-Antwort vor AASA-Deployment überein. Plausible Erklärung, keine belegte Ursache. Drei CDN-Anfragen um 01:15:03 Berlin-Zeit lieferten korrektes JSON. Nordlicht-Link nach angezeigter Prüfung oder später am Morgen erneut öffnen; Zeitpunkt/Erfolg nicht garantiert. Native Erinnerungen und weitere B4-Fälle offen."
     },
     "A3": {
       "state": "blocked",

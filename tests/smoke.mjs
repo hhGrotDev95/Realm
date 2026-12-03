@@ -112,7 +112,7 @@ try {
     await page.getByRole('button', { name: 'Red Bull Bar' }).click()
     await page.locator('.sheet').getByRole('button', { name: 'Richtung', exact: true }).click()
     // a direction with an honest estimate, not a promised path (audit F04)
-    await page.locator('.route-banner').getByText(/Luftlinie · folge Wegen und Schildern/).waitFor()
+    await page.locator('.route-banner').getByText(/kein durchgängiger Weg freigegeben/).waitFor()
   })
   await step('crew suggests a fair meeting point and routes there', async () => {
     await page.locator('nav').getByText('Crew').click()
