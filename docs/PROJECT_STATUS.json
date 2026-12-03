@@ -1,7 +1,7 @@
 {
   "projectName": "Realm · Winter 2027",
   "reviewedAt": "2026-12-03",
-  "reviewedHandoff": "## Einladungslinks nach TestFlight bestätigt (03.12.2026, Codex)",
+  "reviewedHandoff": "## Freigegebene Veröffentlichung des Kartenworkflows (03.12.2026, Codex)",
   "releaseDate": "2027-01-22",
   "reviewedGateStates": {
     "A1": false,
@@ -52,8 +52,8 @@
       "owner": "Hannes + Entwicklung"
     },
     {
-      "title": "Geländeplan mit Stage-Vorlagen einrichten",
-      "text": "Der neue Karteneditor ist geprüft und zur Veröffentlichung freigegeben. Nach bestätigter Auslieferung im Adminportal unter Karte Festivalposition und Maßstab festlegen, Stage-Vorlagen einsetzen und Größen anpassen. 2D bleibt Standard, 3D ist optional. Nur bestätigte Geländedaten verwenden und Wege vor Ort prüfen; Besucher-GPS bleibt zurückgestellt.",
+      "title": "Neuen Gelände- und Lasso-Ablauf im Adminportal erproben",
+      "text": "Hannes hat die Veröffentlichung des vollständig geprüften PR #68 beauftragt. Nach bestätigter Auslieferung unter Karte ungefähre Koordinaten anzeigen, vier Geländepunkte übernehmen und Zeltplätze, See, Parkplätze oder Festivalflächen mit dem Lasso zeichnen. Stage-Vorlagen bleiben skalierbar und 3D optional. Nur bestätigte Geländedaten verwenden; Wege vor Ort prüfen. Besucher-GPS bleibt zurückgestellt.",
       "owner": "Hannes + Entwicklung"
     },
     {
@@ -243,7 +243,7 @@
     },
     {
       "label": "Festivalposition und Wegeplanung",
-      "url": "https://github.com/hhGrotDev95/Realm/blob/codex/realm-admin-map/docs/MAP_PLANNING.md",
+      "url": "https://github.com/hhGrotDev95/Realm/blob/codex/realm-map-workflow/docs/MAP_PLANNING.md",
       "description": "Geprüfte Funktion, Bedienung und Grenzen; Online-Auslieferung separat unter /development nachprüfen.",
       "group": "Dokumentation"
     },
@@ -252,9 +252,25 @@
       "url": "https://github.com/hhGrotDev95/Realm/pull/65",
       "description": "Geprüftes Kartenpaket auf dem Bedienpaket #64, mit CI-Belegen und Veröffentlichungsstand.",
       "group": "Code"
+    },
+    {
+      "label": "Freier Kartenworkflow · Veröffentlichung",
+      "url": "https://github.com/hhGrotDev95/Realm/pull/68",
+      "description": "Geprüftes, zur Veröffentlichung freigegebenes Kartenpaket mit abschließenden CI- und Auslieferungsbelegen.",
+      "group": "Code"
     }
   ],
   "recent": [
+    {
+      "date": "2026-12-03",
+      "title": "Kartenworkflow für das Adminportal freigegeben",
+      "summary": "Hannes beauftragt die Veröffentlichung von PR #68. Alle fünf CI-Jobs und die Owner-Prüfung für 014de042 sind bestanden. Standortsuche, freie Kamera, vier Geländepunkte und Lasso werden über die reguläre main-/Staging-Pipeline ausgeliefert; Abschlussbelege im PR und der tatsächlich ausgelieferte Stand unter /development. Keine native Installation und keine Änderung realer Festivalinhalte."
+    },
+    {
+      "date": "2026-12-03",
+      "title": "Freie Kartenplanung und Polygon-Lasso vorbereitet",
+      "summary": "Standortsuche bewegt die Kamera ohne Datenänderung; vier bestätigte Geländepunkte richten den Arbeitsbereich ein. Bereiche schließen sich am Startpunkt und lassen sich sofort oder später benennen. ČÚZK liefert die Luftbildhilfe für Tschechien. Geografisch verankerte Objekte bleiben beim Neuabgrenzen am selben Ort. Neues Paket noch nicht live; iPhone-Entwicklung und Release-Gates unverändert."
+    },
     {
       "date": "2026-12-03",
       "title": "Build 9 öffnet Einladungslinks in der richtigen Festivalansicht",
@@ -317,7 +333,7 @@
   },
   "web": {
     "label": "Web-Stand separat nachprüfbar",
-    "summary": "Öffentliches /build-info.json bestätigt den zuletzt hier geprüften sauberen Web-Commit 198ec16d73fdb9de5644fbc448c4d1a0abad14db (dirty=false; erstellt 03.12.2026 09:32:39 UTC / 10:32:39 Europe/Berlin). AASA-GET lieferte korrektes JSON mit Realm- und Apple-Bot-User-Agents. Der Web-Stand enthält Admin- und Kartenänderungen; ein Web-Deploy aktualisiert die installierte iPhone-App nicht. /development zeigt den tatsächlichen Web-Commit.",
+    "summary": "Der freie Karten-/Lasso-Ablauf aus PR #68 ist vollständig geprüft und für die bestehende Staging-Pipeline freigegeben. Der tatsächliche ausgelieferte Commit wird unter /development und /build-info.json überprüft. Letzter öffentlicher Vorabcheck: sauberer 9ea7bd3 mit bisherigem Stage-/3D-Editor; der Freigabetext allein belegt noch keine neue Auslieferung. Web-Deploys aktualisieren die installierte iPhone-App nicht.",
     "url": "https://realm-staging.heidlhannes95.workers.dev/development"
   },
   "gateOverrides": {

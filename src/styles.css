@@ -575,6 +575,10 @@ select.field { appearance: none; }
 /* Map planning workspace: keep the canvas usable while the inspector scrolls independently. */
 .map-workbench { display: grid; gap: 16px; }
 .map-workbench-grid { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; align-items: start; }
+.map-location-row { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; }
+.map-location-row .admin-field { flex: 1 1 260px; margin: 0; min-width: 0; }
+.map-location-steps .admin-h:not(:first-child) { margin-top: 20px; }
+.map-editor-canvas:focus-visible { outline: 3px solid #c4b5fd; outline-offset: 3px; }
 .map-editor-toolbar { display: flex; gap: 7px; flex-wrap: wrap; }
 /* Selected tool ink and background must switch together, without low-contrast intermediate frames. */
 .map-editor-toolbar .btn { transition: transform 0.15s var(--ease), opacity 0.2s; }

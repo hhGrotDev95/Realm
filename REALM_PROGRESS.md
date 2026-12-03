@@ -1295,3 +1295,83 @@ Kein tatsächlicher Crew-Beitritt, Offline-/Fehlerpfad oder Erhalt von Profil/Fa
 **Webstatus:** Öffentlicher `/build-info.json`-Check bestätigt `198ec16d73fdb9de5644fbc448c4d1a0abad14db`, `dirty=false`, erstellt 03.12.2026 10:32:39 Europe/Berlin (09:32:39 UTC). AASA lieferte HTTP 200 mit korrektem JSON für Realm- und Apple-Bot-User-Agents. Das ist keine vollständige Admin-Smoke-Abnahme. Der Web-Stand enthält Admin- und Kartenänderungen; ein Web-Deploy aktualisiert die installierte iPhone-App nicht.
 
 **Statuspflege:** PR #63 Handoff auf `codex/realm-invitation-handoff`, aktueller main `d82babd`. Admin-/Kartenhistorie und neue Statuslinks einschließlich des inzwischen integrierten Editorpakets #66 aus main erhalten. Owner-Build, 15 Owner-Tests und `git diff --check` bestanden. Keine App-Code-, Build- oder Deploymentänderung in diesem Handoff.
+
+## Kartenworkflow mit freier Kamera und Polygon-Lasso (03.12.2026, Codex)
+
+- Folgepaket auf `codex/realm-map-workflow`, aus aktuellem `origin/main` 9ea7bd3
+  in der getrennten Arbeitskopie realm-admin. Keine Änderung an der parallelen
+  iPhone-Arbeitskopie, kein nativer/TestFlight-Build und keine echten Festivaldaten.
+- Ungefähre Koordinaten oder vollständiger Kartenlink bewegen zunächst nur die
+  Kamera. Mausrad/Trackpad zoomen um den Zeiger, Ziehen im Hand-/Auswahlmodus oder
+  mit mittlerer Maustaste verschiebt frei über den bisherigen Plan hinaus.
+  Navigation erzeugt keinen ungespeicherten Inhalt und entzieht keine Wegefreigabe.
+- Vier Punkte um das Gelände werden zunächst als geschützter Entwurf gehalten.
+  Erst „Gelände übernehmen“ setzt die Außenlinie und den geografischen Arbeits-
+  bereich. Bestehende geografisch verankerte Stages, Orte, Wege, Sperren, Flächen
+  und Labels behalten ihre realen Positionen; der Arbeitsbereich umfasst diese
+  Objekte und bleibt auf 10 km begrenzt. Freigabe zurücksetzen, Undo/Redo und
+  atomare bestehende Speicherung bleiben erhalten. Ein bereits geografisch
+  verankerter öffentlicher Bildplan muss vorher bewusst entfernt werden.
+- Polygon-Lasso für Festivalgelände, Zeltplatz, See und Parkplatz; Schließen am
+  Startpunkt oder per Enter, letzter Punkt per Backspace, Abbruch per Escape.
+  Vorläufige Namen erlauben späteres Benennen. Offene Zeichnungen blockieren
+  Speichern und Undo/Redo, können zum Verschieben pausiert werden und bleiben beim
+  Werkzeugwechsel erhalten. Nach erstmaliger Standortsuche ist Zeichnen erst
+  nach Bestätigung des Geländeankers möglich. Stage-Vorlagen und optionales 3D
+  bleiben verfügbar; 2D bleibt Standard.
+- ČÚZK-Ortofoto ČR als direkte Luftbild-Zeichenhilfe für Tschechien, nach 250 ms
+  Kameraruhe nachgeladen. Voriges Bild bleibt dabei an den ursprünglichen
+  Koordinaten. OSM für andere Standorte; höchstens 64 sichtbare Kacheln, kein
+  Bulk-/Offline-Download. Offene Lassos und Geländepunkt-Entwürfe behalten die
+  Quellenkennzeichnung auch nach Ausblenden der Luftbildhilfe. Google bleibt
+  ein ausdrücklich geöffneter externer
+  Orientierungslink; keine Google-Ableitung eigener Geometrie, kein Konto/Key/Abo.
+  Anbieterquellen und Bediengrenzen stehen in docs/MAP_PLANNING.md.
+- Karten-Unitprüfungen einschließlich global begrenzter Kamera/Kacheln,
+  geografischer Positions-Erhaltung, Erstverankerung, ungültiger Vierpunkt-
+  Auswahl und Bildplan-/Größenschutz bestanden. Typecheck und Staging-Webbuild
+  bestanden. 15 isolierte Admin-Browserfälle mit System-Chrome bestanden,
+  einschließlich vollständigem neuen Ablauf, Entwurfsschutz, Speichern/Neuladen,
+  späterem Namen, 320-px-Layout und axe. Keine echten Provider-/Admin-Schreibzugriffe
+  in den Tests; Browserbilder sind Fixture-Darstellungen. Kein neuer API-Vertrag,
+  keine Migration. Providerintegration war im vorangehenden Paket real gelesen
+  worden; diese Erweiterung testet Kameraführung und Geometrie mit Fixtures.
+- Selbstprüfung in dieser ausdrücklich agentenfreien Nebenunterhaltung; keine
+  unabhängige Agentenabnahme behauptet. Owner-Status inhaltlich angepasst, Build-9-
+  Einladungsevidenz aus PR #63 und native Erinnerungen als nächster iPhone-Schritt
+  erhalten; Gates unverändert 3/17. Owner-Build/15 Owner-Tests separat kontrolliert.
+- Öffentlicher Lesecheck: /build-info.json liefert sauberen 9ea7bd3, erstellt
+  03.12.2026 13:01:31 Europe/Berlin. Das enthält den zuvor ausgelieferten Editor
+  #66, aber noch nicht dieses Folgepaket. Veröffentlichung dieses Pakets als
+  separater Review-PR; kein Merge/Deploy im vorliegenden Arbeitsschritt.
+- Geänderte Bereiche: MapEditor, neue MapReference/workspace-Helfer, begrenzte
+  Tile-Auswahl mit freier Admin-Kamera, Styles, Karten-/Admin-Tests, Kartenanleitung,
+  Owner-Status und diese Übergabe. Nächster Schritt: PR-CI/Review abschließen,
+  anschließend das neue Paket gezielt im Adminportal ausliefern und mit dem
+  Betreiber echte bestätigte Geländeumrisse nachzeichnen.
+
+## Freigegebene Veröffentlichung des Kartenworkflows (03.12.2026, Codex)
+
+- Hannes beauftragt ausdrücklich die Live-Übernahme von PR #68 ins bestehende
+  Adminportal. Umsetzung ausschließlich in realm-admin; die iPhone-Arbeitskopie,
+  native Builds und TestFlight-Verteilung bleiben außerhalb dieses Pakets.
+- Produktstand 014de042c43f788d33c3b97ff20e0c210cef09cc: alle fünf CI-Jobs
+  (47105024992) und Owner-Prüfung (47105024949) bestanden. Die neue Kamera,
+  Vierpunkt-Abgrenzung, Lasso und Quellenhinweise sind in Chromium, Firefox,
+  WebKit sowie API-/Live-Integration geprüft. Lokale Nachweise siehe vorheriger
+  Übergabe. PR ist gegen main 9ea7bd3 konfliktfrei; keine neue Migration.
+- Dieser Freigabenachtrag ändert nur Fortschritts- und Owner-Dokumentation.
+  Funktionscode entspricht dem bereits geprüften Commit. Owner-Build und alle
+  15 Owner-Tests bestanden für den Nachtrag erneut. Die main-Push-CI und
+  der vorhandene explizite Staging-Workflow liefern den freigegebenen Stand aus.
+- Vorher/Nachher öffentliche Festivaldokumente vergleichen; App/Assets/API,
+  AASA GET/HEAD und native/Web-CORS kontrollieren. Den neuen Kartenablauf auf
+  ausgelieferten Assets mit isolierten API-Fixtures prüfen, ohne reale Festival-
+  daten zu schreiben. Erfolg erst bei sauberer, übereinstimmender öffentlicher
+  Buildinfo und bestandenen Nachprüfungen melden. Belege folgen im PR und privat.
+- Owner-Status auf den nun freigegebenen Ablauf und dessen Erprobung ausgerichtet.
+  Build-9-Einladungsevidenz und native Erinnerungen als paralleler iPhone-Schritt
+  bleiben erhalten, Release-Gates unverändert 3/17. Andere PRs nicht übernehmen.
+- Nächster Schritt: Freigabenachtrag veröffentlichen, PR #68 zusammenführen,
+  main-/Staging-Pipeline und öffentliche Auslieferung bestätigen. Danach kann
+  Hannes unter Karte den Standort-/Gelände-/Lasso-Ablauf ausprobieren.
