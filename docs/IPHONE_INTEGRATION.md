@@ -532,13 +532,23 @@ für `WWD3BX28GT.app.realm.festival`, aber auch die frische Rohtext-URL in einer
 neuen Notiz öffnet den Browser. Kein konkreter Konfigurations- oder Routingfehler
 ist festgestellt; die Diskrepanz bleibt offen. Vollständiger iPhone-Neustart,
 App-Symbolstart und erneuter Nordlicht-Link aus Notizen landeten ebenfalls im
-Browser. Als Nächstes den lokalen iOS-Zuordnungszustand auswerten, um
-Nutzerfreigabe und Site-/Frameworkfreigabe zu unterscheiden; Diagnoseprotokolle
-sind noch nicht erfasst. Der vollständige lokale Live-Lauf einschließlich Konsolen-Reload
+Browser. Der gefilterte lokale `swcutil_show.txt`-Ausschnitt für Realm-App und
+Domain zeigt Nutzer- und Site-/Frameworkfreigabe als unspecified. `LastChecked`
+(02.12.2026 23:46:11 Europe/Berlin) stimmt mit dem bekannten gecachten 404 vor
+dem AASA-Deployment überein: plausible Erklärung, kein belegter Grund. `NextCheck`
+ist im iPhone-Eintrag gespeicherter nächster Prüfzeitpunkt 03.12.2026 03:05:03
+Europe/Berlin, keine Garantie für Ausführung oder Erfolg. Drei separate Apple-CDN-Abrufe um 03.12.2026 01:15:03 Berlin-Zeit lieferten HTTP 200 mit korrektem
+identischem Inhalt und gingen an mindestens zwei Kanten; keine Aussage über alle
+Caches oder Geräteaktivierung. Aus dem lokalen Diagnosearchiv wurde nur das Mitglied
+`swcutil_show.txt` verarbeitet; ausgegeben wurden ausschließlich Realm-/Domainfelder.
+Keine weiteren Archivdateien
+wurden ausgewertet und keine Rohprotokolle veröffentlicht. Der vollständige lokale Live-Lauf einschließlich Konsolen-Reload
 und die Einladungsfälle in Chromium, Firefox und WebKit bestehen. Der letzte
 Browserlauncher-Fix ändert nur eine Testdatei, keinen ausgelieferten App-Code.
 Build- und Simulatorprüfungen ersetzen den fehlenden nativen Link-Erfolg nicht.
 Bislang gab es keinen neuen Build, keine App-Löschung und keine Neuinstallation;
-Profil-/Favoritenerhalt auf Build 9 wurde nicht berichtet. Profildaten und Outbox
-erhalten. Weitere Schritte richten sich nach dem Befund; native Erinnerungen
-folgen nach Klärung des Link-Einstiegs.
+Profil-/Favoritenerhalt auf Build 9 wurde nicht berichtet. iPhone online lassen
+und Notizen-Nordlicht-Link nach 03:05 am 03.12.2026 oder später am Morgen erneut öffnen; der
+gespeicherte Prüfzeitpunkt garantiert keine Ausführung oder Aktivierung. Weitere
+Schritte richten sich nach dem Ergebnis; native Erinnerungen folgen nach Klärung
+des Link-Einstiegs.
