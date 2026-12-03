@@ -155,10 +155,21 @@ async function open({ authorization = 'notDetermined', permissionResult = 'autho
 }
 
 const actCard = (page, id) => page.locator('.act-main').filter({ hasText: byId[id].artist })
+// A sheet's heading exists while its entry animation is still below the viewport.
+// Wait for the dialog to enter the screen, then keep Playwright's ordinary actionability checks.
+async function waitForSheetInViewport(page) {
+  await page.waitForFunction(() => {
+    const sheet = document.querySelector('.sheet')
+    if (!sheet) return false
+    const r = sheet.getBoundingClientRect()
+    return r.width > 0 && r.height > 0 && r.top >= -1 && r.left >= -1 && r.bottom <= innerHeight + 1 && r.right <= innerWidth + 1
+  })
+}
 async function openAct(page, id) {
   try {
     await actCard(page, id).click()
     await page.locator('.sheet').getByRole('heading', { name: byId[id].artist }).waitFor()
+    await waitForSheetInViewport(page)
   } catch (error) {
     const snapshot = await page.evaluate(() => ({
       url: location.href,
@@ -184,6 +195,7 @@ async function openPlanSettings(page) {
   const english = await isEnglish(page)
   await page.getByRole('button', { name: english ? 'Reminders for my plan' : 'Erinnerungen für Mein Plan' }).click()
   await reminderDialog(page, english).waitFor()
+  await waitForSheetInViewport(page)
   const choice = page.getByRole('combobox', { name: english ? 'Reminder time' : 'Erinnerungszeitpunkt' })
   await choice.waitFor()
   return choice
@@ -226,7 +238,7 @@ async function waitForPlanSchedule(page, ids, label = 'schedule', total = ids.le
   const scheduled = await page.evaluate(() => window.__realmReminder.scheduled.filter(entry => entry.festival === 'realm-open-air').map(({ actId, fireAt }) => ({ actId, fireAt })))
   return scheduled.sort((a, b) => a.actId.localeCompare(b.actId))
 }
-async function waitForReminderStatus(locator, page, label) {
+async function waitForReminderStatus(locator, page, label, errors = []) {
   try { await locator.waitFor() }
   catch (error) {
     let diagnostics = { fixtureUnavailable: true }
@@ -236,18 +248,21 @@ async function waitForReminderStatus(locator, page, label) {
         let savedState = null
         try {
           const saved = JSON.parse(localStorage.getItem('realm.v2:realm-open-air') || 'null')
-          savedState = saved && { plan: saved.plan, reminders: saved.reminders, reminderPreferences: saved.reminderPreferences }
+          savedState = saved && { clockMode: saved.clockMode, plan: saved.plan, reminders: saved.reminders, reminderPreferences: saved.reminderPreferences }
         } catch {}
         return {
           calls: fixture.calls.map(({ method, options }) => ({ method, festival: options.festival, reminderIds: options.reminders?.map(entry => entry.actId), fireAt: options.reminders?.map(entry => entry.fireAt) })),
           status: fixture.status('realm-open-air'), scheduled: fixture.scheduled.map(({ festival, actId, fireAt }) => ({ festival, actId, fireAt })),
           selected: document.querySelector('.sheet button[aria-label="Erinnerung"]')?.getAttribute('aria-pressed') ?? null,
           statusText: document.querySelector('[data-testid="native-reminder-status"]')?.textContent ?? null,
+          disabled: document.querySelector('.sheet button[aria-label="Erinnerung"]')?.disabled ?? null,
+          visibility: document.visibilityState,
+          tapEvents: window.__reminderTapEvents ?? [],
           savedState,
         }
       })
     } catch (diagnosticError) { diagnostics = { fixtureUnavailable: true, error: String(diagnosticError) } }
-    throw new Error(`${error.message}\nReminder status wait failed (${label}); safe fixture diagnostics: ${JSON.stringify(diagnostics)}`, { cause: error })
+    throw new Error(`${error.message}\nReminder status wait failed (${label}); safe fixture diagnostics: ${JSON.stringify({ ...diagnostics, pageErrors: errors })}`, { cause: error })
   }
 }
 
@@ -260,8 +275,18 @@ try {
       const section = sheet.getByTestId('native-reminder-status')
       await section.waitFor()
       assert.equal((await nativeCalls(page)).filter(call => call.method === 'requestPermission').length, 0)
+      await page.evaluate(() => {
+        window.__reminderTapEvents = []
+        for (const type of ['pointerdown', 'mousedown', 'pointerup', 'mouseup', 'click']) {
+          document.addEventListener(type, event => {
+            const button = event.target instanceof Element ? event.target.closest('button') : null
+            window.__reminderTapEvents.push({ type, trusted: event.isTrusted, label: button?.getAttribute('aria-label') ?? null, disabled: button?.disabled ?? null, pressed: button?.getAttribute('aria-pressed') ?? null })
+            window.__reminderTapEvents = window.__reminderTapEvents.slice(-20)
+          }, { capture: true, passive: true })
+        }
+      })
       await reminderButton(sheet).click()
-      await section.getByText('Mitteilungen sind ausgeschaltet. Du kannst sie in den iPhone-Einstellungen erlauben.').waitFor()
+      await waitForReminderStatus(section.getByText('Mitteilungen sind ausgeschaltet. Du kannst sie in den iPhone-Einstellungen erlauben.'), page, 'first permission denial', errors)
       assert.equal(await reminderButton(sheet).getAttribute('aria-pressed'), 'false')
       const calls = await nativeCalls(page)
       assert.equal(calls.filter(call => call.method === 'requestPermission').length, 1)
