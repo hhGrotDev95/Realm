@@ -101,21 +101,24 @@ gelöscht; der Endpunkt lieferte anschließend 404. Berechtigungs-/Settings- und
 Neuplanungsfälle sind nicht als bestanden belegt.
 
 Browser-, Swift- und SDK-Tests beweisen keine iPhone-Zustellung. Für die
-restliche Geräteabnahme die vorbereiteten synthetischen Acts verwenden:
+restliche zeitgebundene Geräteabnahme bei Bedarf ein frisches, isoliertes
+Testfestival anlegen; die früheren synthetischen Acts sind gelöscht. Offen sind:
 Erstzustimmung, verweigerte Berechtigung/Settings, Vordergrund, Flugmodus,
 Entfernen, neue Zeit/Absage und weitere Kalt-/Warmstarts zum richtigen
 Act/Festival. Profil-/Favoritenerhalt nach TestFlight-Update ist bestätigt.
 Uhrzeit nicht verändern; keine echten Festivaltermine für Tests umschreiben.
 
-Build 11 ist vorbereitet, aber noch nicht gebaut oder hochgeladen. Die neueren
-automatischen Plan-Erinnerungen haben lokal Unit-Prüfungen, Typecheck, Web-Build
-und 655 Übersetzungstexte bestanden. Neue Automatik-UI-Fälle bestehen in Chrome und WebKit einschließlich exakter 15→30→15-Neuplanung, Opt-outs, Ausschalten, Favoritenänderungen, Neustart und Fehlerpfaden.
-Ein älterer CI-Lauf hatte vier erfolgreiche Jobs; WebKit wartete im damaligen
-manuellen Berechtigungsfall auf eine geplante Mitteilung und lief aus. Die
-Ursache ist nicht festgestellt. Ein lokaler WebKit-Lauf mit Node 22 bestand die
-alten Browserfälle gegen den neueren Code, belegt aber keine Behebung dieser
-CI-Ursache. Der tatsächliche Stand steht in der jüngsten Übergabe in
-`REALM_PROGRESS.md`. A2b/B4 bleiben bis zur jeweiligen Geräteabnahme offen.
+Build 11 (`4fe85aca`) wurde nach vollständig grüner CI intern zu TestFlight
+hochgeladen (03.12.2026, 15:53:05 UTC). Signatur, Distribution ohne Debug-
+Berechtigung und 53 identische gebündelte Webdateien sind geprüft. Die neuen
+Automatikfälle bestehen in Chrome, Firefox und WebKit, einschließlich exakter
+15→30→15-Neuplanung, Ausnahmen, Ausschalten, Favoritenänderungen und Fehlerpfaden.
+Lokale Prüfungen belegen Speicherung vor nativer Planung auch nach einem Retry
+sowie keine Neuaktivierung nach Abmelden. Hannes bestätigt die TestFlight-Installation, erhaltene Profil-/Favoritendaten
+und die neue Auswahl Aus/15/30. Geplanter Status nach Vorlaufwechsel und Erhalt
+nach App-Neustart bleiben offen. Die oben beschriebenen Zustellbefunde bleiben
+an Build 10 gebunden. PR #67 ist ungemergt. A2b/B4 bleiben bis
+zur jeweiligen Geräteabnahme offen. Aktuelle Übergabe: `REALM_PROGRESS.md`.
 
 ## Primärquellen
 
