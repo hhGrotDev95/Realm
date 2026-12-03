@@ -1,7 +1,7 @@
 {
   "projectName": "Realm · Winter 2027",
   "reviewedAt": "2026-12-03",
-  "reviewedHandoff": "## Freigegebene Veröffentlichung der Thüringen-Luftbilder (03.12.2026, Codex)",
+  "reviewedHandoff": "## Kompakte Erinnerungen über Glocken-Icon (03.12.2026, Codex)",
   "releaseDate": "2027-01-22",
   "reviewedGateStates": {
     "A1": false,
@@ -37,14 +37,14 @@
     },
     {
       "title": "Releasegrenzen",
-      "text": "Sitzung auf Build 5, Text-/Link-Teilen auf Build 6 und Kalendereditor einschließlich Offline-Speichern und Plan-Datei auf Build 8 geprüft. Build 9 bestätigt den Kernpfad der Universal Links: nach einmaliger Auswahl „In Realm öffnen“ öffnen normale Notizen-Tipps die richtige Festival-Einladung im laufenden und kalten App-Start, einschließlich Festivalwechsel. „Beitreten“ wurde nicht angetippt. Native Erinnerungen, Offline-/Fehlerpfade und vollständige Geräte-/Store-Abnahme bleiben offen."
+      "text": "Sitzung auf Build 5, Text-/Link-Teilen auf Build 6 und Kalendereditor einschließlich Offline-Speichern und Plan-Datei auf Build 8 geprüft. Build 9 bestätigt den Kernpfad der Universal Links: nach einmaliger Auswahl „In Realm öffnen“ öffnen normale Notizen-Tipps die richtige Festival-Einladung im laufenden und kalten App-Start, einschließlich Festivalwechsel. „Beitreten“ wurde nicht angetippt. Build 10 bestätigt einzelne native Erinnerungen nach App-Ende sowie den Offline-/Ausschaltpfad mit automatischer Uhr; diese Zustellbelege werden nicht auf Build 11 übertragen. Build 11 zeigt die automatische Mein-Plan-Auswahl Aus/15/30. Der geplante Act-Status nach Wechsel auf 30 Minuten und der Erhalt nach Neustart sind für Build 11 noch zu prüfen. Vollständige Geräte-/Store-Abnahme bleibt offen."
     }
   ],
   "nextActions": [
     {
-      "title": "Native Erinnerungen ergänzen",
-      "text": "Native Erinnerungen sind das nächste iPhone-Arbeitspaket. Build 9 belegt weder Alarmzustellung noch Offline-/Fehlerpfade. Simulator-UI und iOS-16.4-Laufzeit bleiben eigene offene Nachweise.",
-      "owner": "Entwicklung"
+      "title": "Glocken-Dialog in Build 12 am iPhone prüfen",
+      "text": "Die permanente Erinnerungskarte entfällt. Eine Glocke in der Line-up-Leiste öffnet den bestehenden Dialog mit Fokusführung; Erklärungen sind eingeklappt, Status und nötige Aktionen bleiben sichtbar. Die grauen Optionen in Build 11 kamen vom gespeicherten Realm-Demo-Uhrmodus. „Echtzeit verwenden“ wechselt direkt in Echtzeit, ohne allein dadurch Mitteilungsberechtigung anzufordern; danach sind 15/30 Minuten wählbar. Build 12 aus dem sauberen Quellstand 51ce5aca ist am 03.12.2026 um 17:41:04 Europe/Berlin als TestFlight Internal Only hochgeladen. Alle fünf CI-Jobs 47150590232 bestehen, einschließlich WebKit und Live-Integration. Archiv und Distribution sind signiert und geprüft; 53 Webdateien stimmen bytegleich mit dem sauberen Quellstand überein, die Distribution enthält keine Debug-Berechtigung. Installation und Bedienprüfung von Build 12 sind noch offen. Nächster Schritt: Build 12 über TestFlight installieren, Datenerhalt und Glocken-Dialog prüfen, auf Echtzeit wechseln und 30-Minuten-Planstatus samt Erhalt nach vollständigem App-Neustart bestätigen. Build 11 ist laut Hannes installiert, Profil/Favoriten und Auswahl sind erhalten. Geplanter Act-Status nach Wechsel auf 30 Minuten und Erhalt nach vollständigem Neustart bleiben am iPhone offen. Die Zustellbelege A/B/C gelten weiterhin ausschließlich für Build 10. Kein neues Testfestival, PR #67 ungemergt, Main 1222366 erhalten, 3/17 Freigabepunkte unverändert; keine öffentliche Store-Einreichung.",
+      "owner": "Hannes + Entwicklung"
     },
     {
       "title": "Bestätigte Winterdaten beschaffen",
@@ -260,6 +260,18 @@
       "group": "Code"
     },
     {
+      "label": "Native Erinnerungen",
+      "url": "https://github.com/hhGrotDev95/Realm/blob/codex/realm-native-reminders/docs/NATIVE_REMINDERS.md",
+      "description": "Verhalten, technische Grenzen und noch ausstehender Geräteablauf.",
+      "group": "Dokumentation"
+    },
+    {
+      "label": "GitHub · Native Erinnerungen PR #67",
+      "url": "https://github.com/hhGrotDev95/Realm/pull/67",
+      "description": "Native Planung und Act-Einstieg mit unabhängiger Prüfung; noch nicht übernommen.",
+      "group": "Code"
+    },
+    {
       "label": "Thüringen-Luftbilder · Veröffentlichung",
       "url": "https://github.com/hhGrotDev95/Realm/pull/69",
       "description": "Geprüftes, zur Veröffentlichung freigegebenes Luftbildpaket mit abschließenden CI- und Auslieferungsbelegen.",
@@ -267,6 +279,11 @@
     }
   ],
   "recent": [
+    {
+      "date": "2026-12-03",
+      "title": "Kompakte Glocken-UI in Build 12 intern verteilt",
+      "summary": "Build 12 aus dem sauberen Quellstand 51ce5aca ist am 03.12.2026 um 17:41:04 Europe/Berlin als TestFlight Internal Only hochgeladen. Alle fünf CI-Jobs 47150590232 bestehen, einschließlich WebKit und Live-Integration. Archiv und Distribution sind signiert und geprüft; 53 Webdateien stimmen bytegleich mit dem sauberen Quellstand überein, die Distribution enthält keine Debug-Berechtigung. Installation und Bedienprüfung von Build 12 sind noch offen. Die permanente Erinnerungskarte entfällt. Eine Glocke in der Line-up-Leiste öffnet den bestehenden Dialog mit Fokusführung; Erklärungen sind eingeklappt, Status und nötige Aktionen bleiben sichtbar. Die grauen Optionen in Build 11 kamen vom gespeicherten Realm-Demo-Uhrmodus. „Echtzeit verwenden“ wechselt direkt in Echtzeit, ohne allein dadurch Mitteilungsberechtigung anzufordern; danach sind 15/30 Minuten wählbar. Build 11 ist laut Hannes installiert, Profil/Favoriten und Auswahl sind erhalten. Geplanter Act-Status nach Wechsel auf 30 Minuten und Erhalt nach vollständigem Neustart bleiben am iPhone offen. Die Zustellbelege A/B/C gelten weiterhin ausschließlich für Build 10. Kein neues Testfestival, PR #67 ungemergt, Main 1222366 erhalten, 3/17 Freigabepunkte unverändert; keine öffentliche Store-Einreichung."
+    },
     {
       "date": "2026-12-03",
       "title": "Kartenworkflow für das Adminportal freigegeben",
@@ -334,12 +351,12 @@
     }
   ],
   "device": {
-    "label": "Build 9 · Einladungslinks im Gerät bestätigt",
-    "summary": "Nach einmaliger Auswahl „In Realm öffnen“ in Notizen öffnen normale Link-Tipps die richtige Festival-Einladung ohne Browser: der Realm-Open-Air-Link bei laufender App öffnet Realm Open Air, der Nordlicht-Link nach vollständigem Schließen Nordlicht Sessions. „Beitreten“ wurde nicht angetippt. Keine neuen Build-/Installationsaktionen; Profil-/Favoritenerhalt sowie Offline-/Fehlerpfade sind nicht belegt. Native Erinnerungen folgen; vollständige A2b-/B4-Abnahme bleibt offen."
+    "label": "Build 12 intern hochgeladen · Geräteprüfung offen",
+    "summary": "Build 12 aus dem sauberen Quellstand 51ce5aca ist am 03.12.2026 um 17:41:04 Europe/Berlin als TestFlight Internal Only hochgeladen. Alle fünf CI-Jobs 47150590232 bestehen, einschließlich WebKit und Live-Integration. Archiv und Distribution sind signiert und geprüft; 53 Webdateien stimmen bytegleich mit dem sauberen Quellstand überein, die Distribution enthält keine Debug-Berechtigung. Installation und Bedienprüfung von Build 12 sind noch offen. Build 11 ist laut Hannes installiert, Profil/Favoriten und Auswahl sind erhalten. Geplanter Act-Status nach Wechsel auf 30 Minuten und Erhalt nach vollständigem Neustart bleiben am iPhone offen. Die Zustellbelege A/B/C gelten weiterhin ausschließlich für Build 10. Kein neues Testfestival, PR #67 ungemergt, Main 1222366 erhalten, 3/17 Freigabepunkte unverändert; keine öffentliche Store-Einreichung."
   },
   "web": {
     "label": "Web-Stand separat nachprüfbar",
-    "summary": "Der freie Karten-/Lasso-Ablauf aus PR #68 ist vollständig geprüft und für die bestehende Staging-Pipeline freigegeben. Der tatsächliche ausgelieferte Commit wird unter /development und /build-info.json überprüft. Letzter öffentlicher Vorabcheck: sauberer 9ea7bd3 mit bisherigem Stage-/3D-Editor; der Freigabetext allein belegt noch keine neue Auslieferung. Web-Deploys aktualisieren die installierte iPhone-App nicht.",
+    "summary": "Der Erinnerungsbranch enthält Main 1222366 einschließlich Kartenpaketen PR #68/#69. Der letzte hier separat bestätigte öffentliche /build-info.json-Stand war d135628 (03.12.2026 12:54:49 UTC); aktuelle Web-Auslieferung separat unter /development prüfen. PR #63 wurde mit CI, Staging und Owner-Portal bestätigt. PR #67 ist ungemergt; Build 11 aus 4fe85aca ist als installiert bestätigt; Build 12 aus 51ce5aca ist intern hochgeladen, Installation noch offen. Native App- und Web-Veröffentlichungen sind getrennt.",
     "url": "https://realm-staging.heidlhannes95.workers.dev/development"
   },
   "gateOverrides": {
@@ -351,7 +368,7 @@
     "A2b": {
       "state": "in-progress",
       "owner": "Entwicklung",
-      "note": "Build 9 bestätigt nach einmaliger Auswahl „In Realm öffnen“ den Universal-Link-Kernpfad: normale Notizen-Tipps öffnen im laufenden und kalten App-Start das richtige Festival mit Einladung, einschließlich Festivalwechsel, ohne Browser. „Beitreten“ wurde nicht angetippt. Offline-/Fehlerpfade, tatsächlicher Crew-Beitritt, Profil-/Favoritenerhalt auf Build 9 und weitere B4-Fälle bleiben offen; native Erinnerungen folgen. Gate bleibt in Bearbeitung."
+      "note": "Build 9 bestätigt normale Universal-Link-Tipps bei laufender/beendeter App zum richtigen Festival mit Einladung, ohne tatsächlichen Beitritt. Build 12 aus dem sauberen Quellstand 51ce5aca ist am 03.12.2026 um 17:41:04 Europe/Berlin als TestFlight Internal Only hochgeladen. Alle fünf CI-Jobs 47150590232 bestehen, einschließlich WebKit und Live-Integration. Archiv und Distribution sind signiert und geprüft; 53 Webdateien stimmen bytegleich mit dem sauberen Quellstand überein, die Distribution enthält keine Debug-Berechtigung. Installation und Bedienprüfung von Build 12 sind noch offen. Build 11 ist laut Hannes installiert, Profil/Favoriten und Auswahl sind erhalten. Geplanter Act-Status nach Wechsel auf 30 Minuten und Erhalt nach vollständigem Neustart bleiben am iPhone offen. Die Zustellbelege A/B/C gelten weiterhin ausschließlich für Build 10. Kein neues Testfestival, PR #67 ungemergt, Main 1222366 erhalten, 3/17 Freigabepunkte unverändert; keine öffentliche Store-Einreichung. Weitere Geräte-/Fehlerfälle bleiben offen; das Gate bleibt in Bearbeitung."
     },
     "A3": {
       "state": "blocked",

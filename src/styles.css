@@ -616,3 +616,15 @@ select.field { appearance: none; }
 .stage-template:hover, .stage-template:focus-visible { border-color: var(--brand); outline: 2px solid var(--brand); outline-offset: 1px; }
 .stage-template:disabled { opacity: .5; cursor: not-allowed; }
 @media (max-width: 700px) { .stage-template-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+
+/* Plan reminders stay behind one toolbar bell; details do not displace the line-up. */
+.lineup-toolbar { flex-wrap: wrap; }
+.plan-reminder-settings h2 { font-size: 22px; margin: 0 32px 18px 0; }
+.plan-reminder-settings .field { margin-top: 6px; }
+.plan-reminder-settings p { margin: 12px 0; }
+.plan-reminder-demo { padding: 10px 12px; border-radius: 12px; background: var(--surface-2); }
+.plan-reminder-demo p { margin: 0 0 8px; }
+.plan-reminder-info { margin-top: 8px; padding-left: 0; }
+@media (max-width: 360px) {
+  .lineup-toolbar .seg button { padding-inline: 9px; }
+}
