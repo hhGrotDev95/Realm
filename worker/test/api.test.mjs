@@ -718,7 +718,7 @@ try {
     assert.equal((await put({ mapPlan: plan, stages, pois })).status, 200)
     assert.equal((await api('PUT', '/api/admin/festivals/nordlicht/stages', 'test-admin-token', { stages: before.stages }, null)).status, 200)
     assert.equal((await doc()).festival.mapPlan.verified, false, 'stage editor invalidates review')
-    const design = { background: '#171b23', source: 'cuzk', areas: [{ id: 'hall', name: 'Testhall', kind: 'building', points: [{ x: 400, y: 650 }, { x: 600, y: 650 }, { x: 600, y: 750 }, { x: 400, y: 750 }], color: '#334155', height: 12, blocked: true, label: { x: 500, y: 700 }, labelSize: 24, labelAngle: 0 }] }
+    const design = { background: '#171b23', source: 'cuzk', areas: [{ id: 'hall', name: 'Testhall', kind: 'building', rotation: 30, points: [{ x: 400, y: 650 }, { x: 600, y: 650 }, { x: 600, y: 750 }, { x: 400, y: 750 }], color: '#334155', height: 12, blocked: true, label: { x: 500, y: 700 }, labelSize: 24, labelAngle: 0 }] }
     assert.equal((await put({ mapPlan: { ...plan, design }, stages, pois })).status, 400, 'review rejects a route through a building footprint')
     const invalidDesign = { ...design, areas: [{ ...design.areas[0], height: 61 }] }
     assert.equal((await put({ mapPlan: { ...plan, verified: false, design: invalidDesign }, stages, pois })).status, 400, 'draft schema validates design')

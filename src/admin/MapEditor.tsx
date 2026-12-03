@@ -6,6 +6,8 @@ import { Ground } from '../screens/MapGround'
 import { poiIcon, pinInk } from '../screens/mapIcons'
 import { useAdminForm } from './Editing'
 import { AreaInspector, AREA_LABEL, AREA_COLOR } from './AreaInspector'
+import { StageTemplates } from './StageTemplates'
+import { templatePoints, templateLabel, areaFrame, transformArea, resizeHandle, resizeFromHandle, type StageTemplate } from '../map/shapes'
 import { DesignAreas, DesignCredit, DesignPreview } from '../map/DesignLayers'
 import { orthophotoUrl, withinCzechCoverage } from '../map/reference'
 import { emptyPlan, emptyDesign, polygonInvalid, AREA_KINDS, type MapArea, mapIssues, parseMapPlan, walkingRoute, toGeo, MAP_W, MAP_H, POI_ICONS, type Point, type MapPlan, type GeoAnchor, type PoiIcon } from '../map/plan'
@@ -56,6 +58,7 @@ export function MapEditor({ token, flash, slug, reload }: { token: string; flash
   const [viewport, setViewport] = useState<MapViewport>(FULL_MAP)
   const [from, setFrom] = useState(''), [to, setTo] = useState('')
   const [drawing, setDrawing] = useState<Point[]>([]), [areaKind, setAreaKind] = useState<MapArea['kind']>('zone')
+  const [keepRatio, setKeepRatio] = useState(true)
   const [reference, setReference] = useState<'none' | 'cuzk' | 'image'>('none'), [referenceImage, setReferenceImage] = useState<string | null>(null), [referenceOpacity, setReferenceOpacity] = useState(.65), [referenceFailed, setReferenceFailed] = useState(false)
   const referenceFile = useRef<HTMLInputElement>(null)
   const [previewOpen, setPreviewOpen] = useState(false), [showAreas, setShowAreas] = useState(true), [showLabels, setShowLabels] = useState(true)
@@ -81,20 +84,22 @@ export function MapEditor({ token, flash, slug, reload }: { token: string; flash
   const preview = useMemo(() => walkingRoute(plan, points, from, to, true), [plan, points, from, to])
   const selectedPoi = points.find(p => p.id === selected)
   const design = plan.design ?? emptyDesign()
-  const selectedArea = design.areas.find(a => selected === 'area:' + a.id || selected === 'label:' + a.id || selected?.startsWith('vertex:' + a.id + ':'))
+  const selectedArea = design.areas.find(a => selected === 'area:' + a.id || selected === 'label:' + a.id || selected === 'size:' + a.id || selected?.startsWith('vertex:' + a.id + ':'))
   const selectedNode = plan.nodes.find(n => 'node:' + n.id === selected)
   const update = (fn: (value: EditorState) => EditorState, record = true, geometry = true) => setHistory(h => { let next = fn(h.present); if (geometry && reference === 'cuzk') next = { ...next, plan: { ...next.plan, design: { ...(next.plan.design ?? emptyDesign()), source: 'cuzk' } } }; return { past: record ? [...h.past, h.present].slice(-30) : h.past, present: geometry ? { ...next, plan: { ...next.plan, verified: false } } : next, future: [] } })
   const changePlan = (fn: (p: MapPlan) => MapPlan, geometry = true) => update(d => ({ ...d, plan: fn(d.plan) }), true, geometry)
   const patchArea = (patch: Partial<MapArea>, geometry = true) => changePlan(p => ({ ...p, design: { ...(p.design ?? emptyDesign()), areas: (p.design?.areas ?? []).map(a => a.id === selectedArea?.id ? { ...a, ...patch } : a) } }), geometry)
-  const createArea = (points: Point[]) => {
+  const createArea = (points: Point[], template?: StageTemplate) => {
     if (polygonInvalid(points)) return flash('err', 'Mindestens drei unterschiedliche Eckpunkte setzen; Linien dürfen sich nicht kreuzen.')
     if (design.areas.length >= 60) return flash('err', 'Höchstens 60 Flächen pro Karte')
     const id = nextId('area', design.areas.map(a => a.id))
-    const area: MapArea = { id, name: AREA_LABEL[areaKind], kind: areaKind, points, color: AREA_COLOR[areaKind], height: ['stage', 'building'].includes(areaKind) ? 8 : 0, blocked: ['building', 'restricted', 'water'].includes(areaKind), label: { x: points.reduce((n, p) => n + p.x, 0) / points.length, y: points.reduce((n, p) => n + p.y, 0) / points.length }, labelSize: 24, labelAngle: 0 }
+    const area: MapArea = { id, name: template?.name ?? AREA_LABEL[areaKind], kind: template ? 'stage' : areaKind, points, color: template?.color ?? AREA_COLOR[areaKind], height: template || ['stage', 'building'].includes(areaKind) ? 8 : 0, blocked: !!template || ['building', 'restricted', 'water'].includes(areaKind), label: { x: points.reduce((n, p) => n + p.x, 0) / points.length, y: points.reduce((n, p) => n + p.y, 0) / points.length }, labelSize: 24, labelAngle: 0 }
+    if (template) { const frame = areaFrame(area); area.label = templateLabel(template, frame.center, frame.depth); area.labelSize = Math.max(8, Math.min(20, frame.width / (area.name.length * .6))) }
     changePlan(p => ({ ...p, design: { ...(p.design ?? emptyDesign()), areas: [...(p.design?.areas ?? []), area] } })); setDrawing([]); setMode('select'); select('area:' + id)
   }
   const changeMode = (next: Mode) => { drag.current = null; setMode(next); select(null); setLastNode(null); setActiveWall(null) }
   const position = (id: string): Point | undefined => {
+    if (id.startsWith('size:')) { const area = design.areas.find(a => a.id === id.slice(5)); return area ? resizeHandle(area) : undefined }
     if (id.startsWith('vertex:')) { const [, area, i] = id.split(':'); return design.areas.find(a => a.id === area)?.points[Number(i)] }
     if (id.startsWith('area:') || id.startsWith('label:')) return design.areas.find(a => a.id === id.split(':')[1])?.label
     if (id.startsWith('node:')) return plan.nodes.find(n => n.id === id.slice(5))
@@ -103,6 +108,7 @@ export function MapEditor({ token, flash, slug, reload }: { token: string; flash
     return points.find(p => p.id === id)
   }
   const move = (id: string, p: Point, record = true) => update(d => {
+    if (id.startsWith('size:')) return { ...d, plan: { ...d.plan, design: { ...(d.plan.design ?? emptyDesign()), areas: (d.plan.design?.areas ?? []).map(a => a.id === id.slice(5) ? resizeFromHandle(a, p, keepRatio) ?? a : a) } } }
     if (id.startsWith('vertex:') || id.startsWith('area:') || id.startsWith('label:')) {
       const [kind, areaId, vertex] = id.split(':')
       return { ...d, plan: { ...d.plan, design: { ...(d.plan.design ?? emptyDesign()), areas: (d.plan.design?.areas ?? []).map(a => {
@@ -161,6 +167,7 @@ export function MapEditor({ token, flash, slug, reload }: { token: string; flash
     <section className="card map-design-tools"><div className="row" style={{ gap: 12, flexWrap: 'wrap' }}><label className="admin-field"><span>Neue Fläche</span><select aria-label="Neue Fläche" className="field" value={areaKind} onChange={e => setAreaKind(e.target.value as MapArea['kind'])}>{AREA_KINDS.map(k => <option value={k} key={k}>{AREA_LABEL[k]}</option>)}</select></label><button className="btn secondary sm" onClick={() => { const x = viewport.x + viewport.width / 2, y = viewport.y + viewport.height / 2; createArea([{ x: x - 60, y: y - 40 }, { x: x + 60, y: y - 40 }, { x: x + 60, y: y + 40 }, { x: x - 60, y: y + 40 }]) }}>Rechteck setzen</button><button className="btn secondary sm" onClick={() => setPreviewOpen(true)}>3D-Vorschau</button></div>
       {(mode === 'area' || drawing.length > 0) && <div className="map-editor-toolbar" style={{ marginTop: 10 }}><span className="small">{drawing.length} Eckpunkte · zum Zeichnen auf die Karte klicken</span><button className="btn primary sm" disabled={drawing.length < 3} onClick={() => createArea(drawing)}>Fläche abschließen</button><button className="btn ghost sm" disabled={!drawing.length} onClick={() => setDrawing(v => v.slice(0, -1))}>Letzten Eckpunkt entfernen</button><button className="btn ghost sm" disabled={!drawing.length} onClick={() => setDrawing([])}>Zeichnung verwerfen</button></div>}
     </section>
+    <StageTemplates disabled={drawing.length > 0 || design.areas.length >= 60} add={template => { const width = Math.min(120, viewport.width * .6), depth = template.id === 'round' ? width : Math.min(80, viewport.height * .4); createArea(templatePoints(template, { x: viewport.x + viewport.width / 2, y: viewport.y + viewport.height / 2 }, width, depth), template) }} />
     <div className="map-workbench-grid">
       <section className="card map-editor-surface">
         <div className="row" style={{ gap: 8, flexWrap: 'wrap', marginBottom: 10 }}>
@@ -186,6 +193,7 @@ export function MapEditor({ token, flash, slug, reload }: { token: string; flash
           </g>
           {showAreas && <DesignAreas plan={plan} labels={showLabels} onSelect={mode === 'select' ? id => { startedOnPin.current = true; select('area:' + id) } : undefined} />}
           {selectedArea && mode === 'select' && <g><polygon points={pointList(selectedArea.points)} fill="none" stroke="#fff" strokeWidth="3" strokeDasharray="6 4" pointerEvents="none" />{selectedArea.points.map((p, i) => <g key={i} transform={`translate(${p.x} ${p.y})`} className="ed-pin" {...pinProps(`vertex:${selectedArea.id}:${i}`, `Flächenecke ${i + 1}`)}><circle r="9" fill="#fff" stroke="#111827" strokeWidth="3" /></g>)}<g transform={`translate(${selectedArea.label.x} ${selectedArea.label.y})`} className="ed-pin" {...pinProps(selected?.startsWith('label:') ? 'label:' + selectedArea.id : 'area:' + selectedArea.id, selected?.startsWith('label:') ? 'Beschriftung' : 'Ganze Fläche')}><circle r="15" fill="#111827" stroke="#fff" strokeWidth="2" /><path d="M-7 0H7M0-7V7" stroke="#fff" strokeWidth="2" /></g></g>}
+          {selectedArea && mode === 'select' && <g transform={`translate(${resizeHandle(selectedArea).x} ${resizeHandle(selectedArea).y})`} className="ed-pin" {...pinProps('size:' + selectedArea.id, 'Fläche skalieren')}><rect x="-10" y="-10" width="20" height="20" rx="3" fill="#fff" stroke="#7c3aed" strokeWidth="3" /><path d="M-5 5L5-5M-2-5H5V2" fill="none" stroke="#111827" strokeWidth="2" /></g>}
           {drawing.length > 0 && <g pointerEvents="none"><polyline points={pointList(drawing)} stroke="#facc15" strokeWidth="3" fill="rgba(250,204,21,.12)" />{drawing.map((p, i) => <circle key={i} cx={p.x} cy={p.y} r="6" fill="#facc15" />)}</g>}
           <PlanGeometry plan={plan} />
           {plan.access.map(access => { const p = points.find(p => p.id === access.poi), n = plan.nodes.find(n => n.id === access.node); return p && n ? <line key={access.poi} x1={p.x} y1={p.y} x2={n.x} y2={n.y} stroke="#facc15" strokeWidth="3" strokeDasharray="5 5" pointerEvents="none" /> : null })}
@@ -204,7 +212,7 @@ export function MapEditor({ token, flash, slug, reload }: { token: string; flash
       </section>
       <aside className="stack" style={{ gap: 14 }}>
         <section className="card"><h3 className="admin-h">Gestaltung und Ebenen</h3><label className="admin-field"><span>Hintergrundfarbe</span><input className="field" type="color" value={design.background} onChange={e => changePlan(p => ({ ...p, design: { ...(p.design ?? emptyDesign()), background: e.target.value } }), false)} /></label><div className="map-area-list">{[...design.areas].reverse().map(a => <button key={a.id} className="list-item" aria-pressed={selectedArea?.id === a.id} onClick={() => { select('area:' + a.id); setMode('select') }}><span className="area-swatch" style={{ background: a.color }} /><span className="grow">{a.name || 'Unbenannte Fläche'}</span><span className="tiny muted">{a.blocked ? 'Gesperrt' : AREA_LABEL[a.kind]}</span></button>)}</div><p className="tiny muted">Obere Einträge liegen vorn. Zeichenhilfen und Luftbilder werden nicht in die gestaltete Besucherkarte übernommen.</p></section>
-        {selectedArea && <AreaInspector area={selectedArea} patch={patchArea} index={design.areas.indexOf(selectedArea)} count={design.areas.length} selectLabel={() => select('label:' + selectedArea.id)} remove={() => { changePlan(p => ({ ...p, design: { ...design, areas: design.areas.filter(a => a.id !== selectedArea.id) } })); select(null) }} duplicate={() => { if (design.areas.length >= 60) return flash('err', 'Höchstens 60 Flächen pro Karte'); const id = nextId('area', design.areas.map(a => a.id)); changePlan(p => ({ ...p, design: { ...design, areas: [...design.areas, { ...structuredClone(selectedArea), id, name: (selectedArea.name + ' Kopie').slice(0, 60) }] } })); select('area:' + id) }} reorder={delta => { const areas = [...design.areas], i = areas.indexOf(selectedArea); [areas[i], areas[i + delta]] = [areas[i + delta], areas[i]]; changePlan(p => ({ ...p, design: { ...design, areas } }), false) }} />}
+        {selectedArea && <AreaInspector area={selectedArea} patch={patchArea} metersPerUnit={plan.geo ? plan.geo.widthMeters / MAP_W : null} keepRatio={keepRatio} setKeepRatio={setKeepRatio} transform={(width, depth, rotation) => { const next = transformArea(selectedArea, width, depth, rotation); if (!next) return flash('err', 'Größe oder Drehung passt nicht in den Kartenausschnitt. Fläche verkleinern oder zur Mitte verschieben.'); patchArea(next) }} index={design.areas.indexOf(selectedArea)} count={design.areas.length} selectLabel={() => select('label:' + selectedArea.id)} remove={() => { changePlan(p => ({ ...p, design: { ...design, areas: design.areas.filter(a => a.id !== selectedArea.id) } })); select(null) }} duplicate={() => { if (design.areas.length >= 60) return flash('err', 'Höchstens 60 Flächen pro Karte'); const id = nextId('area', design.areas.map(a => a.id)); changePlan(p => ({ ...p, design: { ...design, areas: [...design.areas, { ...structuredClone(selectedArea), id, name: (selectedArea.name + ' Kopie').slice(0, 60) }] } })); select('area:' + id) }} reorder={delta => { const areas = [...design.areas], i = areas.indexOf(selectedArea); [areas[i], areas[i + delta]] = [areas[i + delta], areas[i]]; changePlan(p => ({ ...p, design: { ...design, areas } }), false) }} />}
 
         <section className="card"><h3 className="admin-h">Festivalposition</h3><p className="small muted">Koordinaten des Geländemittelpunkts festlegen. Der Kartenausschnitt bestimmt den Maßstab. Bestehende Punkte danach auf der echten Karte prüfen.</p>
           <label className="admin-field"><span>Koordinaten oder Kartenlink</span><input className="field" value={coordinateInput} placeholder="50.1234, 14.5678" onChange={e => setCoordinateInput(e.target.value)} /></label>

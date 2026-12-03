@@ -1139,6 +1139,7 @@ try {
     await org.getByText('Karte gespeichert', { exact: true }).waitFor()
     await visitor.reload(); await nav(visitor, 'Map')
     await visitor.getByTestId('design-areas').getByText('Testwiese Stage', { exact: true }).waitFor()
+    assert.equal(await visitor.getByRole('dialog', { name: '3D-Vorschau' }).count(), 0, 'visitor map starts in 2D')
     assert.equal(await visitor.getByTestId('reference-image').count(), 0)
     await visitor.getByRole('button', { name: 'Ebenen', exact: true }).click()
     await visitor.getByRole('button', { name: '3D-Vorschau', exact: true }).click()

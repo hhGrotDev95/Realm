@@ -5,7 +5,7 @@ export type GeoAnchor = { lat: number; lng: number; widthMeters: number }
 export const POI_ICONS = ['default', 'food', 'bar', 'coffee', 'merch', 'cloakroom', 'charging', 'parking', 'accessible', 'water', 'wc', 'medical', 'info', 'entrance', 'camping', 'shuttle'] as const
 export type PoiIcon = typeof POI_ICONS[number]
 export const AREA_KINDS = ['zone', 'stage', 'building', 'camping', 'food', 'green', 'water', 'restricted'] as const
-export type MapArea = { id: string; name: string; kind: typeof AREA_KINDS[number]; points: Point[]; color: string; height: number; blocked: boolean; label: Point; labelSize: number; labelAngle: number }
+export type MapArea = { id: string; name: string; kind: typeof AREA_KINDS[number]; points: Point[]; color: string; height: number; blocked: boolean; label: Point; labelSize: number; labelAngle: number; rotation?: number }
 export type MapDesign = { background: string; areas: MapArea[]; source: 'own' | 'cuzk' }
 export const emptyDesign = (): MapDesign => ({ background: '#171b23', areas: [], source: 'own' })
 export type MapPlan = {
@@ -85,8 +85,9 @@ export function parseMapPlan(value: unknown): MapPlan {
       areaIds.add(id)
       if (typeof a.name !== 'string' || !a.name.trim() || a.name.length > 60 || !AREA_KINDS.includes(a.kind as MapArea['kind'])) throw new Error('Flächenname oder Kategorie ungültig')
       if (!finite(a.height, 0, 60) || typeof a.blocked !== 'boolean' || !finite(a.labelSize, 8, 64) || !finite(a.labelAngle, -180, 180)) throw new Error('Flächenhöhe oder Beschriftung ungültig')
+      if (a.rotation !== undefined && !finite(a.rotation, -180, 180)) throw new Error('Flächendrehung ungültig')
       if (polygonInvalid(points)) throw new Error('Eine Fläche braucht mindestens drei unterschiedliche, kreuzungsfreie Eckpunkte')
-      return { id, name: a.name.trim(), kind: a.kind as MapArea['kind'], points, color: color(a.color), height: a.height, blocked: a.blocked, label: point(a.label), labelSize: a.labelSize, labelAngle: a.labelAngle }
+      return { id, name: a.name.trim(), kind: a.kind as MapArea['kind'], points, color: color(a.color), height: a.height, blocked: a.blocked, label: point(a.label), labelSize: a.labelSize, labelAngle: a.labelAngle, ...(a.rotation === undefined ? {} : { rotation: a.rotation as number }) }
     })
     design = { background: color(d.background), source: d.source, areas }
   }

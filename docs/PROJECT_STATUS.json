@@ -1,7 +1,7 @@
 {
   "projectName": "Realm · Winter 2027",
   "reviewedAt": "2026-12-03",
-  "reviewedHandoff": "## Geländeplan-Editor mit Luftbildhilfe und Flächengestaltung (03.12.2026, Codex)",
+  "reviewedHandoff": "## Stage-Vorlagen und skalierbare Grundrisse (03.12.2026, Codex)",
   "releaseDate": "2027-01-22",
   "reviewedGateStates": {
     "A1": false,
@@ -58,7 +58,7 @@
     },
     {
       "title": "Festivalposition und Wege mit bestätigten Daten pflegen",
-      "text": "Grundlegende Kartenplanung ist online. Der erweiterte Editor mit amtlicher tschechischer Luftbildhilfe, farbigen Flächen, Beschriftungen, Gebäudesperren und räumlicher Vorschau wird separat geprüft. Danach eigene freigegebene Geländedaten einzeichnen; Wege vor Ort prüfen. Besucher-GPS bleibt zurückgestellt.",
+      "text": "Grundlegende Kartenplanung ist online. PR #66 ergänzt amtliche tschechische Luftbildhilfe, farbige Flächen, sechs skalierbare Stage-Vorlagen, Drehung und optionale 3D-Vorschau. Danach eigene freigegebene Geländedaten einzeichnen; Wege vor Ort prüfen. Besucher-GPS bleibt zurückgestellt.",
       "owner": "Hannes + Entwicklung"
     },
     {

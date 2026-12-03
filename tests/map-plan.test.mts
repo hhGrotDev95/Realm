@@ -70,3 +70,26 @@ const [west, south, east, north] = orthophoto.searchParams.get('BBOX')!.split(',
 assert.ok(west < east && south < north)
 assert.ok(Math.abs((north - south) / (east - west) - .94) < 1e-8, 'north-up image matches the map aspect ratio')
 console.log('✓ Vector design schema, building obstacles, legacy plans and orthophoto alignment')
+
+const { STAGE_TEMPLATES, templatePoints, templateLabel, areaFrame, transformArea, resizeHandle, resizeFromHandle } = await import('../src/map/shapes.ts')
+const close = (a: number, b: number) => assert.ok(Math.abs(a - b) < 1e-6, `${a} != ${b}`)
+for (const template of STAGE_TEMPLATES) {
+  const area = { ...designPlan.design!.areas[0], points: templatePoints(template, { x: 500, y: 450 }, 120, 80), label: { x: 500, y: 450 }, labelAngle: 0 }
+  assert.doesNotThrow(() => parseMapPlan({ ...designPlan, design: { ...designPlan.design, areas: [area] } }), template.name)
+  assert.ok(inside(templateLabel(template, { x: 500, y: 450 }, 80), area.points), 'default stage label is inside its footprint')
+  for (const rotation of [-180, -90, -35, 0, 45, 90, 180]) {
+    const changed = transformArea(area, 60, 30, rotation)!
+    assert.ok(changed, template.name)
+    const frame = areaFrame(changed); close(frame.width, 60); close(frame.depth, 30); close(frame.center.x, 500); close(frame.center.y, 450)
+    const restored = transformArea(changed, 120, 80, 0)!
+    restored.points.forEach((p, i) => { close(p.x, area.points[i].x); close(p.y, area.points[i].y) })
+    assert.doesNotThrow(() => parseMapPlan({ ...designPlan, design: { ...designPlan.design, areas: [changed] } }))
+  }
+  assert.equal(transformArea(area, 2000, 2000, 0), null, 'oversize rejected instead of distorting/clipping the footprint')
+  assert.equal(transformArea(area, NaN, 30, 0), null)
+  const handle = resizeHandle(area), resized = resizeFromHandle(area, { x: handle.x + 30, y: handle.y + 20 }, true)!
+  close(areaFrame(resized).width / areaFrame(resized).depth, 1.5)
+  const invalid = { ...area, rotation: 181 }
+  assert.throws(() => parseMapPlan({ ...designPlan, design: { ...designPlan.design, areas: [invalid] } }))
+}
+console.log('✓ Stage templates, rotated dimension round trips, proportional resizing and bounds')

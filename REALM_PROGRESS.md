@@ -1192,3 +1192,34 @@ separate nächste Schritte; Development-Build 7 belegt keinen TestFlight-Upload.
   nativer Build. Standorte und Wege brauchen bestätigte Betreiber-/Vor-Ort-Daten.
   Freigaben unverändert 3/17. Nächster Schritt: letzte Browser-/CI-Prüfung, danach
   bewusste Übernahme; anschließend eigenen Geländeplan einzeichnen und prüfen.
+
+## Stage-Vorlagen und skalierbare Grundrisse (03.12.2026, Codex)
+
+- Ergänzung auf Nutzerwunsch innerhalb PR #66: sechs generische Stage-Vorlagen,
+  Skaliergriff, Breite/Tiefe nach Kartenmaßstab, proportionale Größenänderung und
+  Drehung um den Mittelpunkt. Vorlagen bleiben editierbare eigene Polygone.
+- 2D bleibt Standard; 3D öffnet nur auf ausdrückliche Auswahl. In Admin und
+  Besucher-Test abgesichert. Keine automatische Umschaltung und kein neuer
+  nativer/TestFlight-Build; parallele iPhone-Arbeitskopie unberührt.
+- Optionales rotation-Feld im bestehenden Designblock speichert Bearbeitungsachsen.
+  Schema prüft endliche Winkel; Transformationsprüfung erhält Mittelpunkt,
+  Beschriftung, Proportionen und Kartengrenzen. Geometrieänderungen entziehen
+  Wegefreigabe. Vorlagen für Bühnen sind zunächst für Wege gesperrt.
+- Stand vor dieser Ergänzung: Commit 52dbc589, alle fünf CI-Jobs erfolgreich
+  (Run 47092414391), Owner-Prüfung erfolgreich, alle 30 lokalen Live-Fälle mit
+  Exit 0 bestanden. Dieser Nachweis gilt für das vorangehende Kartenpaket.
+- Für die Ergänzung: Web-/Worker-Typprüfung und Kartentests mit sechs Vorlagen,
+  sieben Drehwinkeln, Größen-Rundreisen, Grenzen und Beschriftungspositionen
+  bestanden. 46 API-Fälle mit Drehungs-Persistenz sowie alle 22 Migrationen
+  bestanden. 14 Admin-Fälle einschließlich Maus-Skalierung, Größenfeldern,
+  Drehung, Undo, Speichern/Neuladen, optionalem 3D und 320-px/axe bestanden.
+  Abschließende Wiederholung nach verbesserter Standard-Beschriftung ebenfalls
+  mit Exit 0 bestanden; neuer CI-Nachweis wird im PR ergänzt. Staging-Webbuild,
+  Owner-Build und alle 15 Owner-Tests erneut bestanden.
+- Dateien: neue map/shapes und admin/StageTemplates, AreaInspector/MapEditor,
+  Planparser, Styles, passende Karten-/Admin-/API-/Live-Tests, Kartenanleitung,
+  Owner-Status und diese Übergabe. Arbeit nur in realm-admin auf
+  codex/realm-map-design, main weiterhin 198ec16. Kein Merge oder Deploy;
+  echte Festivaldaten nicht verändert. Release-Gates unverändert 3/17.
+- Nächster Schritt: CI des ergänzten PR abschließen; anschließend bewusste
+  Übernahme und reale Stage-/Geländedaten mit dem Betreiber einzeichnen.

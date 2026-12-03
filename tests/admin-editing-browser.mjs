@@ -451,14 +451,14 @@ try {
     await page.setViewportSize({ width: 1400, height: 1100 })
     if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/admin-design-editor.png`, fullPage: true })
     if (process.env.DESIGN_DEMO) {
-      const area = (id, name, kind, color, height, points) => ({ id, name, kind, color, height, points: points.map(([x, y]) => ({ x, y })), blocked: ['building', 'water'].includes(kind), label: { x: points.reduce((n, p) => n + p[0], 0) / points.length, y: points.reduce((n, p) => n + p[1], 0) / points.length }, labelSize: kind === 'stage' ? 26 : 20, labelAngle: 0 })
+      const area = (id, name, kind, color, height, points) => ({ id, name, kind, color, height, points: points.map(([x, y]) => ({ x, y })), blocked: ['building', 'water'].includes(kind), label: { x: points.reduce((n, p) => n + p[0], 0) / points.length, y: id === 'mainstage' ? 385 : points.reduce((n, p) => n + p[1], 0) / points.length }, labelSize: kind === 'stage' ? 26 : 20, labelAngle: 0 })
       fixture.bundles['realm-open-air'].festival.mapPlan.design.areas = [
         area('site', 'FESTIVAL PARK', 'zone', '#293445', 0, [[90,250],[910,250],[950,800],[100,850]]),
         area('lake', 'SEE', 'water', '#075985', 0, [[80,50],[800,50],[930,140],[760,220],[140,210]]),
         area('camp', 'CAMPING', 'camping', '#84cc16', 0, [[100,280],[350,280],[350,470],[90,470]]),
         area('chill', 'CHILL VILLAGE', 'green', '#166534', 0, [[100,500],[350,500],[350,780],[120,800]]),
-        area('mainstage', 'MAIN STAGE', 'stage', '#ff4757', 18, [[480,300],[710,300],[710,420],[480,420]]),
-        area('tent', 'BASS TENT', 'building', '#8b5cf6', 12, [[740,490],[920,490],[920,650],[740,650]]),
+        area('mainstage', 'MAIN STAGE', 'stage', '#ff4757', 18, [[480,300],[526,300],[526,342],[664,342],[664,300],[710,300],[710,420],[480,420]]),
+        area('tent', 'BASS TENT', 'building', '#8b5cf6', 12, [[767,490],[893,490],[920,570],[893,650],[767,650],[740,570]]),
         area('foodzone', 'FOOD COURT', 'food', '#f97316', 4, [[470,650],[670,650],[670,760],[470,760]]),
       ]
       fixture.bundles['realm-open-air'].festival.mapPlan.boundary = [{ x: 80, y: 240 }, { x: 920, y: 240 }, { x: 970, y: 830 }, { x: 80, y: 870 }]
@@ -473,6 +473,49 @@ try {
     await page.getByRole('button', { name: 'Luftbild ČR laden', exact: true }).click()
     await page.getByText('Luftbild nicht erreichbar. Deine Flächen und Wege bleiben erhalten.', { exact: true }).waitFor()
     assert.equal(await page.locator('.map-area-list .list-item').count(), process.env.DESIGN_DEMO ? 7 : 2)
+  }, true)
+  await step('stage templates: resize, rotate, persist and keep 3D optional', async ({ page, fixture }) => {
+    await tab(page, 'Karte')
+    assert.equal(await page.getByRole('dialog').count(), 0)
+    await page.getByLabel('Breitengrad', { exact: true }).fill('50.55'); await page.getByLabel('Längengrad', { exact: true }).fill('13.65')
+    await page.getByRole('button', { name: 'Standort übernehmen' }).click()
+    assert.equal(await page.locator('.stage-template').count(), 6)
+    await page.getByRole('button', { name: 'Stage mit Türmen einsetzen', exact: true }).click()
+    assert.equal(await page.getByRole('dialog').count(), 0, 'adding a template does not enable 3D')
+    assert.equal(await page.getByRole('button', { name: /^Flächenecke \d/ }).count(), 8)
+    assert.equal(await page.getByLabel('Fläche für Wege sperren', { exact: true }).isChecked(), true)
+    await page.getByLabel('Flächenbreite (m)', { exact: true }).fill('60')
+    assert.equal(Number(await page.getByLabel('Flächentiefe (m)', { exact: true }).inputValue()), 40)
+    await page.getByLabel('Proportionen beibehalten', { exact: true }).uncheck()
+    await page.getByLabel('Flächentiefe (m)', { exact: true }).fill('30')
+    const handle = page.getByRole('button', { name: 'Fläche skalieren – mit Pfeiltasten verschieben', exact: true })
+    await handle.scrollIntoViewIfNeeded()
+    const box = await handle.boundingBox()
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2); await page.mouse.down()
+    await page.mouse.move(box.x + box.width / 2 + 20, box.y + box.height / 2 + 10, { steps: 4 }); await page.mouse.up()
+    assert.ok(Number(await page.getByLabel('Flächenbreite (m)', { exact: true }).inputValue()) > 60)
+    await page.getByRole('button', { name: 'Rückgängig', exact: true }).click()
+    await page.locator('.map-area-list .list-item').first().click()
+    assert.equal(Number(await page.getByLabel('Flächenbreite (m)', { exact: true }).inputValue()), 60)
+    assert.equal(Number(await page.getByLabel('Flächentiefe (m)', { exact: true }).inputValue()), 30)
+    await page.getByLabel('Flächendrehung (°)', { exact: true }).fill('45')
+    assert.equal(Number(await page.getByLabel('Flächenbreite (m)', { exact: true }).inputValue()), 60)
+    assert.equal(Number(await page.getByLabel('Flächentiefe (m)', { exact: true }).inputValue()), 30)
+    await page.getByRole('button', { name: 'Karte speichern', exact: true }).click()
+    await page.getByText('Karte gespeichert', { exact: true }).waitFor()
+    const area = fixture.bundles['realm-open-air'].festival.mapPlan.design.areas[0]
+    assert.equal(area.rotation, 45); assert.equal(area.points.length, 8)
+    await page.reload(); await page.getByRole('heading', { name: 'Übersicht · Realm Test Nord' }).waitFor(); await tab(page, 'Karte')
+    assert.equal(await page.getByRole('dialog').count(), 0)
+    await page.locator('.map-area-list .list-item').first().click()
+    assert.equal(Number(await page.getByLabel('Flächendrehung (°)', { exact: true }).inputValue()), 45)
+    await page.getByRole('button', { name: '3D-Vorschau', exact: true }).click()
+    await page.getByRole('dialog', { name: '3D-Vorschau' }).waitFor(); await page.keyboard.press('Escape')
+    assert.equal(await page.getByRole('dialog').count(), 0)
+    await page.setViewportSize({ width: 320, height: 740 })
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1))
+    await page.addScriptTag({ path: 'node_modules/axe-core/axe.min.js' })
+    assert.deepEqual(await page.evaluate(async () => (await axe.run()).violations.filter(v => ['serious', 'critical'].includes(v.impact)).map(v => v.id)), [])
   }, true)
   assert.deepEqual(errors, [], 'Browser errors')
   assert.deepEqual(unknown, [], 'Unmocked API calls')

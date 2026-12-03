@@ -169,3 +169,26 @@ Quellen, geprüft am 03.12.2026:
 - https://creativecommons.org/licenses/by/4.0/
 - https://developers.google.com/maps/documentation/urls/get-started
 - https://cloud.google.com/terms/maps-platform/eea
+
+### Stage-Vorlagen und Größe
+
+Sechs eigene, generische Vorlagen stehen zur Verfügung: klassische Stage,
+Seitenflügel, Türme, Zelt-Grundriss, Rundbühne und Halbrund. Ein Klick setzt eine
+neue Bühnenfläche in die Mitte des sichtbaren Ausschnitts. Die Vorlagen erzeugen
+keine Line-up-Bühnen und kopieren keine Marken-/Festivalmodelle. Sie sind anfangs
+für Wege gesperrt; nach tatsächlicher Geländekontrolle kann das angepasst werden.
+
+Der quadratische Griff außerhalb der ausgewählten Fläche skaliert den ganzen
+Grundriss. Auch Pfeiltasten sind möglich. Breite und Tiefe sind mit gesetztem
+Kartenmaßstab in Metern einstellbar, sonst in Planeinheiten. „Proportionen
+beibehalten“ koppelt beide Maße. „Flächendrehung (°)“ dreht um den Mittelpunkt.
+Die Maße folgen den eigenen Achsen der gedrehten Fläche. Beschriftung und
+Geometrie bewegen sich gemeinsam; zu große oder außerhalb liegende Ergebnisse
+werden abgewiesen. Freigabe zurücksetzen und Rückgängig funktionieren wie bei
+anderen Geometrieänderungen. Eckpunkte bleiben individuell editierbar.
+
+Die optionale `rotation` pro Fläche erhält deren Bearbeitungsachsen beim erneuten
+Öffnen; die eigentliche Form bleibt weiterhin in `points` gespeichert. Kein
+Schemawechsel und keine neue Migration. 2D bleibt immer der Einstieg in die
+Karte. 3D wird ausschließlich ausdrücklich über „3D-Vorschau“ geöffnet; Schließen
+oder Escape führt zurück zur 2D-Ansicht.
