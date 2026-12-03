@@ -1627,6 +1627,11 @@ app.put('/api/admin/festivals/:slug/map', async (c) => {
   else if (b.mapPlan !== undefined) {
     try {
       const plan = parseMapPlan(b.mapPlan)
+      // Older editors must not erase the new design document they do not understand.
+      if (!plan.design) {
+        const stored = await db.prepare('SELECT map_plan FROM festivals WHERE id = ?').bind(f.id).first<{ map_plan: string | null }>()
+        if (stored?.map_plan) { const existing = parseMapPlan(JSON.parse(stored.map_plan)); if (existing.design) { plan.design = existing.design; plan.verified = false } }
+      }
       // A verified plan and the complete pin layout are written in one atomic batch.
       if (plan.verified && (b.pois === undefined || b.stages === undefined || stages.length !== known.size)) throw new Error('Freigabe erfordert alle Bühnen und Orte im selben Speichervorgang')
       if (plan.verified) {

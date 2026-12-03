@@ -6,6 +6,7 @@ import { useApp } from '../store'
 import { CAT_ICON, poiIcon, pinInk } from './mapIcons'
 import { mapIssues, walkingRoute } from '../map/plan'
 import { MapTiles, MapAttribution, PlanGeometry, pointList, useMapTiles } from '../map/MapLayers'
+import { DesignAreas, DesignCredit, DesignPreview } from '../map/DesignLayers'
 import { Ground, MAP_H as H, MAP_W as W } from './MapGround'
 import { AppBar } from '../App'
 import { t } from '../i18n'
@@ -35,6 +36,7 @@ export function MapScreen() {
   const [q, setQ] = useState('')
   const [layersOpen, setLayersOpen] = useState(false)
   const [layers, setLayers] = useState({ friends: true, reports: true, pins: true, satellite: false })
+  const [designPreview, setDesignPreview] = useState(false)
   const [route, setRoute] = useState<string | null>(null)
   const tiles = useMapTiles()
   const pointers = useRef(new Map<number, { x: number; y: number }>())
@@ -195,9 +197,10 @@ export function MapScreen() {
             transition: animate ? 'transform .45s cubic-bezier(.22,1,.36,1)' : undefined,
           }}
         >
-          <Ground satellite={layers.satellite} siteMap={tiles.enabled ? null : FESTIVAL.siteMap} plain={!!FESTIVAL.mapPlan?.geo || !!FESTIVAL.mapPlan?.boundary.length} />
+          <Ground satellite={layers.satellite} siteMap={tiles.enabled ? null : FESTIVAL.siteMap} plain={!!FESTIVAL.mapPlan?.geo || !!FESTIVAL.mapPlan?.boundary.length} background={FESTIVAL.mapPlan?.design?.background} />
           {FESTIVAL.mapPlan && <svg width={W} height={H} style={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
             {tiles.enabled && FESTIVAL.mapPlan.geo && <MapTiles geo={FESTIVAL.mapPlan.geo} viewport={tileViewport} scale={view.k} onError={tiles.fail} />}
+            <DesignAreas plan={FESTIVAL.mapPlan} />
             <PlanGeometry plan={FESTIVAL.mapPlan} showPaths={pathsReviewed} />
           </svg>}
           {routePoi && here && routePath && (
@@ -268,7 +271,8 @@ export function MapScreen() {
         </div>
       </div>
 
-      {tiles.enabled && <div className="visitor-map-attribution"><MapAttribution failed={tiles.failed} /></div>}
+      {(tiles.enabled || FESTIVAL.mapPlan?.design?.source === 'cuzk') && <div className="visitor-map-attribution">{tiles.enabled && <MapAttribution failed={tiles.failed} />}{FESTIVAL.mapPlan && <DesignCredit plan={FESTIVAL.mapPlan} />}</div>}
+      {designPreview && FESTIVAL.mapPlan && <DesignPreview plan={FESTIVAL.mapPlan} pois={POIS} onClose={() => setDesignPreview(false)} />}
       <AppBar floating />
       <div ref={topRef} className="map-overlay-top" style={{ top: 58 }}>
         <div className="map-search">
@@ -348,13 +352,14 @@ export function MapScreen() {
                   ] as const
                 )
                   // the satellite look only exists for the built-in illustration
-                  .filter(([k]) => k !== 'satellite' || !FESTIVAL.siteMap && !FESTIVAL.mapPlan?.geo)
+                  .filter(([k]) => k !== 'satellite' || !FESTIVAL.siteMap && !FESTIVAL.mapPlan?.geo && !FESTIVAL.mapPlan?.design)
                   .map(([k, label, I]) => (
                   <button key={k} onClick={() => setLayers((l) => ({ ...l, [k]: !l[k] }))} aria-pressed={layers[k]}>
                     <I size={18} className="faint" /> {label}
                     {layers[k] && <Check size={18} className="chk" />}
                   </button>
                 ))}
+                {!!FESTIVAL.mapPlan?.design?.areas.length && <button onClick={() => { setLayersOpen(false); setDesignPreview(true) }}><Layers size={18} /> {t('3D-Vorschau')}</button>}
                 {FESTIVAL.mapPlan?.geo && <button onClick={() => tiles.enable(!tiles.enabled)} aria-pressed={tiles.enabled}><Layers size={18} /> {tiles.enabled ? t('Kartenunterlage ausblenden') : t('OpenStreetMap laden')}{tiles.enabled && <Check size={18} />}</button>}
               </motion.div>
             )}

@@ -1,4 +1,11 @@
 export const EN_SCREENS: Record<string, string> = {
+  "Kartengeometrie nach": "Map geometry based on",
+  "bearbeitet": "adapted",
+  "3D-Vorschau": "3D preview",
+  "Gestalteter Geländeplan ohne Luftbild. Höhen sind schematisch überhöht; keine Geländevermessung.": "Designed site plan without aerial imagery. Heights are exaggerated schematically, not a terrain survey.",
+  "Räumlicher Geländeplan": "Three-dimensional site plan",
+  "Drehung": "Rotation",
+  "Zoom": "Zoom",
   "Kartenunterlage nicht erreichbar. Eingezeichnete Orte und Wege bleiben sichtbar.": "Base map unavailable. Added places and paths remain visible.",
   "Mitwirkende": "contributors",
   "ca. {n} Min. · {m} m über eingezeichnete Wege. Beschilderung beachten.": "Approx. {n} min · {m} m along mapped paths. Follow signs on site.",

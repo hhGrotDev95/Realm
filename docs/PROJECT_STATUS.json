@@ -1,7 +1,7 @@
 {
   "projectName": "Realm · Winter 2027",
   "reviewedAt": "2026-12-03",
-  "reviewedHandoff": "## Freigegebene Veröffentlichung der Admin-Pakete (03.12.2026, Codex)",
+  "reviewedHandoff": "## Freigegebene Veröffentlichung des Geländeplan-Editors (03.12.2026, Codex)",
   "releaseDate": "2027-01-22",
   "reviewedGateStates": {
     "A1": false,
@@ -57,8 +57,8 @@
       "owner": "Hannes + Entwicklung"
     },
     {
-      "title": "Festivalposition und Wege mit bestätigten Daten pflegen",
-      "text": "Admin-Bedienung und Kartenplanung sind vollständig geprüft und zur Online-Übernahme freigegeben. Nach bestätigter Auslieferung das Kartenpanel mit echten Koordinaten und freigegebenen Geländeplänen nutzen. Wege erst nach Ortsprüfung freigeben; Besucher-GPS bleibt zurückgestellt.",
+      "title": "Geländeplan mit Stage-Vorlagen einrichten",
+      "text": "Der neue Karteneditor ist geprüft und zur Veröffentlichung freigegeben. Nach bestätigter Auslieferung im Adminportal unter Karte Festivalposition und Maßstab festlegen, Stage-Vorlagen einsetzen und Größen anpassen. 2D bleibt Standard, 3D ist optional. Nur bestätigte Geländedaten verwenden und Wege vor Ort prüfen; Besucher-GPS bleibt zurückgestellt.",
       "owner": "Hannes + Entwicklung"
     },
     {
