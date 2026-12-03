@@ -1,7 +1,7 @@
 {
   "projectName": "Realm · Winter 2027",
   "reviewedAt": "2026-12-03",
-  "reviewedHandoff": "## Freigegebene Veröffentlichung der Thüringen-Luftbilder (03.12.2026, Codex)",
+  "reviewedHandoff": "## Freigegebene Veröffentlichung des PC-Karteneditors (03.12.2026, Codex)",
   "releaseDate": "2027-01-22",
   "reviewedGateStates": {
     "A1": false,
@@ -52,8 +52,8 @@
       "owner": "Hannes + Entwicklung"
     },
     {
-      "title": "Thüringen-Luftbildablauf für Heidewitzka im Adminportal erproben",
-      "text": "Hannes hat die Veröffentlichung des vollständig geprüften PR #69 beauftragt. Nach bestätigter Auslieferung unter Karte ungefähre Koordinaten anzeigen; Thüringen wird automatisch erkannt. Vier Geländepunkte übernehmen und Bereiche mit dem Lasso zeichnen. Stageformen bleiben skalierbar und 3D optional. Reale Geländezuordnung und aktuelle Wege anhand bestätigter Veranstalterdaten kontrollieren; Luftbildauflösung ersetzt keine Vermessung.",
+      "title": "Geführten PC-Karteneditor veröffentlichen und erproben",
+      "text": "PR #70 ist vollständig geprüft und von Hannes zur Veröffentlichung freigegeben. Der Ablauf führt von Standort und Gelände über Stages, Durchgänge, Wege, Sperren und Stände zum Speichern. Frei begehbare Wiesen verbinden sich mit festen Wegen und Eingängen. Nach bestätigter Auslieferung unter /development am PC mit freigegebenen Veranstalterdaten erproben. Die getrennte iPhone-Entwicklung bleibt unberührt.",
       "owner": "Hannes + Entwicklung"
     },
     {
@@ -243,8 +243,8 @@
     },
     {
       "label": "Festivalposition und Wegeplanung",
-      "url": "https://github.com/hhGrotDev95/Realm/blob/codex/realm-thueringen-aerial/docs/MAP_PLANNING.md",
-      "description": "Kartenablauf, Thüringen-/ČR-Luftbilder, Koordinatenkontrolle und Grenzen. Auslieferungsstand separat unter /development prüfen.",
+      "url": "https://github.com/hhGrotDev95/Realm/blob/main/docs/MAP_PLANNING.md",
+      "description": "Geführter PC-Editor, frei begehbare Flächen, feste Wege, Durchgänge und Routinggrenzen. Veröffentlichung von PR #70 freigegeben; tatsächlichen Web-Stand unter /development prüfen.",
       "group": "Dokumentation"
     },
     {
@@ -264,9 +264,20 @@
       "url": "https://github.com/hhGrotDev95/Realm/pull/69",
       "description": "Geprüftes, zur Veröffentlichung freigegebenes Luftbildpaket mit abschließenden CI- und Auslieferungsbelegen.",
       "group": "Code"
+    },
+    {
+      "label": "PC-Karteneditor · Veröffentlichung",
+      "url": "https://github.com/hhGrotDev95/Realm/pull/70",
+      "description": "Geprüftes, zur Veröffentlichung freigegebenes PC-Kartenpaket mit abschließenden CI- und Auslieferungsbelegen.",
+      "group": "Code"
     }
   ],
   "recent": [
+    {
+      "date": "2026-12-03",
+      "title": "PC-Karteneditor zur Veröffentlichung freigegeben",
+      "summary": "Hannes beauftragt die Live-Übernahme von PR #70. Alle fünf CI-Jobs und die Owner-Prüfung für d362ccc sind bestanden. Die neue Werkzeugleiste, der geführte Ablauf und frei begehbare Flächen werden über die reguläre main-/Staging-Pipeline ausgeliefert; Abschlussbelege im PR und unter /development. Kein neuer iPhone-Build und keine Bearbeitung realer Festivalinhalte."
+    },
     {
       "date": "2026-12-03",
       "title": "Kartenworkflow für das Adminportal freigegeben",
@@ -339,7 +350,7 @@
   },
   "web": {
     "label": "Web-Stand separat nachprüfbar",
-    "summary": "Der freie Karten-/Lasso-Ablauf aus PR #68 ist vollständig geprüft und für die bestehende Staging-Pipeline freigegeben. Der tatsächliche ausgelieferte Commit wird unter /development und /build-info.json überprüft. Letzter öffentlicher Vorabcheck: sauberer 9ea7bd3 mit bisherigem Stage-/3D-Editor; der Freigabetext allein belegt noch keine neue Auslieferung. Web-Deploys aktualisieren die installierte iPhone-App nicht.",
+    "summary": "Der geführte PC-Karteneditor aus PR #70 ist in Chromium, Firefox, WebKit und gegen die lokale Backend-API geprüft und zur Veröffentlichung freigegeben. Der tatsächlich ausgelieferte Commit wird unter /development und /build-info.json überprüft; dieser Freigabetext allein belegt noch keine neue Auslieferung. Web-Deploys aktualisieren die installierte iPhone-App nicht.",
     "url": "https://realm-staging.heidlhannes95.workers.dev/development"
   },
   "gateOverrides": {

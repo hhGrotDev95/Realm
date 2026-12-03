@@ -326,7 +326,7 @@ export function MapScreen() {
           <motion.div className="route-banner" initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: 30, opacity: 0 }}>
             <span className="grow">
               <span style={{ display: 'block', fontSize: 17 }}>{t('Richtung {place}', { place: routePoi.name })}</span>
-              <span style={{ fontSize: 13, opacity: 0.8 }}>{routePath ? t('ca. {n} Min. · {m} m über eingezeichnete Wege. Beschilderung beachten.', { n: routePath.minutes, m: routePath.meters }) : t('Für diese Strecke ist kein durchgängiger Weg freigegeben. Bitte folge der Beschilderung vor Ort.')}</span>
+              <span style={{ fontSize: 13, opacity: 0.8 }}>{routePath ? t('ca. {n} Min. · {m} m über freigegebene Wege und Flächen. Beschilderung beachten.', { n: routePath.minutes, m: routePath.meters }) : t('Für diese Strecke ist kein durchgängiger Weg freigegeben. Bitte folge der Beschilderung vor Ort.')}</span>
             </span>
             <button className="icon-btn" style={{ color: 'var(--brand-ink)' }} onClick={() => setRoute(null)} aria-label={t('Route beenden')}>
               <X size={20} />
