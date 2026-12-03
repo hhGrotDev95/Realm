@@ -23,6 +23,16 @@ assert.ok(planned[2].delay > 2 ** 31 - 1, 'keeps native reminders beyond the bro
 assert.equal(planned[0].when, instant('2027-03-27', 24 * 60 + 55, 'Europe/Prague'), 'festival-time conversion handles after-midnight sets across Prague DST')
 assert.equal(planned[1].when, at(2, 20 * 60 + 45), 'uses the current moved set time')
 
+const leadAct = { id: 'lead', artist: 'Lead', day: 2, start: 20 * 60 }
+const leadAt = (_day: number, minute: number) => minute * 60_000
+const fifteenMinutePlan = nativeReminderPlan(['lead'], () => leadAct, leadAt, 0)
+const thirtyMinutePlan = nativeReminderPlan(['lead'], () => leadAct, leadAt, 0, 30)
+assert.equal(fifteenMinutePlan[0].when, (20 * 60 - 15) * 60_000, 'native default remains 15 minutes before the act')
+assert.equal(thirtyMinutePlan[0].when, (20 * 60 - 30) * 60_000, 'native plan supports a 30-minute lead')
+const nearAct = { ...leadAct, start: 20 }
+assert.equal(nativeReminderPlan(['lead'], () => nearAct, leadAt, 0, 15)[0].when, 5 * 60_000, '15-minute reminder remains in the future')
+assert.deepEqual(nativeReminderPlan(['lead'], () => nearAct, leadAt, 0, 30), [], '30-minute reminder is skipped once its time has passed')
+
 const action = { festival: 'realm-open-air', actId: 'act-ä-東京' }
 assert.deepEqual(parseReminderAction(action), action)
 for (const value of [

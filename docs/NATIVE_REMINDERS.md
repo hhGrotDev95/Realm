@@ -1,14 +1,28 @@
 # Native Erinnerungen
 
-**Stand 03.12.2026:** PR #67 ist ungemergt. Die gemeinsamen Dokumente sind mit dem Main-Fortschritt aus PR #68 abgeglichen; beide Funktionshistorien bleiben erhalten. Der saubere App-Quellstand `78ff4faa` besteht alle fünf CI-Jobs; Realm 1.0 (10) wurde als TestFlight Internal Only hochgeladen und laut Hannes installiert. Das bisherige Profil und die Favoriten sind erhalten. Hannes bestätigt eine lokale Mitteilung am 03.12.2026 um 14:00 Europe/Berlin; nach vollständigem Beenden und Sperren öffnete Antippen Realm Test A im richtigen Testfestival. Der neuere Branch-Stand `33997cc7` besteht ebenfalls alle fünf Push-CI-Jobs; `build:owner` und `test:owner` liefen für diesen Stand lokal, ein Owner-Remote-Lauf dazu fehlt. Für PR #63 ist `9ea7bd3` der historisch zuletzt bestätigte Staging-/Portalstand; die öffentliche Buildinfo bestätigt inzwischen den sauberen Main-/Staging-Stand `d135628` aus PR #68. Weitere Gerätepfade bleiben offen.
+**Stand 03.12.2026:** PR #67 ist ungemergt. PR #63 wurde zuvor am historischen Stand `9ea7bd3` integriert; Der Erinnerungsbranch enthält danach Main `1222366` einschließlich PR #68/#69; der letzte hier separat bestätigte öffentliche Staging-Stand war `d135628`. Build 10 (`78ff4faa`) wurde intern über TestFlight installiert; bisheriges Profil und Favoriten blieben erhalten. Hannes bestätigt A mit unveränderter Uhr um 14:00 einschließlich Öffnung des richtigen Acts nach vollständigem Beenden und Sperren. B/C liefen mit automatischer Uhr: B wurde im Flugmodus zugestellt und öffnete den richtigen Act; C war deaktiviert und blieb ohne Mitteilung. Die frühere manuelle Uhrprobe wird nicht gewertet. Alle Test-Glocken sind ausgeschaltet, das übliche Festival mit den erhaltenen Profil-/Favoritendaten ist wieder aktiv. Sechs eigene synthetische Zeilen wurden aus dem isolierten Testfestival entfernt; der Endpunkt lieferte anschließend 404. Berechtigungs-/Settings- und Neuplanungsfälle bleiben offen. Die aktuellen Prüfungen und Build-11-Grenzen stehen in der jüngsten Übergabe in `REALM_PROGRESS.md`.
 
 Die iPhone-App plant gewählte Act-Erinnerungen als lokale iOS-Mitteilungen
-15 Minuten vor Beginn. iOS verwaltet die gespeicherten Termine auch bei
+15 oder 30 Minuten vor Beginn. iOS verwaltet die gespeicherten Termine auch bei
 beendeter App und ohne Netz. Fokus, Mitteilungsübersicht und Geräteeinstellungen
 können die sichtbare Zustellung beeinflussen. Eine pünktliche Anzeige ist keine
 Garantie. Die Website behält ihre bisherigen Timer bei geöffneter App.
 
 ## Verhalten und Grenzen
+
+- In Line-up > Mein Plan kann Automatik ausgeschaltet oder mit 15/30 Minuten
+  Vorlauf eingeschaltet werden. Automatik gilt für das aktuelle Festival und
+  Gerät und erinnert ausschließlich Acts im Mein-Plan. Neue Favoriten werden
+  aufgenommen; entfernte Acts werden abgewählt. Auch ein leerer Plan lässt sich
+  ausdrücklich für künftige Favoriten aktivieren.
+- Bis zum Wechsel auf Automatik bleibt die frühere manuelle Act-Auswahl mit
+  15 Minuten Standard bestehen. Beim Ein- oder Ausschalten von Automatik werden
+  einzelne manuelle Auswahlzustände zurückgesetzt; der Wechsel zwischen 15 und
+  30 Minuten erhält per Act gespeicherte Stummschaltungen. Einzelne Acts lassen
+  sich in ihren Details ausnehmen.
+- Die Auswahl der Automatik ist eine bewusste Nutzeraktion. Sie löst auf iOS bei
+  Bedarf die Berechtigungsanfrage aus; beim Start gibt es keinen Prompt. Im Web
+  gelten weiterhin die offenen Browser-Timer, die eine geöffnete App benötigen.
 
 - Die Glocke fragt beim ersten bewussten Einschalten nach der Berechtigung.
   Beim Start oder Festivalwechsel gibt es keine ungefragte Systemabfrage.
@@ -21,9 +35,10 @@ Garantie. Die Website behält ihre bisherigen Timer bei geöffneter App.
 - Die lokale Auswahl wird zuerst gespeichert. Bei Speicherfehlern wird keine
   neue Auswahl übernommen; automatische Planung wird gestoppt und auf den
   Speicherfehler hingewiesen.
-- Zeiten sind absolute Zeitpunkte aus Datum und Zeitzone des Festivals,
-  einschließlich Nachtstunden und Sommerzeit. Das Gerät kann in einer anderen
-  Zeitzone sein. Die Browser-Timergrenze von etwa 24,8 Tagen gilt hier nicht.
+- Zeiten sind absolute Zeitpunkte 15 oder 30 Minuten vor dem Act, berechnet aus
+  Datum und Zeitzone des Festivals, einschließlich Nachtstunden und Sommerzeit.
+  Das Gerät kann in einer anderen Zeitzone sein. Die Browser-Timergrenze von
+  etwa 24,8 Tagen gilt hier nicht.
 - Absagen, neue Zeiten und entfernte Acts werden beim nächsten Laden neuer
   Festivaldaten berücksichtigt. Eine geschlossene/offline App empfängt keine
   neuen Timetable-Daten; bereits geplante Hinweise können dann veraltet sein.
@@ -65,16 +80,25 @@ Hintergrund-/Standortberechtigung hinzu.
   Berechtigung, Fehler, Entfernen und Öffnen des Act-Details.
 - `npm run ios:sync` und Xcode-SDK-Build prüfen das wirkliche iOS-Ziel.
 
-**Vorbereiteter Geräteversuch (03.12.2026):** In Staging wurde ein isoliertes,
+**Geräteversuch auf Build 10 (03.12.2026):** In Staging wurde ein isoliertes,
 archiviertes synthetisches Festival angelegt, das nicht im öffentlichen
 Festivalauswähler erscheint. Drei synthetische Acts und ihre API-, Datums- und
 Uhrzeitangaben wurden geprüft. Für diesen Versuch sind die Crew-Funktion und
 alle optionalen Module ausgeschaltet; bestehende Festivaldaten wurden nicht
 geändert. Laut Hannes wurde Test A am 03.12.2026 um 14:00 Europe/Berlin als
-lokale Mitteilung zugestellt. Nach vollständigem Beenden und Sperren öffnete
-Antippen Realm im richtigen Testfestival direkt bei Test A. Test A lief mit unveränderter Uhr. Die erste B/C-Rückmeldung entstand mit manuell vorgestellter Uhr; die automatische Zeit ist wiederhergestellt. Der reguläre Offline-/Ausschaltversuch wird wiederholt und gilt noch nicht als abgenommen. Keine weiteren
-Zustellungs-, Offline-, Entfernen-, Berechtigungs-/Settings- oder
-Neuplanungsfälle sind als bestanden belegt.
+lokale Mitteilung bei unveränderter Uhr zugestellt. Nach vollständigem Beenden
+und Sperren öffnete Antippen Realm im richtigen Testfestival direkt bei Test A.
+Im späteren Lauf mit automatischer Uhr erhielt Hannes Act B im Flugmodus um
+16:00; Antippen öffnete den richtigen Act. Act C
+war deaktiviert und blieb um 16:02 ohne Mitteilung; Netz kam nach 16:03 zurück.
+Diese drei Fälle hat Hannes bestätigt. Die frühere manuelle Uhrprobe wird nicht
+gewertet. Dies bestätigt die konkrete Offline-Zustellung/-Öffnung für B und
+das Ausbleiben einer Mitteilung für den deaktivierten Act C, aber keine
+allgemeine Offline- oder Stornierungsabnahme. Hannes bestätigt inzwischen, dass
+alle Test-Glocken aus sind und das übliche Festival mit erhaltenem Profil und
+Favoriten wieder aktiv ist. Genau sechs eigene synthetische Zeilen wurden
+gelöscht; der Endpunkt lieferte anschließend 404. Berechtigungs-/Settings- und
+Neuplanungsfälle sind nicht als bestanden belegt.
 
 Browser-, Swift- und SDK-Tests beweisen keine iPhone-Zustellung. Für die
 restliche Geräteabnahme die vorbereiteten synthetischen Acts verwenden:
@@ -83,8 +107,15 @@ Entfernen, neue Zeit/Absage und weitere Kalt-/Warmstarts zum richtigen
 Act/Festival. Profil-/Favoritenerhalt nach TestFlight-Update ist bestätigt.
 Uhrzeit nicht verändern; keine echten Festivaltermine für Tests umschreiben.
 
-Der tatsächliche Build-, Prüf- und Verteilstand steht in der jüngsten Übergabe
-in `REALM_PROGRESS.md`. A2b/B4 bleiben bis zur jeweiligen Geräteabnahme offen.
+Build 11 ist vorbereitet, aber noch nicht gebaut oder hochgeladen. Die neueren
+automatischen Plan-Erinnerungen haben lokal Unit-Prüfungen, Typecheck, Web-Build
+und 655 Übersetzungstexte bestanden. Neue Automatik-UI-Fälle bestehen in Chrome und WebKit einschließlich exakter 15→30→15-Neuplanung, Opt-outs, Ausschalten, Favoritenänderungen, Neustart und Fehlerpfaden.
+Ein älterer CI-Lauf hatte vier erfolgreiche Jobs; WebKit wartete im damaligen
+manuellen Berechtigungsfall auf eine geplante Mitteilung und lief aus. Die
+Ursache ist nicht festgestellt. Ein lokaler WebKit-Lauf mit Node 22 bestand die
+alten Browserfälle gegen den neueren Code, belegt aber keine Behebung dieser
+CI-Ursache. Der tatsächliche Stand steht in der jüngsten Übergabe in
+`REALM_PROGRESS.md`. A2b/B4 bleiben bis zur jeweiligen Geräteabnahme offen.
 
 ## Primärquellen
 

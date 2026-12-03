@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { nativeReminderAPI, subscribeReminderStatus, type NativeReminderEntry, type NativeReminderStatus } from './nativeReminders'
 import { isNativeApp } from './platform'
 import { t } from './i18n'
+import type { RemindPreferences } from './reminders'
 
 export function reminderError(error: unknown): string {
   const code = error && typeof error === 'object' && 'code' in error ? error.code : null
@@ -16,9 +17,11 @@ type Options = {
   enabled: boolean
   paused: boolean
   selected: Record<string, boolean>
+  preferences: RemindPreferences
   persisted: () => boolean
   guard: () => () => boolean
   commit: (id: string, selected: boolean) => boolean
+  changePreferences: (preferences: RemindPreferences) => boolean
   candidate: (id: string) => boolean
   toast: (message: string) => void
 }
@@ -85,7 +88,7 @@ export function useNativeReminders(options: Options) {
     const valid = current.guard()
     const selecting = !current.selected[id]
     if (selecting && (!current.enabled || !current.candidate(id))) {
-      current.toast(current.enabled ? t('Für diesen Auftritt ist keine Erinnerung 15 Minuten vorher mehr möglich.') : t('Im Demo-Modus werden keine iPhone-Erinnerungen geplant.'))
+      current.toast(current.enabled ? t('Für diesen Auftritt ist keine Erinnerung {minutes} Minuten vorher mehr möglich.', { minutes: current.preferences.minutes }) : t('Im Demo-Modus werden keine iPhone-Erinnerungen geplant.'))
       return
     }
     changing.current = true
@@ -109,7 +112,7 @@ export function useNativeReminders(options: Options) {
       }
       if (!valid()) return
       if (selecting && (!latest.current.enabled || !latest.current.candidate(id))) {
-        current.toast(latest.current.enabled ? t('Für diesen Auftritt ist keine Erinnerung 15 Minuten vorher mehr möglich.') : t('Im Demo-Modus werden keine iPhone-Erinnerungen geplant.'))
+        current.toast(latest.current.enabled ? t('Für diesen Auftritt ist keine Erinnerung {minutes} Minuten vorher mehr möglich.', { minutes: latest.current.preferences.minutes }) : t('Im Demo-Modus werden keine iPhone-Erinnerungen geplant.'))
         return
       }
       if (!latest.current.commit(id, selecting)) {
@@ -124,6 +127,40 @@ export function useNativeReminders(options: Options) {
 
   const openSettings = () => {
     void nativeReminderAPI.openSettings().catch(e => setError(reminderError(e)))
+  }
+  // One explicit plan-setting action may authorize even an empty plan. Future favorites
+  // then schedule without new permission prompts; identity changes invalidate the action.
+  const configure = async (preferences: RemindPreferences) => {
+    const current = latest.current
+    if (!isNativeApp || current.paused || changing.current) return
+    if (preferences.automatic && !current.enabled) {
+      current.toast(t('Im Demo-Modus werden keine iPhone-Erinnerungen geplant.'))
+      return
+    }
+    const valid = current.guard()
+    changing.current = true
+    setPermissionBusy(true)
+    setError(null)
+    try {
+      if (preferences.automatic) {
+        let actual = await nativeReminderAPI.getStatus({ festival: current.festival })
+        if (!valid()) return
+        if (actual.authorization === 'notDetermined') actual = await nativeReminderAPI.requestPermission({ festival: current.festival })
+        if (!valid()) return
+        setStatus(actual)
+        if (!['authorized', 'provisional', 'ephemeral'].includes(actual.authorization)) {
+          setError(t('Mitteilungen sind ausgeschaltet. Du kannst sie in den iPhone-Einstellungen erlauben.'))
+          return
+        }
+      }
+      if (!valid() || latest.current.paused || (preferences.automatic && !latest.current.enabled)) return
+      if (!latest.current.changePreferences(preferences)) {
+        setError(t('Erinnerung nicht gespeichert: Speicher des Geräts voll oder gesperrt.'))
+        return
+      }
+      retry(n => n + 1)
+    } catch (e) { if (valid()) setError(reminderError(e)) }
+    finally { changing.current = false; setPermissionBusy(false) }
   }
   const allow = async () => {
     const current = latest.current
@@ -146,5 +183,5 @@ export function useNativeReminders(options: Options) {
     finally { changing.current = false; setPermissionBusy(false) }
   }
   const permissionNeeded = options.enabled && status?.authorization === 'notDetermined' && options.entries.some(entry => entry.fireAt > Date.now())
-  return { status, error, busy: syncBusy || permissionBusy, permissionNeeded, allow, toggle, openSettings, retry: () => retry(n => n + 1) }
+  return { status, error, busy: syncBusy || permissionBusy, permissionNeeded, allow, toggle, configure, openSettings, retry: () => retry(n => n + 1) }
 }

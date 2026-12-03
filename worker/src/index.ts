@@ -1,4 +1,4 @@
-import { parseMapPlan, mapIssues, type MapPoi } from '../../src/map/plan'
+import { parseMapPlan, mapIssues, mergeMapSources, type MapPoi } from '../../src/map/plan'
 import { Hono, type Context } from 'hono'
 import { cors } from 'hono/cors'
 import { defaultOn, isEnabled, MODULE_KEYS, moduleConflicts, MODULES, type ModuleKey, type ModuleState } from '../../src/modules'
@@ -1627,10 +1627,14 @@ app.put('/api/admin/festivals/:slug/map', async (c) => {
   else if (b.mapPlan !== undefined) {
     try {
       const plan = parseMapPlan(b.mapPlan)
-      // Older editors must not erase the new design document they do not understand.
-      if (!plan.design) {
-        const stored = await db.prepare('SELECT map_plan FROM festivals WHERE id = ?').bind(f.id).first<{ map_plan: string | null }>()
-        if (stored?.map_plan) { const existing = parseMapPlan(JSON.parse(stored.map_plan)); if (existing.design) { plan.design = existing.design; plan.verified = false } }
+      // Older editors must not erase design or provenance they do not understand.
+      const stored = await db.prepare('SELECT map_plan FROM festivals WHERE id = ?').bind(f.id).first<{ map_plan: string | null }>()
+      if (stored?.map_plan) {
+        const existing = parseMapPlan(JSON.parse(stored.map_plan))
+        if (existing.design) {
+          if (!plan.design) { plan.design = existing.design; plan.verified = false }
+          else plan.design.source = mergeMapSources(plan.design.source, existing.design.source)
+        }
       }
       // A verified plan and the complete pin layout are written in one atomic batch.
       if (plan.verified && (b.pois === undefined || b.stages === undefined || stages.length !== known.size)) throw new Error('Freigabe erfordert alle Bühnen und Orte im selben Speichervorgang')

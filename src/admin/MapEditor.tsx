@@ -8,11 +8,11 @@ import { useAdminForm } from './Editing'
 import { AreaInspector, AREA_LABEL, AREA_COLOR } from './AreaInspector'
 import { StageTemplates } from './StageTemplates'
 import { templatePoints, templateLabel, areaFrame, transformArea, resizeHandle, resizeFromHandle, type StageTemplate } from '../map/shapes'
-import { DesignAreas, DesignCredit, DesignPreview } from '../map/DesignLayers'
-import { withinCzechCoverage } from '../map/reference'
+import { DesignAreas, DesignCredit, DesignPreview, AerialCredit } from '../map/DesignLayers'
+import { AERIAL_PROVIDERS, aerialProviderAt, withinAerialCoverage } from '../map/reference'
 import { MapReference } from './MapReference'
 import { cameraAt, fitCamera, frameWorkspace, limitCamera, readCoordinates, zoomCamera } from '../map/workspace'
-import { emptyPlan, emptyDesign, polygonInvalid, AREA_KINDS, type MapArea, mapIssues, parseMapPlan, walkingRoute, toGeo, MAP_W, MAP_H, POI_ICONS, type Point, type MapPlan, type GeoAnchor, type PoiIcon } from '../map/plan'
+import { emptyPlan, emptyDesign, mergeMapSources, type MapSource, type AerialSource, polygonInvalid, AREA_KINDS, type MapArea, mapIssues, parseMapPlan, walkingRoute, toGeo, MAP_W, MAP_H, POI_ICONS, type Point, type MapPlan, type GeoAnchor, type PoiIcon } from '../map/plan'
 import { FULL_MAP, MapTiles, MapAttribution, PlanGeometry, pointList, useMapTiles, type MapViewport } from '../map/MapLayers'
 type Flash = (k: 'ok' | 'err', t: string) => void
 const errText = (e: unknown) => e instanceof Error ? e.message : 'Fehler'
@@ -63,13 +63,14 @@ export function MapEditor({ token, flash, slug, reload }: { token: string; flash
   const [from, setFrom] = useState(''), [to, setTo] = useState('')
   const [drawing, setDrawing] = useState<Point[]>([]), [areaKind, setAreaKind] = useState<MapArea['kind']>('zone')
   const [areaPreset, setAreaPreset] = useState<(typeof AREA_PRESETS)[number] | null>(null)
-  const [draftUsesAerial, setDraftUsesAerial] = useState(false)
+  const [draftSource, setDraftSource] = useState<MapSource>('own')
   const [frameDrawing, setFrameDrawing] = useState<Point[]>([]), [cursor, setCursor] = useState<Point | null>(null)
   const [locationInput, setLocationInput] = useState(''), [draftGeo, setDraftGeo] = useState<GeoAnchor | null>(null)
   const viewGeo = plan.geo ?? draftGeo
   const needsFrame = !!draftGeo && !plan.geo
   const [keepRatio, setKeepRatio] = useState(true)
-  const [reference, setReference] = useState<'none' | 'cuzk' | 'image'>('none'), [referenceImage, setReferenceImage] = useState<string | null>(null), [referenceOpacity, setReferenceOpacity] = useState(.65), [referenceFailed, setReferenceFailed] = useState(false)
+  const [reference, setReference] = useState<'none' | 'aerial' | 'image'>('none'), [referenceImage, setReferenceImage] = useState<string | null>(null), [referenceOpacity, setReferenceOpacity] = useState(.65), [referenceFailed, setReferenceFailed] = useState(false)
+  const [providerChoice, setProviderChoice] = useState<'auto' | AerialSource>('auto')
   const referenceFile = useRef<HTMLInputElement>(null)
   const [previewOpen, setPreviewOpen] = useState(false), [showAreas, setShowAreas] = useState(true), [showLabels, setShowLabels] = useState(true)
   const [coordinateInput, setCoordinateInput] = useState('')
@@ -88,7 +89,9 @@ export function MapEditor({ token, flash, slug, reload }: { token: string; flash
     return `https://www.google.com/maps/@?${params}`
   }, [viewGeo, viewport])
   const cameraCenter = viewGeo ? toGeo({ x: viewport.x + viewport.width / 2, y: viewport.y + viewport.height / 2 }, viewGeo) : null
-  const aerialCoverage = !!cameraCenter && withinCzechCoverage({ ...viewGeo!, ...cameraCenter })
+  const provider = providerChoice === 'auto' ? cameraCenter && aerialProviderAt(cameraCenter) : providerChoice
+  const aerialCoverage = !!provider && !!cameraCenter && withinAerialCoverage(provider, cameraCenter)
+  const activeSource: MapSource = reference === 'aerial' && aerialCoverage && provider ? provider : 'own'
   const startedOnPin = useRef(false)
   const cameraDrag = useRef<{ start: Point; view: MapViewport; scale: number; moved: boolean } | null>(null)
   const suppressClick = useRef(false)
@@ -112,7 +115,7 @@ export function MapEditor({ token, flash, slug, reload }: { token: string; flash
   const design = plan.design ?? emptyDesign()
   const selectedArea = design.areas.find(a => selected === 'area:' + a.id || selected === 'label:' + a.id || selected === 'size:' + a.id || selected?.startsWith('vertex:' + a.id + ':'))
   const selectedNode = plan.nodes.find(n => 'node:' + n.id === selected)
-  const update = (fn: (value: EditorState) => EditorState, record = true, geometry = true) => setHistory(h => { let next = fn(h.present); if (geometry && reference === 'cuzk') next = { ...next, plan: { ...next.plan, design: { ...(next.plan.design ?? emptyDesign()), source: 'cuzk' } } }; return { past: record ? [...h.past, h.present].slice(-30) : h.past, present: geometry ? { ...next, plan: { ...next.plan, verified: false } } : next, future: [] } })
+  const update = (fn: (value: EditorState) => EditorState, record = true, geometry = true) => setHistory(h => { let next = fn(h.present); if (geometry && activeSource !== 'own') next = { ...next, plan: { ...next.plan, design: { ...(next.plan.design ?? emptyDesign()), source: mergeMapSources(next.plan.design?.source ?? 'own', activeSource) } } }; return { past: record ? [...h.past, h.present].slice(-30) : h.past, present: geometry ? { ...next, plan: { ...next.plan, verified: false } } : next, future: [] } })
   const changePlan = (fn: (p: MapPlan) => MapPlan, geometry = true) => update(d => ({ ...d, plan: fn(d.plan) }), true, geometry)
   const patchArea = (patch: Partial<MapArea>, geometry = true) => changePlan(p => ({ ...p, design: { ...(p.design ?? emptyDesign()), areas: (p.design?.areas ?? []).map(a => a.id === selectedArea?.id ? { ...a, ...patch } : a) } }), geometry)
   const createArea = (points: Point[], template?: StageTemplate) => {
@@ -123,7 +126,7 @@ export function MapEditor({ token, flash, slug, reload }: { token: string; flash
     const id = nextId('area', design.areas.map(a => a.id))
     const area: MapArea = { id, name: template?.name ?? areaPreset?.name ?? AREA_LABEL[areaKind], kind: template ? 'stage' : areaKind, points, color: template?.color ?? areaPreset?.color ?? AREA_COLOR[areaKind], height: template || ['stage', 'building'].includes(areaKind) ? 8 : 0, blocked: !!template || ['building', 'restricted', 'water'].includes(areaKind), label: { x: points.reduce((n, p) => n + p.x, 0) / points.length, y: points.reduce((n, p) => n + p.y, 0) / points.length }, labelSize: 24, labelAngle: 0 }
     if (template) { const frame = areaFrame(area); area.label = templateLabel(template, frame.center, frame.depth); area.labelSize = Math.max(8, Math.min(20, frame.width / (area.name.length * .6))) }
-    changePlan(p => ({ ...p, design: { ...(p.design ?? emptyDesign()), ...(drawing.length && draftUsesAerial ? { source: 'cuzk' as const } : {}), areas: [...(p.design?.areas ?? []), area] } })); setDrawing([]); setCursor(null); setMode('select'); select('area:' + id)
+    changePlan(p => ({ ...p, design: { ...(p.design ?? emptyDesign()), source: mergeMapSources(p.design?.source ?? 'own', drawing.length ? draftSource : 'own'), areas: [...(p.design?.areas ?? []), area] } })); setDrawing([]); setCursor(null); setMode('select'); select('area:' + id)
   }
   const changeMode = (next: Mode) => { drag.current = null; cameraDrag.current = null; setCursor(null); setMode(next); select(null); setLastNode(null); setActiveWall(null) }
   const position = (id: string): Point | undefined => {
@@ -163,7 +166,7 @@ export function MapEditor({ token, flash, slug, reload }: { token: string; flash
     setLastNode(node); select('node:' + node)
   }
   const addAt = (p: Point) => {
-    if (mode === 'frame' || mode === 'area') setDraftUsesAerial(previous => (mode === 'frame' ? frameDrawing.length : drawing.length) === 0 ? reference === 'cuzk' : previous || reference === 'cuzk')
+    if (mode === 'frame' || mode === 'area') setDraftSource(previous => mergeMapSources((mode === 'frame' ? frameDrawing.length : drawing.length) === 0 ? 'own' : previous, activeSource))
     if (mode === 'frame') { if (frameDrawing.length < 4) setFrameDrawing(v => [...v, p]); return }
     if (mode === 'pan' || mode === 'select') { select(null); return }
     if (needsFrame) return flash('err', 'Zuerst die vier Geländepunkte setzen und das Gelände übernehmen.')
@@ -193,16 +196,16 @@ export function MapEditor({ token, flash, slug, reload }: { token: string; flash
       const target = readCoordinates(locationInput), geo = viewGeo ?? { ...target, widthMeters: 2000 }
       if (!viewGeo) setDraftGeo(geo)
       setViewport(cameraAt(target.lat, target.lng, geo)); changeMode('pan'); setReferenceFailed(false)
-      const covered = withinCzechCoverage({ ...geo, ...target })
-      setReference(covered ? 'cuzk' : 'none'); tiles.enable(!covered)
-      if (!covered) flash('ok', 'Standort angezeigt. ČR-Luftbilder gibt es nur für Tschechien; hier kannst du OpenStreetMap oder eine eigene lizenzierte Zeichenhilfe nutzen.')
+      const covered = aerialProviderAt(target)
+      setProviderChoice('auto'); setReference(covered ? 'aerial' : 'none'); tiles.enable(!covered)
+      if (!covered) flash('ok', 'Standort angezeigt. Amtliche Luftbilder sind für Thüringen und Tschechien verfügbar; hier kannst du OpenStreetMap oder eine eigene lizenzierte Zeichenhilfe nutzen.')
     } catch (e) { flash('err', errText(e)) }
   }
   const applyFrame = () => {
     if (!viewGeo) return
     try {
       const next = frameWorkspace(data, frameDrawing, viewGeo)
-      if (draftUsesAerial) next.plan = { ...next.plan, design: { ...(next.plan.design ?? emptyDesign()), source: 'cuzk' } }
+      if (draftSource !== 'own') next.plan = { ...next.plan, design: { ...(next.plan.design ?? emptyDesign()), source: mergeMapSources(next.plan.design?.source ?? 'own', draftSource) } }
       update(() => next); setGeoInput(geoValues(next.plan.geo)); setCoordinateInput(''); setFrameDrawing([]); setReferenceImage(null)
       if (reference === 'image') setReference('none')
       setViewport(fitCamera(next.plan.boundary, next.plan.geo)); changeMode('select')
@@ -247,7 +250,7 @@ export function MapEditor({ token, flash, slug, reload }: { token: string; flash
     <section className="card map-location-steps" aria-label="Gelände auf dem Luftbild planen">
       <h3 className="admin-h">1. Standort finden</h3>
       <div className="map-location-row"><label className="admin-field"><span>Ungefähre Koordinaten oder vollständiger Kartenlink</span><input className="field" value={locationInput} placeholder="50.55, 13.65" onChange={e => setLocationInput(e.target.value)} onKeyDown={e => { if (e.key === 'Enter') { e.preventDefault(); locate() } }} /></label><button className="btn primary" onClick={locate} disabled={!locationInput.trim()}>Standort mit Luftbild anzeigen</button></div>
-      <p className="small muted">Der Ausschnitt springt zum Standort. Mausrad oder Trackpad zoomen; mit „Karte verschieben“ ziehst du die Karte auch auf dem Touchscreen. Das verändert keine gespeicherten Orte. Luftbilder für Tschechien werden beim Anzeigen von ČÚZK geladen, andernorts OpenStreetMap.</p>
+      <p className="small muted">Der Ausschnitt springt zum Standort. Mausrad oder Trackpad zoomen; mit „Karte verschieben“ ziehst du die Karte auch auf dem Touchscreen. Das verändert keine gespeicherten Orte. In Thüringen laden amtliche Luftbilder von GDI-Th, in Tschechien von ČÚZK; andernorts OpenStreetMap.</p>
       <h3 className="admin-h">2. Gelände mit vier Punkten festlegen</h3>
       <div className="map-editor-toolbar"><button className="btn secondary" disabled={!viewGeo || drawing.length > 0} aria-pressed={mode === 'frame'} onClick={() => changeMode('frame')}>{frameDrawing.length ? 'Geländepunkte weiterzeichnen' : 'Vier Geländepunkte setzen'}</button>{frameDrawing.length > 0 && <><span className="small">{frameDrawing.length} / 4 Eckpunkte</span><button className="btn primary" disabled={frameDrawing.length !== 4} onClick={applyFrame}>Gelände übernehmen</button><button className="btn ghost sm" onClick={() => setFrameDrawing(v => v.slice(0, -1))}>Letzten Geländepunkt entfernen</button><button className="btn ghost sm" onClick={() => { setFrameDrawing([]); changeMode('pan') }}>Geländepunkte verwerfen</button></>}</div>
       <p className="tiny muted">Vier Punkte der Reihe nach um das ganze Gelände setzen. Erst „Gelände übernehmen“ ändert den Plan. Vorhandene geografische Positionen bleiben erhalten; die Wegefreigabe wird zurückgesetzt.</p>
@@ -263,7 +266,8 @@ export function MapEditor({ token, flash, slug, reload }: { token: string; flash
       <section className="card map-editor-surface">
         <div className="row" style={{ gap: 8, flexWrap: 'wrap', marginBottom: 10 }}>
           <button className="btn secondary sm" disabled={!viewGeo} onClick={() => { setReference('none'); tiles.enable(!tiles.enabled) }}>{tiles.enabled ? 'Kartenunterlage ausblenden' : 'OpenStreetMap laden'}</button>
-          <button className="btn secondary sm" disabled={!viewGeo || !aerialCoverage} onClick={() => { tiles.enable(false); setReferenceFailed(false); setReference(reference === 'cuzk' ? 'none' : 'cuzk') }}>{reference === 'cuzk' ? 'Luftbild ausblenden' : 'Luftbild ČR laden'}</button>
+          <label className="admin-field map-reference-source"><span>Luftbildquelle</span><select aria-label="Luftbildquelle" className="field" value={providerChoice} onChange={e => { setProviderChoice(e.target.value as 'auto' | AerialSource); setReferenceFailed(false) }}><option value="auto">Automatisch nach Standort</option><option value="tlbg">Thüringen · GDI-Th</option><option value="cuzk">Tschechien · ČÚZK</option></select></label>
+          <button className="btn secondary sm" disabled={reference !== 'aerial' && (!viewGeo || !aerialCoverage)} onClick={() => { tiles.enable(false); setReferenceFailed(false); setReference(reference === 'aerial' ? 'none' : 'aerial') }}>{reference === 'aerial' ? 'Luftbild ausblenden' : provider ? `Luftbild ${AERIAL_PROVIDERS[provider].shortLabel} laden` : 'Luftbild laden'}</button>
           <button className="btn ghost sm" onClick={() => referenceFile.current?.click()}>Zeichenhilfe hochladen</button>
           <input ref={referenceFile} hidden type="file" accept="image/png,image/jpeg,image/webp" onChange={async e => { const file = e.target.files?.[0]; e.target.value = ''; if (!file) return; try { const image = await readSiteMap(file); setReferenceImage(image); setReference('image'); setReferenceFailed(false); tiles.enable(false) } catch (error) { flash('err', errText(error)) } }} />
           {satelliteUrl ? <a className="btn secondary sm" href={satelliteUrl} target="_blank" rel="noopener noreferrer" aria-label="Satellit bei Google Maps (neuer Tab)"><ExternalLink size={16} /> Satellit bei Google Maps</a> : <button className="btn secondary sm" disabled title="Zuerst die Festivalposition übernehmen"><ExternalLink size={16} /> Satellit bei Google Maps</button>}
@@ -271,15 +275,15 @@ export function MapEditor({ token, flash, slug, reload }: { token: string; flash
           {data.siteMap && <button className="btn ghost sm" onClick={() => update(d => ({ ...d, siteMap: null }))}><X size={16} /> Plan entfernen</button>}
           <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={async e => { const file = e.target.files?.[0]; e.target.value = ''; if (!file) return; setBusy(true); try { const image = await readSiteMap(file); update(d => ({ ...d, siteMap: image })); tiles.enable(false) } catch (error) { flash('err', errText(error)) } finally { setBusy(false) } }} />
         </div>
-        <p className="tiny muted">{viewGeo ? 'ČÚZK-Luftbilder dienen hier als Zeichenunterlage. Der externe Google-Link dient nur zur Orientierung. Bilder können älter sein als der aktuelle Geländeaufbau.' : 'Zuerst oben ungefähre Koordinaten eingeben und den Standort anzeigen.'}</p>
+        <p className="tiny muted">{viewGeo ? 'Amtliche Luftbilder dienen hier als Zeichenunterlage. Der externe Google-Link dient nur zur Orientierung. Bilder können älter sein als der aktuelle Geländeaufbau.' : 'Zuerst oben ungefähre Koordinaten eingeben und den Standort anzeigen.'}</p>
         <div className="map-editor-toolbar"><label className="row small"><input type="checkbox" checked={showAreas} onChange={e => setShowAreas(e.target.checked)} /> Flächen anzeigen</label><label className="row small"><input type="checkbox" checked={showLabels} onChange={e => setShowLabels(e.target.checked)} /> Beschriftungen anzeigen</label></div>
-        {reference !== 'none' && <div className="reference-controls"><label className="admin-field"><span>Deckkraft der Zeichenhilfe · {Math.round(referenceOpacity * 100)} %</span><input type="range" min="0" max="1" step=".05" value={referenceOpacity} onChange={e => setReferenceOpacity(Number(e.target.value))} /></label><button className="btn ghost sm" onClick={() => setReference('none')}>Zeichenhilfe ausblenden</button><p className="tiny muted">Nur im Editor sichtbar. Eigene Bildvorlagen bleiben lokal bis zum Verlassen der Karte; nordorientierten Ausschnitt passend zum Maßstab verwenden. ČR-Luftbilder decken nur Tschechien ab und zeigen keine aktuellen Festivalaufbauten.</p></div>}
+        {reference !== 'none' && <div className="reference-controls"><label className="admin-field"><span>Deckkraft der Zeichenhilfe · {Math.round(referenceOpacity * 100)} %</span><input type="range" min="0" max="1" step=".05" value={referenceOpacity} onChange={e => setReferenceOpacity(Number(e.target.value))} /></label><button className="btn ghost sm" onClick={() => setReference('none')}>Zeichenhilfe ausblenden</button><p className="tiny muted">Nur im Editor sichtbar. Eigene Bildvorlagen bleiben lokal bis zum Verlassen der Karte; nordorientierten Ausschnitt passend zum Maßstab verwenden. Amtliche Luftbilder sind für Thüringen und Tschechien verfügbar. Am Rand der Abdeckung die Luftbildquelle bei Bedarf selbst wählen. Die Bilder zeigen keine verlässlich aktuellen Festivalaufbauten.</p></div>}
         {needsFrame && <p role="status" className="small">Standort als Vorschau angezeigt. Jetzt vier Geländepunkte setzen und mit „Gelände übernehmen“ bestätigen.</p>}
         <svg ref={svg} className="map-editor-canvas" style={{ cursor: mode === 'pan' || mode === 'select' ? 'grab' : 'crosshair' }} viewBox={`${viewport.x} ${viewport.y} ${viewport.width} ${viewport.height}`} aria-label="Karte bearbeiten" tabIndex={0} onKeyDown={drawingKey}
           onPointerDown={pointerDown} onPointerMove={pointerMove} onPointerUp={() => { drag.current = null; cameraDrag.current = null }} onPointerCancel={() => { drag.current = null; cameraDrag.current = null; suppressClick.current = true }} onPointerLeave={() => setCursor(null)}
           onClick={e => { if (!suppressClick.current && !startedOnPin.current && (e.target === e.currentTarget || (e.target as Element).closest('[data-ground]'))) addAt(toMap(e, false)) }}>
           <g data-ground><Ground satellite={false} siteMap={tiles.enabled || reference !== 'none' ? null : data.siteMap} plain={!!viewGeo || plan.boundary.length > 0} background={plan.design?.background} />{tiles.enabled && viewGeo && <MapTiles geo={viewGeo} viewport={viewport} scale={800 / viewport.width} onError={tiles.fail} clipToMap={false} />}
-          {reference === 'cuzk' && viewGeo && <MapReference geo={viewGeo} viewport={viewport} opacity={referenceOpacity} failed={() => setReferenceFailed(true)} />}
+          {reference === 'aerial' && viewGeo && provider && aerialCoverage && <MapReference geo={viewGeo} viewport={viewport} source={provider} opacity={referenceOpacity} status={setReferenceFailed} />}
           {reference === 'image' && referenceImage && <image data-testid="reference-image" href={referenceImage} width={MAP_W} height={MAP_H} opacity={referenceOpacity} preserveAspectRatio="xMidYMid meet" />}
           </g>
           {viewGeo && <rect data-testid="working-frame" width={MAP_W} height={MAP_H} fill="none" stroke="#94a3b8" strokeDasharray="8 6" vectorEffect="non-scaling-stroke" pointerEvents="none" />}
@@ -297,9 +301,9 @@ export function MapEditor({ token, flash, slug, reload }: { token: string; flash
           {drawing.length > 0 && <g><polyline points={pointList(mode === 'area' && cursor ? [...drawing, cursor] : drawing)} stroke="#facc15" strokeWidth="3" vectorEffect="non-scaling-stroke" fill="rgba(250,204,21,.12)" pointerEvents="none" />{drawing.map((p, i) => <circle key={i} cx={p.x} cy={p.y} r={(i === 0 && drawing.length >= 3 ? 11 : 6) * viewport.width / 800} fill="#facc15" stroke="#111827" strokeWidth="2" vectorEffect="non-scaling-stroke" pointerEvents={i === 0 && drawing.length >= 3 && mode === 'area' ? 'auto' : 'none'} role={i === 0 && drawing.length >= 3 && mode === 'area' ? 'button' : undefined} aria-label={i === 0 && drawing.length >= 3 && mode === 'area' ? 'Polygon schließen' : undefined} tabIndex={i === 0 && drawing.length >= 3 && mode === 'area' ? 0 : undefined} onPointerDown={e => e.stopPropagation()} onClick={e => { e.stopPropagation(); if (i === 0 && drawing.length >= 3) createArea(drawing) }} onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.stopPropagation(); createArea(drawing) } }} />)}</g>}
         </svg>
         {tiles.enabled && <MapAttribution failed={tiles.failed} />}
-        {reference === 'cuzk' && <div className="map-attribution">© <a href="https://geoportal.cuzk.gov.cz/Default.aspx?mode=TextMeta&metadataID=CZ-CUZK-ORTOFOTO-R&side=ortofoto" target="_blank" rel="noreferrer">ČÚZK · Ortofoto ČR</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a></div>}
-        {reference === 'cuzk' && !aerialCoverage && <p role="status">Dieser Ausschnitt liegt außerhalb der ČR-Luftbildabdeckung. Zur Orientierung OpenStreetMap laden.</p>}
-        {referenceFailed && reference === 'cuzk' && <p role="status">Luftbild nicht erreichbar. Deine Flächen und Wege bleiben erhalten.</p>}
+        {reference === 'aerial' && provider && <AerialCredit source={provider} />}
+        {reference === 'aerial' && !aerialCoverage && <p role="status">Dieser Ausschnitt liegt außerhalb der gewählten Luftbildabdeckung. Eine andere Luftbildquelle wählen oder OpenStreetMap laden.</p>}
+        {referenceFailed && reference === 'aerial' && aerialCoverage && <p role="status">Luftbild nicht erreichbar. Deine Flächen und Wege bleiben erhalten.</p>}
         <DesignCredit plan={plan} />
         <div className="map-editor-toolbar" style={{ marginTop: 10 }}><button className="btn secondary sm" aria-label="Karte vergrößern" onClick={() => zoom(.7)}><Plus size={16} /></button><button className="btn secondary sm" aria-label="Karte verkleinern" onClick={() => zoom(1.4)}><Minus size={16} /></button>{([[-1, 0, 'Nach links'], [1, 0, 'Nach rechts'], [0, -1, 'Nach oben'], [0, 1, 'Nach unten']] as const).map(([x, y, label]) => <button key={label} className="btn ghost sm" onClick={() => pan(x, y)}>{label}</button>)}<button className="btn ghost sm" onClick={() => { setCursor(null); setViewport(fitCamera(plan.boundary, viewGeo)) }}>Ganzes Gelände</button></div>
         <p className="tiny muted">Lila: Gelände · Rot: Wände/Sperren · Türkis: Wege · Gelb gestrichelt: Zugang zum Ort. Kartenunterlagen werden nur online geladen. Eingezeichnete Geometrie bleibt im Festivaldokument.</p>

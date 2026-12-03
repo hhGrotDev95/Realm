@@ -8,6 +8,7 @@ import { status } from '../time'
 import { AvatarStack, FavButton, Segmented, StageDot, spring } from '../ui'
 import { useScrollTop } from './Home'
 import { locale, t } from '../i18n'
+import { PlanReminderSettings } from '../PlanReminderSettings'
 
 type Mode = 'plan' | 'all'
 
@@ -136,6 +137,8 @@ export function Lineup() {
           )}
         </AnimatePresence>
       </div>
+
+      {mode === 'plan' && <PlanReminderSettings />}
 
       {q && (
         <div className="small faint" style={{ margin: '6px 0' }}>

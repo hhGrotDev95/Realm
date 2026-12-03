@@ -5,6 +5,7 @@ import { once } from 'node:events'
 import { createServer } from 'node:net'
 import { spawn } from 'node:child_process'
 import { ACTS, DAYS, FESTIVAL as BASE_FESTIVAL, POIS, STAGES } from '../src/data.ts'
+import { instant } from '../src/festivalTime.ts'
 import { launch, promiseScrollIntoView } from './browser.mjs'
 
 const socket = createServer()
@@ -39,7 +40,7 @@ const browser = await launch()
 const byId = Object.fromEntries(ACTS.map(act => [act.id, act]))
 const initialState = (clockMode = 'real', overrides = {}) => ({
   guest: { id: 'guest-reminder', nickname: 'Mira', color: '#A58CFF', secured: null },
-  clockMode, phase: 'during', plan: [], reminders: {}, session: null, signedOut: false, outbox: [],
+  clockMode, phase: 'during', plan: [], reminders: {}, reminderPreferences: { automatic: false, minutes: 15 }, session: null, signedOut: false, outbox: [],
   ...overrides,
 })
 
@@ -65,7 +66,7 @@ async function open({ authorization = 'notDetermined', permissionResult = 'autho
     }
     window.__realmReminder = {
       calls: [], listeners: {}, actions: action ? [action] : [],
-      authorization, permissionResult, scheduled: [], failNextReplace: false, settingsOpened: 0,
+      authorization, permissionResult, scheduled: [], failNextReplace: false, failNextReplaceCode: null, settingsOpened: 0,
       status(festival) {
         return { authorization: this.authorization, alerts: this.authorization === 'authorized', sounds: this.authorization === 'authorized', scheduled: this.scheduled.filter(x => !festival || x.festival === festival).map(({ actId, fireAt }) => ({ actId, fireAt })), total: this.scheduled.length, limit: 50 }
       },
@@ -84,7 +85,13 @@ async function open({ authorization = 'notDetermined', permissionResult = 'autho
         if (plugin === 'RealmAppLinks') return method === 'consumeLink' ? { url: null } : undefined
         if (plugin !== 'RealmReminders') throw new Error(`Unexpected native plugin ${plugin}`)
         const fixture = window.__realmReminder
-        fixture.calls.push({ method, options })
+        const call = { method, options }
+        try {
+          const persisted = JSON.parse(localStorage.getItem(`realm.v2:${options.festival ?? 'realm-open-air'}`) || 'null')
+          call.persistedPlan = persisted?.plan ?? null
+          call.persistedPreferences = persisted?.reminderPreferences ?? null
+        } catch {}
+        fixture.calls.push(call)
         if (method === 'getStatus') return fixture.status(options.festival)
         if (method === 'requestPermission') {
           fixture.authorization = fixture.permissionResult
@@ -92,10 +99,12 @@ async function open({ authorization = 'notDetermined', permissionResult = 'autho
         }
         if (method === 'replace') {
           fixture.scheduled = fixture.scheduled.filter(x => x.festival !== options.festival)
-          if (fixture.failNextReplace) {
+          if (fixture.failNextReplace || options.reminders.length > 50) {
+            const code = options.reminders.length > 50 ? 'LIMIT' : (fixture.failNextReplaceCode ?? 'OS_REJECTED')
             fixture.failNextReplace = false
             const error = new Error('OS rejected notification request')
-            error.code = 'OS_REJECTED'
+            fixture.failNextReplaceCode = null
+            error.code = code
             throw error
           }
           if (options.reminders.length && !['authorized', 'provisional', 'ephemeral'].includes(fixture.authorization)) {
@@ -145,12 +154,90 @@ async function open({ authorization = 'notDetermined', permissionResult = 'autho
 
 const actCard = (page, id) => page.locator('.act-main').filter({ hasText: byId[id].artist })
 async function openAct(page, id) {
-  await actCard(page, id).click()
-  await page.locator('.sheet').getByRole('heading', { name: byId[id].artist }).waitFor()
+  try {
+    await actCard(page, id).click()
+    await page.locator('.sheet').getByRole('heading', { name: byId[id].artist }).waitFor()
+  } catch (error) {
+    const snapshot = await page.evaluate(() => ({
+      url: location.href,
+      selectedDay: [...document.querySelectorAll('.days .day-btn')].find(button => button.getAttribute('aria-pressed') === 'true')?.innerText,
+      visibleActs: [...document.querySelectorAll('.act-main')].slice(0, 12).map(node => node.innerText),
+    }))
+    throw new Error(`${error.message}\nAct-opening diagnostics (${id}): ${JSON.stringify(snapshot)}`, { cause: error })
+  }
   return page.locator('.sheet')
+}
+async function closeAct(page, sheet) {
+  await sheet.getByRole('button', { name: 'Schließen' }).click()
+  await page.locator('.sheet').waitFor({ state: 'detached' })
 }
 const reminderButton = sheet => sheet.getByRole('button', { name: 'Erinnerung' })
 const nativeCalls = page => page.evaluate(() => window.__realmReminder.calls)
+const expectedFireAt = (id, lead) => instant(DAYS[byId[id].day].date, byId[id].start - lead, BASE_FESTIVAL.timezone)
+async function openPlanSettings(page) {
+  await page.locator('.sheet').waitFor({ state: 'detached' })
+  await page.locator('nav').getByText('Line-up', { exact: true }).click()
+  const planTab = page.getByRole('tab', { name: 'Mein Plan', exact: true })
+  if ((await planTab.getAttribute('aria-selected')) !== 'true') await planTab.click()
+  const choice = page.getByRole('combobox', { name: 'Erinnerungszeitpunkt' })
+  await choice.waitFor()
+  return choice
+}
+async function waitForPlanSchedule(page, ids, label = 'schedule', total = ids.length, fireAtById = {}) {
+  const expected = [...ids].sort()
+  try {
+    await page.waitForFunction(({ festival, expectedIds, expectedTimes }) => {
+      const actual = window.__realmReminder.scheduled.filter(entry => entry.festival === festival).map(entry => entry.actId).sort()
+      const entries = window.__realmReminder.scheduled.filter(entry => entry.festival === festival)
+      return JSON.stringify(actual) === JSON.stringify(expectedIds) && Object.entries(expectedTimes).every(([id, fireAt]) => entries.some(entry => entry.actId === id && entry.fireAt === fireAt))
+    }, { festival: FESTIVAL, expectedIds: expected, expectedTimes: fireAtById })
+    // The global status lives under Mein Plan and is covered while an act sheet is open.
+    if (!(await page.locator('.sheet').count())) {
+      await page.getByText(`Auf dem iPhone geplant: ${expected.length} von ${total}`, { exact: true }).waitFor()
+    }
+  } catch (error) {
+    const diagnostics = await page.evaluate(() => {
+      const fixture = window.__realmReminder
+      let state = null
+      try {
+        const saved = JSON.parse(localStorage.getItem('realm.v2:realm-open-air') || 'null')
+        state = saved && { plan: saved.plan, reminders: saved.reminders, reminderPreferences: saved.reminderPreferences }
+      } catch {}
+      return {
+        calls: fixture.calls.map(({ method, options }) => ({ method, festival: options.festival, reminderIds: options.reminders?.map(entry => entry.actId), fireAt: options.reminders?.map(entry => entry.fireAt) })),
+        status: fixture.status('realm-open-air'), scheduled: fixture.scheduled.map(({ festival, actId, fireAt }) => ({ festival, actId, fireAt })),
+        savedState: state,
+      }
+    })
+    throw new Error(`${error.message}\nReminder status wait failed (${label}); safe fixture diagnostics: ${JSON.stringify(diagnostics)}`, { cause: error })
+  }
+  const scheduled = await page.evaluate(() => window.__realmReminder.scheduled.filter(entry => entry.festival === 'realm-open-air').map(({ actId, fireAt }) => ({ actId, fireAt })))
+  return scheduled.sort((a, b) => a.actId.localeCompare(b.actId))
+}
+async function waitForReminderStatus(locator, page, label) {
+  try { await locator.waitFor() }
+  catch (error) {
+    let diagnostics = { fixtureUnavailable: true }
+    try {
+      diagnostics = await page.evaluate(() => {
+        const fixture = window.__realmReminder
+        let savedState = null
+        try {
+          const saved = JSON.parse(localStorage.getItem('realm.v2:realm-open-air') || 'null')
+          savedState = saved && { plan: saved.plan, reminders: saved.reminders, reminderPreferences: saved.reminderPreferences }
+        } catch {}
+        return {
+          calls: fixture.calls.map(({ method, options }) => ({ method, festival: options.festival, reminderIds: options.reminders?.map(entry => entry.actId), fireAt: options.reminders?.map(entry => entry.fireAt) })),
+          status: fixture.status('realm-open-air'), scheduled: fixture.scheduled.map(({ festival, actId, fireAt }) => ({ festival, actId, fireAt })),
+          selected: document.querySelector('.sheet button[aria-label="Erinnerung"]')?.getAttribute('aria-pressed') ?? null,
+          statusText: document.querySelector('[data-testid="native-reminder-status"]')?.textContent ?? null,
+          savedState,
+        }
+      })
+    } catch (diagnosticError) { diagnostics = { fixtureUnavailable: true, error: String(diagnosticError) } }
+    throw new Error(`${error.message}\nReminder status wait failed (${label}); safe fixture diagnostics: ${JSON.stringify(diagnostics)}`, { cause: error })
+  }
+}
 
 try {
   // Permission is requested only after the visitor taps; denial keeps the reminder off.
@@ -182,7 +269,7 @@ try {
       const section = sheet.getByTestId('native-reminder-status')
       const button = reminderButton(sheet)
       await button.click()
-      await section.getByText('Auf dem iPhone geplant · 15 Min. vorher', { exact: true }).waitFor()
+      await waitForReminderStatus(section.getByText('Auf dem iPhone geplant · 15 Min. vorher', { exact: true }), page, 'manual bell grant')
       assert.equal(await button.getAttribute('aria-pressed'), 'true')
       const calls = await nativeCalls(page)
       const replace = calls.find(call => call.method === 'replace' && call.options.reminders?.some(x => x.actId === '1-maduk'))
@@ -227,6 +314,208 @@ try {
       assert.ok(await page.evaluate(() => window.__realmReminder.scheduled.some(entry => entry.actId === '1-maduk')))
       const persisted = await page.evaluate(() => JSON.parse(localStorage.getItem('realm.v2:realm-open-air')))
       assert.equal(persisted.reminders['1-maduk'], true)
+      assert.deepEqual(errors, [])
+    } finally { await context.close() }
+  }
+
+  // Choosing plan automation requests permission explicitly, replaces old manual choices, and schedules every current plan act.
+  {
+    const plan = ['1-maduk', '1-somna']
+    const { context, page, errors } = await open({
+      authorization: 'notDetermined', permissionResult: 'authorized',
+      stateOverrides: { plan, reminders: { '1-black-meridian': true } },
+    })
+    try {
+      const choice = await openPlanSettings(page)
+      assert.equal((await nativeCalls(page)).filter(call => call.method === 'requestPermission').length, 0, 'startup does not request automatic permission')
+      await choice.selectOption('15')
+      const scheduled = await waitForPlanSchedule(page, plan, 'automatic permission and initial plan')
+      assert.equal((await nativeCalls(page)).filter(call => call.method === 'requestPermission').length, 1, 'choosing a plan reminder setting is explicit consent')
+      assert.deepEqual(scheduled, plan.map(actId => ({ actId, fireAt: expectedFireAt(actId, 15) })).sort((a, b) => a.actId.localeCompare(b.actId)))
+      const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('realm.v2:realm-open-air')))
+      assert.deepEqual(saved.reminderPreferences, { automatic: true, minutes: 15 })
+      assert.deepEqual(saved.reminders, {}, 'entering automatic mode clears old manual bell choices')
+      assert.deepEqual(saved.plan, plan)
+      assert.deepEqual(errors, [])
+    } finally { await context.close() }
+  }
+
+  // Automatic mode follows favorites and lead-time edits; muted acts stay out while dates replan exactly.
+  {
+    const plan = ['1-maduk', '1-somna']
+    const { context, page, errors } = await open({
+      authorization: 'authorized',
+      stateOverrides: { plan, reminderPreferences: { automatic: true, minutes: 15 } },
+    })
+    try {
+      let choice = await openPlanSettings(page)
+      let scheduled = await waitForPlanSchedule(page, plan, 'automatic reload state', plan.length, {
+        '1-maduk': expectedFireAt('1-maduk', 15), '1-somna': expectedFireAt('1-somna', 15),
+      })
+      assert.deepEqual(scheduled, plan.map(actId => ({ actId, fireAt: expectedFireAt(actId, 15) })).sort((a, b) => a.actId.localeCompare(b.actId)))
+
+      await page.getByRole('tab', { name: 'Alle', exact: true }).click()
+      const addedSheet = await openAct(page, '1-satellite-lovers')
+      await addedSheet.getByRole('button', { name: 'Zum Plan' }).click()
+      scheduled = await waitForPlanSchedule(page, ['1-maduk', '1-satellite-lovers', '1-somna'], 'favorite added')
+      assert.ok(scheduled.some(entry => entry.actId === '1-satellite-lovers' && entry.fireAt === expectedFireAt('1-satellite-lovers', 15)))
+      const added = addedSheet.getByRole('button', { name: 'In deinem Plan' })
+      await added.click()
+      scheduled = await waitForPlanSchedule(page, plan, 'favorite removed')
+      assert.deepEqual(scheduled, plan.map(actId => ({ actId, fireAt: expectedFireAt(actId, 15) })).sort((a, b) => a.actId.localeCompare(b.actId)), 'removing a favorite cancels its automatic notification')
+      await closeAct(page, addedSheet)
+
+      const sheet = await openAct(page, '1-maduk')
+      const bell = reminderButton(sheet)
+      assert.equal(await bell.getAttribute('aria-pressed'), 'true')
+      await bell.click()
+      scheduled = await waitForPlanSchedule(page, ['1-somna'], 'plan act muted', 1, { '1-somna': expectedFireAt('1-somna', 15) })
+      assert.equal(await bell.getAttribute('aria-pressed'), 'false')
+      let saved = await page.evaluate(() => JSON.parse(localStorage.getItem('realm.v2:realm-open-air')))
+      assert.equal(saved.reminders['1-maduk'], false, 'the per-act automatic opt-out persists')
+      assert.deepEqual(scheduled, [{ actId: '1-somna', fireAt: expectedFireAt('1-somna', 15) }])
+
+      await closeAct(page, sheet)
+      choice = await openPlanSettings(page)
+      await choice.selectOption('30')
+      scheduled = await waitForPlanSchedule(page, ['1-somna'], '15-to-30-minute replan', 1, { '1-somna': expectedFireAt('1-somna', 30) })
+      saved = await page.evaluate(() => JSON.parse(localStorage.getItem('realm.v2:realm-open-air')))
+      assert.deepEqual(saved.reminderPreferences, { automatic: true, minutes: 30 })
+      assert.equal(saved.reminders['1-maduk'], false, 'changing the lead keeps the mute')
+      assert.deepEqual(scheduled, [{ actId: '1-somna', fireAt: expectedFireAt('1-somna', 30) }])
+      if (process.env.REMINDER_SCREENSHOT) {
+        await page.getByRole('tab', { name: 'Mein Plan', exact: true }).waitFor()
+        assert.equal(await page.getByRole('tab', { name: 'Mein Plan', exact: true }).getAttribute('aria-selected'), 'true')
+        await page.getByRole('heading', { name: 'Mein Plan automatisch erinnern' }).waitFor()
+        await page.locator('.screen').evaluate(element => element.scrollTo(0, 0))
+        await page.getByRole('combobox', { name: 'Erinnerungszeitpunkt' }).scrollIntoViewIfNeeded()
+        await page.screenshot({ path: process.env.REMINDER_SCREENSHOT, fullPage: true, animations: 'disabled' })
+      }
+
+      // Replan the same pending act from 30 back to 15 minutes without removing it.
+      await choice.selectOption('15')
+      scheduled = await waitForPlanSchedule(page, ['1-somna'], '30-to-15-minute replan', 1, { '1-somna': expectedFireAt('1-somna', 15) })
+      assert.deepEqual(scheduled, [{ actId: '1-somna', fireAt: expectedFireAt('1-somna', 15) }], 'changing back from 30 to 15 recalculates the same pending act')
+      saved = await page.evaluate(() => JSON.parse(localStorage.getItem('realm.v2:realm-open-air')))
+      assert.equal(saved.reminders['1-maduk'], false, 'changing the lead keeps the mute')
+
+      // Turning automation off while a request is pending cancels it and clears automatic overrides.
+      await choice.selectOption('off')
+      await waitForPlanSchedule(page, [], 'automatic mode turned off')
+      saved = await page.evaluate(() => JSON.parse(localStorage.getItem('realm.v2:realm-open-air')))
+      assert.deepEqual(saved.reminderPreferences, { automatic: false, minutes: 15 })
+      assert.deepEqual(saved.reminders, {}, 'turning automation off clears its opt-outs')
+      assert.deepEqual(saved.plan, ['1-maduk', '1-somna'], 'turning automation off leaves the plan intact')
+
+      // Individual bells still work in manual mode and use the selected lead time.
+      const manualPlanSheet = await openAct(page, '1-maduk')
+      await reminderButton(manualPlanSheet).click()
+      scheduled = await waitForPlanSchedule(page, ['1-maduk'], 'manual bell after automatic mode')
+      assert.deepEqual(scheduled, [{ actId: '1-maduk', fireAt: expectedFireAt('1-maduk', 15) }])
+      assert.deepEqual(errors, [])
+    } finally { await context.close() }
+  }
+
+  // Authorized automatic settings survive reload and re-arm without another permission prompt.
+  {
+    const plan = ['1-maduk', '1-somna']
+    const { context, page, errors } = await open({
+      authorization: 'authorized',
+      stateOverrides: { plan, reminderPreferences: { automatic: true, minutes: 30 } },
+    })
+    try {
+      await openPlanSettings(page)
+      let scheduled = await waitForPlanSchedule(page, plan, 'saved automatic state')
+      assert.deepEqual(scheduled, plan.map(actId => ({ actId, fireAt: expectedFireAt(actId, 30) })).sort((a, b) => a.actId.localeCompare(b.actId)))
+      await page.reload()
+      const choice = await openPlanSettings(page)
+      assert.equal(await choice.inputValue(), '30')
+      scheduled = await waitForPlanSchedule(page, plan, 'automatic schedule after reload')
+      assert.deepEqual(scheduled, plan.map(actId => ({ actId, fireAt: expectedFireAt(actId, 30) })).sort((a, b) => a.actId.localeCompare(b.actId)))
+      const calls = await nativeCalls(page)
+      assert.equal(calls.filter(call => call.method === 'requestPermission').length, 0, 'reload never prompts again')
+      assert.deepEqual(errors, [])
+    } finally { await context.close() }
+  }
+
+  // A favorite is not scheduled until its new plan persists; Retry alone saves and re-arms it after storage recovers.
+  {
+    const plan = ['1-maduk']
+    const { context, page, errors } = await open({
+      authorization: 'authorized', stateOverrides: { plan, reminderPreferences: { automatic: true, minutes: 15 } },
+    })
+    try {
+      await openPlanSettings(page)
+      await waitForPlanSchedule(page, plan, 'before blocked favorite write')
+      await page.evaluate(() => {
+        const original = Storage.prototype.setItem
+        window.__restoreReminderStorage = () => { Storage.prototype.setItem = original }
+        Storage.prototype.setItem = function (key, value) {
+          if (key === 'realm.v2:realm-open-air') throw new DOMException('fixture storage full', 'QuotaExceededError')
+          return original.call(this, key, value)
+        }
+      })
+
+      await page.getByRole('tab', { name: 'Alle', exact: true }).click()
+      const sheet = await openAct(page, '1-satellite-lovers')
+      await sheet.getByRole('button', { name: 'Zum Plan' }).click()
+      await closeAct(page, sheet)
+      await openPlanSettings(page)
+      await page.getByRole('alert').getByText('Erinnerung nicht gespeichert: Speicher des Geräts voll oder gesperrt.').waitFor()
+      await waitForPlanSchedule(page, [], 'storage-blocked favorite cancels existing plan request', 2)
+      const beforeRetry = await page.evaluate(() => JSON.parse(localStorage.getItem('realm.v2:realm-open-air')))
+      assert.deepEqual(beforeRetry.plan, plan, 'the blocked favorite never reaches persisted intent')
+      assert.equal((await nativeCalls(page)).some(call => call.method === 'replace' && call.options.reminders?.some(entry => entry.actId === '1-satellite-lovers')), false, 'unpersisted favorite is never scheduled')
+
+      await page.evaluate(() => window.__restoreReminderStorage())
+      await page.getByRole('button', { name: 'Erneut versuchen' }).click()
+      const scheduled = await waitForPlanSchedule(page, ['1-maduk', '1-satellite-lovers'], 'storage retry without another plan edit')
+      assert.ok(scheduled.some(entry => entry.actId === '1-satellite-lovers' && entry.fireAt === expectedFireAt('1-satellite-lovers', 15)))
+      const replaceCall = (await nativeCalls(page)).find(call => call.method === 'replace' && call.options.reminders?.some(entry => entry.actId === '1-satellite-lovers'))
+      assert.deepEqual(replaceCall?.persistedPlan, ['1-maduk', '1-satellite-lovers'], 'the new plan was stored before native replacement started')
+      assert.deepEqual(replaceCall?.persistedPreferences, { automatic: true, minutes: 15 })
+      const recovered = await page.evaluate(() => JSON.parse(localStorage.getItem('realm.v2:realm-open-air')))
+      assert.deepEqual(recovered.plan, ['1-maduk', '1-satellite-lovers'])
+      assert.deepEqual(errors, [])
+    } finally { await context.close() }
+  }
+
+  // Denied permission does not persist automatic mode or claim a plan schedule.
+  {
+    const plan = ['1-maduk', '1-somna']
+    const { context, page, errors } = await open({
+      permissionResult: 'denied', stateOverrides: { plan },
+    })
+    try {
+      const choice = await openPlanSettings(page)
+      await choice.selectOption('15')
+      await page.getByRole('alert').getByText('Mitteilungen sind ausgeschaltet. Du kannst sie in den iPhone-Einstellungen erlauben.').waitFor()
+      await waitForPlanSchedule(page, [], 'denied plan setting')
+      const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('realm.v2:realm-open-air')))
+      assert.deepEqual(saved.reminderPreferences, { automatic: false, minutes: 15 })
+      assert.deepEqual(saved.reminders, {})
+      assert.equal((await nativeCalls(page)).filter(call => call.method === 'requestPermission').length, 1)
+      assert.deepEqual(errors, [])
+    } finally { await context.close() }
+  }
+
+  // A bulk automatic replacement above the app-owned cap keeps intent but reports zero scheduled.
+  {
+    const plan = ACTS.slice(0, 51).map(act => act.id)
+    const { context, page, errors } = await open({
+      authorization: 'authorized', stateOverrides: { plan },
+    })
+    try {
+      const choice = await openPlanSettings(page)
+      await choice.selectOption('15')
+      await page.getByRole('alert').getByText('Auf diesem Gerät sind höchstens 50 Realm-Erinnerungen gleichzeitig möglich.').waitFor()
+      await waitForPlanSchedule(page, [], 'automatic plan over native cap', plan.length)
+      const calls = await nativeCalls(page)
+      assert.equal(calls.filter(call => call.method === 'replace' && call.options.reminders?.length === plan.length).length, 1, 'over-limit bulk scheduling is not silently truncated or retried')
+      assert.equal(await page.evaluate(() => window.__realmReminder.scheduled.length), 0)
+      const saved = await page.evaluate(() => JSON.parse(localStorage.getItem('realm.v2:realm-open-air')))
+      assert.equal(saved.reminderPreferences.automatic, true, 'the persisted intent remains available for a later retry')
+      assert.deepEqual(saved.plan, plan)
       assert.deepEqual(errors, [])
     } finally { await context.close() }
   }
@@ -337,28 +626,41 @@ try {
     } finally { await context.close() }
   }
 
-  // Logout cancels this device's scheduled requests and clears its saved local reminder choices.
+  // Logout cancels the automatic plan and turns automation off before local state can re-arm it.
   {
     const { context, page, errors } = await open({
       authorization: 'authorized',
       navigate: false,
       stateOverrides: {
         guest: { id: 'guest-reminder', nickname: 'Mira', color: '#A58CFF', secured: 'code', recoveryCode: 'ABCD-EFGH' },
-        session: { id: 'guest-reminder', token: 'fixture-token' }, reminders: { '1-maduk': true },
+        session: { id: 'guest-reminder', token: 'fixture-token' }, plan: ['1-maduk'],
+        reminderPreferences: { automatic: true, minutes: 15 },
       },
     })
     try {
+      await openPlanSettings(page)
+      await waitForPlanSchedule(page, ['1-maduk'], 'automatic reminder before logout')
       await page.getByRole('button', { name: 'Profil & Einstellungen' }).click()
       await page.getByRole('button', { name: 'Abmelden', exact: true }).click()
       await page.getByText('Sichere deinen Recovery-Code, bevor du dich abmeldest.').waitFor()
       await page.getByLabel('Ich habe meinen Recovery-Code sicher gespeichert.').check()
       await page.getByRole('button', { name: 'Abmelden', exact: true }).last().click()
       await page.getByRole('status').getByText('Abgemeldet', { exact: true }).waitFor()
-      await page.waitForFunction(() => window.__realmReminder.scheduled.length === 0)
-      const calls = await nativeCalls(page)
-      assert.ok(calls.some(call => call.method === 'cancel' && call.options.festival === FESTIVAL))
       const state = await page.evaluate(() => JSON.parse(localStorage.getItem('realm.v2:realm-open-air')))
       assert.deepEqual(state.reminders, {})
+      assert.equal(state.reminderPreferences.automatic, false, 'logout disables automatic scheduling before the auth pause ends')
+      await openPlanSettings(page)
+      await waitForPlanSchedule(page, [], 'logged-out automatic schedule settled')
+      const final = await page.evaluate(() => ({
+        calls: window.__realmReminder.calls.map(({ method, options }) => ({ method, festival: options.festival, reminderIds: options.reminders?.map(entry => entry.actId) })),
+        scheduled: window.__realmReminder.scheduled.map(({ festival, actId, fireAt }) => ({ festival, actId, fireAt })),
+      }))
+      const cancelIndex = final.calls.findIndex(call => call.method === 'cancel' && call.festival === FESTIVAL)
+      const afterCancel = final.calls.findIndex((call, index) => index > cancelIndex && call.method === 'replace' && call.reminderIds?.length === 0)
+      assert.ok(cancelIndex >= 0)
+      assert.ok(afterCancel >= 0)
+      assert.deepEqual(final.scheduled, [], 'no automatic reminder remains after logout reconciliation')
+      assert.equal(final.calls.slice(cancelIndex + 1).some(call => call.method === 'replace' && call.reminderIds?.length), false, 'the logged-out plan is not re-armed')
       assert.deepEqual(errors, [])
     } finally { await context.close() }
   }

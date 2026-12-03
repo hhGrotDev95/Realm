@@ -1,7 +1,7 @@
 {
   "projectName": "Realm · Winter 2027",
   "reviewedAt": "2026-12-03",
-  "reviewedHandoff": "## Native Erinnerungen und Abschluss PR #63 (03.12.2026, Codex)",
+  "reviewedHandoff": "## Automatische Plan-Erinnerungen mit 15/30 Minuten (03.12.2026, Codex)",
   "releaseDate": "2027-01-22",
   "reviewedGateStates": {
     "A1": false,
@@ -37,13 +37,13 @@
     },
     {
       "title": "Releasegrenzen",
-      "text": "Sitzung auf Build 5, Text-/Link-Teilen auf Build 6 und Kalendereditor einschließlich Offline-Speichern und Plan-Datei auf Build 8 geprüft. Build 9 bestätigt den Kernpfad der Universal Links: nach einmaliger Auswahl „In Realm öffnen“ öffnen normale Notizen-Tipps die richtige Festival-Einladung im laufenden und kalten App-Start, einschließlich Festivalwechsel. „Beitreten“ wurde nicht angetippt. Native Erinnerungen, Offline-/Fehlerpfade und vollständige Geräte-/Store-Abnahme bleiben offen."
+      "text": "Sitzung auf Build 5, Text-/Link-Teilen auf Build 6 und Kalendereditor einschließlich Offline-Speichern und Plan-Datei auf Build 8 geprüft. Build 9 bestätigt den Kernpfad der Universal Links: nach einmaliger Auswahl „In Realm öffnen“ öffnen normale Notizen-Tipps die richtige Festival-Einladung im laufenden und kalten App-Start, einschließlich Festivalwechsel. „Beitreten“ wurde nicht angetippt. Build 10 bestätigt einzelne native Erinnerungen nach App-Ende sowie den getesteten Offline-/Ausschaltpfad mit automatischer Uhr. Automatische Plan-Erinnerungen mit 15/30 Minuten und weitere Fehler-/Settings-Fälle sind noch nicht am iPhone geprüft; vollständige Geräte-/Store-Abnahme bleibt offen."
     }
   ],
   "nextActions": [
     {
-      "title": "Weitere Erinnerungsfälle auf Build 10 prüfen",
-      "text": "Build 10 ist laut Hannes über TestFlight installiert; bisheriges Profil und Favoriten sind erhalten. Hannes bestätigt eine lokale Mitteilung am 03.12.2026 um 14:00 Europe/Berlin; nach vollständigem Beenden und Sperren öffnete Antippen Realm Test A im richtigen Testfestival. Ein isoliertes, archiviertes synthetisches Staging-Festival außerhalb des öffentlichen Auswählers mit drei API-/Datums-/Uhrzeit-geprüften Acts ist vorbereitet; Crew-Funktion und optionale Module sind aus, bestehende Festivaldaten blieben unverändert. Test A lief laut Hannes mit unveränderter Uhr. Die erste B/C-Rückmeldung entstand mit manuell vorgestellter Uhr; die automatische Zeit ist wiederhergestellt. Der reguläre Offline-/Ausschaltversuch wird wiederholt und gilt noch nicht als abgenommen. Weitere Zustellungs-, Offline-, Entfernen-, Berechtigungs-/Settings- und Neuplanungsfälle bleiben offen.",
+      "title": "Build 11 für automatische Plan-Erinnerungen vorbereiten",
+      "text": "Die automatische Mein-Plan-Erinnerung mit 15/30 Minuten wurde ausdrücklich freigegeben und ist implementiert. Die Einstellung ist auf das aktuelle Festival/Gerät begrenzt, folgt nur dem Plan und setzt manuelle Act-Auswahlen beim Ein-/Ausschalten zurück; ein Vorlaufwechsel erhält individuelle Stummschaltungen. Berechtigung gibt es nur nach bewusster Aktion. Build 10 bleibt installiert; Build 11 ist vorbereitet, aber noch nicht gebaut oder hochgeladen. Die bestätigten Build-10-Fälle bleiben A mit unveränderter Uhr, B/C mit automatischer Uhr; die frühere manuelle Probe wird ausgeschlossen. Alle Test-Glocken sind aus und das übliche Festival mit erhaltenem Profil/Favoriten ist wieder aktiv. Sechs eigene synthetische Zeilen wurden gelöscht, der Endpunkt lieferte 404. Unit-Prüfungen, Typecheck, Web-Build und 655 Übersetzungstexte bestehen; neue Automatik-UI-Fälle einschließlich exakter 15→30→15-Neuplanung und Ausschalten bestehen in Chrome und WebKit. Vier Jobs des alten CI-Laufs waren erfolgreich; WebKit lief beim damaligen manuellen Berechtigungsfall aus. Ursache ungeklärt, auch der lokale WebKit-Lauf belegt keine Behebung. Weitere Berechtigungs-/Settings- und Neuplanungsfälle bleiben offen.",
       "owner": "Hannes + Entwicklung"
     },
     {
@@ -52,8 +52,8 @@
       "owner": "Hannes + Entwicklung"
     },
     {
-      "title": "Neuen Gelände- und Lasso-Ablauf im Adminportal erproben",
-      "text": "Hannes hat die Veröffentlichung des vollständig geprüften PR #68 beauftragt. Nach bestätigter Auslieferung unter Karte ungefähre Koordinaten anzeigen, vier Geländepunkte übernehmen und Zeltplätze, See, Parkplätze oder Festivalflächen mit dem Lasso zeichnen. Stage-Vorlagen bleiben skalierbar und 3D optional. Nur bestätigte Geländedaten verwenden; Wege vor Ort prüfen. Besucher-GPS bleibt zurückgestellt.",
+      "title": "Thüringen-Luftbildablauf für Heidewitzka im Adminportal erproben",
+      "text": "Hannes hat die Veröffentlichung des vollständig geprüften PR #69 beauftragt. Nach bestätigter Auslieferung unter Karte ungefähre Koordinaten anzeigen; Thüringen wird automatisch erkannt. Vier Geländepunkte übernehmen und Bereiche mit dem Lasso zeichnen. Stageformen bleiben skalierbar und 3D optional. Reale Geländezuordnung und aktuelle Wege anhand bestätigter Veranstalterdaten kontrollieren; Luftbildauflösung ersetzt keine Vermessung.",
       "owner": "Hannes + Entwicklung"
     },
     {
@@ -243,8 +243,8 @@
     },
     {
       "label": "Festivalposition und Wegeplanung",
-      "url": "https://github.com/hhGrotDev95/Realm/blob/codex/realm-map-workflow/docs/MAP_PLANNING.md",
-      "description": "Geprüfte Funktion, Bedienung und Grenzen; Online-Auslieferung separat unter /development nachprüfen.",
+      "url": "https://github.com/hhGrotDev95/Realm/blob/codex/realm-thueringen-aerial/docs/MAP_PLANNING.md",
+      "description": "Kartenablauf, Thüringen-/ČR-Luftbilder, Koordinatenkontrolle und Grenzen. Auslieferungsstand separat unter /development prüfen.",
       "group": "Dokumentation"
     },
     {
@@ -270,13 +270,19 @@
       "url": "https://github.com/hhGrotDev95/Realm/pull/67",
       "description": "Native Planung und Act-Einstieg mit unabhängiger Prüfung; noch nicht übernommen.",
       "group": "Code"
+    },
+    {
+      "label": "Thüringen-Luftbilder · Veröffentlichung",
+      "url": "https://github.com/hhGrotDev95/Realm/pull/69",
+      "description": "Geprüftes, zur Veröffentlichung freigegebenes Luftbildpaket mit abschließenden CI- und Auslieferungsbelegen.",
+      "group": "Code"
     }
   ],
   "recent": [
     {
       "date": "2026-12-03",
-      "title": "Native Erinnerungen · erste Zustellung und Kaltstart bestätigt",
-      "summary": "PR #63 wurde nach grüner CI veröffentlicht. Native Erinnerungen in PR #67 bestehen unabhängigen Review, Swift-/SDK- und Browserprüfungen; alle fünf CI-Jobs für App-Quellstand 78ff4faa und Dokumentationsstand 33997cc7 sind grün. Build 10 ist installiert, Profil und Favoriten erhalten. Hannes bestätigt die Mitteilung um 14:00 Europe/Berlin und den Einstieg aus vollständig beendeter App in das richtige Testfestival und Test A. Test A lief mit unveränderter Uhr. Die erste B/C-Rückmeldung entstand mit manuell vorgestellter Uhr; die automatische Zeit ist wiederhergestellt. Der reguläre Offline-/Ausschaltversuch wird wiederholt und gilt noch nicht als abgenommen. Main d135628 und sein sauberer Staging-Versionsstand sind bestätigt; die gemeinsamen Dokumente sind abgeglichen. PR #67 bleibt ungemergt."
+      "title": "Automatische Plan-Erinnerungen mit 15/30 Minuten vorbereitet",
+      "summary": "Hannes hat die Automatik für Mein Plan ausdrücklich freigegeben. Die neue UI bietet Aus/15/30 Minuten fürs aktuelle Festival/Gerät, erinnert nur Acts im Plan und bewahrt individuelle Stummschaltungen beim reinen Vorlaufwechsel. Build 11 ist vorbereitet, noch nicht gebaut oder hochgeladen; neue Automatik-UI-Fälle laufen. Unit-Prüfungen, Typecheck, Web-Build und 655 Übersetzungstexte bestehen. Ein älterer CI-Lauf hatte vier erfolgreiche Jobs; WebKit lief im damaligen manuellen Berechtigungsfall aus, Ursache ungeklärt. Build 10 bleibt der installierte Stand: A mit unveränderter Uhr; B/C mit automatischer Uhr, B offline zugestellt und korrekt geöffnet, C deaktiviert ohne Mitteilung. Alle Test-Glocken sind aus; übliches Festival und Profil/Favoriten sind wieder aktiv. Sechs eigene synthetische Zeilen sind gelöscht, Endpunkt-404 verifiziert. Berechtigungs-/Settings- und Neuplanungsfälle bleiben offen. PR #67 ungemergt; 3/17 Gates unverändert."
     },
     {
       "date": "2026-12-03",
@@ -345,8 +351,8 @@
     }
   ],
   "device": {
-    "label": "Build 10 · erste Zustellung/Kaltstart bestätigt",
-    "summary": "Realm 1.0 (10) aus App-Quellstand 78ff4faa ist intern über TestFlight installiert; Profil und Favoriten sind laut Hannes erhalten. Der Nutzer bestätigt um 14:00 Europe/Berlin die lokale Mitteilung und das Öffnen des richtigen Testfestivals und Test A nach vollständigem Beenden der App und Sperren des iPhones. Test A lief mit unveränderter Uhr. Die erste B/C-Rückmeldung entstand mit manuell vorgestellter Uhr; die automatische Zeit ist wiederhergestellt. Der reguläre Offline-/Ausschaltversuch wird wiederholt und gilt noch nicht als abgenommen. Weitere Berechtigungs-/Settings- und Neuplanungsfälle bleiben offen. PR #67 ist ungemergt; A2b/B4 bleiben offen."
+    "label": "Build 10 · A/B/C bestätigt, Tests bereinigt",
+    "summary": "Realm 1.0 (10) aus `78ff4faa` ist intern über TestFlight installiert; Profil und Favoriten sind laut Hannes erhalten. A mit unveränderter Uhr: Mitteilung um 14:00, nach vollständigem Beenden/Sperren zum richtigen Testfestival-Act geöffnet. B/C mit automatischer Uhr: B im Flugmodus zugestellt und zum richtigen Act geöffnet; C deaktiviert und ohne Mitteilung. Die frühere manuelle Uhrprobe wird ausgeschlossen. Alle Test-Glocken sind aus, das übliche Festival ist mit erhaltenem Profil/Favoriten aktiv. Sechs eigene synthetische Zeilen wurden gelöscht und der Endpunkt-404 bestätigt. Weitere Berechtigungs-/Settings- und Neuplanungsfälle bleiben offen. PR #67 ist ungemergt; A2b/B4 und 3/17 Gates bleiben unverändert. Build 11 ist nur vorbereitet, noch nicht gebaut oder hochgeladen."
   },
   "web": {
     "label": "Web-Stand separat nachprüfbar",
@@ -362,7 +368,7 @@
     "A2b": {
       "state": "in-progress",
       "owner": "Entwicklung",
-      "note": "Build 9 bestätigt nach einmaliger Auswahl „In Realm öffnen“ den Universal-Link-Kernpfad: normale Notizen-Tipps öffnen im laufenden und kalten App-Start das richtige Festival mit Einladung, einschließlich Festivalwechsel, ohne Browser. „Beitreten“ wurde nicht angetippt. Offline-/Fehlerpfade, tatsächlicher Crew-Beitritt und weitere B4-Fälle bleiben offen. Build-9-Profil-/Favoritenerhalt war nicht belegt; Hannes bestätigt den Erhalt des bisherigen Profils und der Favoriten nach Installation von Build 10 über TestFlight. Für Build 10 bestätigt er eine lokale Mitteilung am 03.12.2026 um 14:00 Europe/Berlin und dass Antippen bei vollständig beendeter App und gesperrtem iPhone Realm Test A im richtigen Testfestival öffnete. Test A lief mit unveränderter Uhr. Die erste B/C-Rückmeldung entstand mit manuell vorgestellter Uhr; die automatische Zeit ist wiederhergestellt. Der reguläre Offline-/Ausschaltversuch wird wiederholt und gilt noch nicht als abgenommen. Weitere Erinnerungs-, Offline- und B4-Fälle bleiben offen. PR #67 bleibt ungemergt; main d135628 und sein sauberer Staging-Versionsstand sind bestätigt. Gate bleibt in Bearbeitung."
+      "note": "Build 9 bestätigt nach einmaliger Auswahl „In Realm öffnen“ den Universal-Link-Kernpfad: normale Notizen-Tipps öffnen im laufenden und kalten App-Start das richtige Festival mit Einladung, einschließlich Festivalwechsel, ohne Browser. „Beitreten“ wurde nicht angetippt. Offline-/Fehlerpfade, tatsächlicher Crew-Beitritt und weitere B4-Fälle bleiben offen. Build-9-Profil-/Favoritenerhalt war nicht belegt; Hannes bestätigt den Erhalt von Profil und Favoriten nach Installation von Build 10. A mit unveränderter Uhr: Mitteilung um 14:00 und Öffnen des richtigen Testacts nach vollständigem Beenden/Sperren. B/C mit automatischer Uhr: B im Flugmodus zugestellt und zum richtigen Act geöffnet; C deaktiviert, keine Mitteilung. Die manuelle Uhrprobe wird ausgeschlossen. Alle Test-Glocken sind ausgeschaltet; das übliche Festival mit erhaltenem Profil/Favoriten ist aktiv. Sechs eigene synthetische Zeilen gelöscht, Endpunkt-404 bestätigt. Neue Mein-Plan-Automatik mit 15/30 Minuten ist freigegeben und lokal implementiert; Build 11 ist vorbereitet, nicht gebaut/hochgeladen, UI-Fälle laufen noch. Weitere Berechtigungs-/Settings- und Neuplanungsfälle bleiben offen. PR #67 bleibt ungemergt; Main d135628 ist bestätigt. Gate bleibt in Bearbeitung."
     },
     "A3": {
       "state": "blocked",

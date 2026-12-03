@@ -266,16 +266,19 @@ function ActSheet({ id }: { id: string }) {
         )}
       </div>
 
+      {app.reminderPreferences.automatic && <p className="small muted">{plan.includes(id)
+        ? t('Dieser Act gehört zu deinem Plan. Mit der Glocke kannst du ihn von automatischen Erinnerungen ausnehmen.')
+        : t('Füge diesen Act deinem Plan hinzu, um ihn automatisch erinnern zu lassen.')}</p>}
       {isNativeApp && <div data-testid="native-reminder-status" className="small muted" style={{ marginBottom: 20 }}>
         <p role="status">{app.nativeReminders.busy ? t('Erinnerungen werden aktualisiert …')
           : app.nativeReminders.error ? app.nativeReminders.error
           : app.clockMode !== 'real' ? t('Im Demo-Modus werden keine iPhone-Erinnerungen geplant.')
           : app.nativeReminders.status?.authorization === 'denied'
             ? t('Mitteilungen sind ausgeschaltet. Du kannst sie in den iPhone-Einstellungen erlauben.')
-          : reminders[id] && app.nativeReminders.status?.scheduled.some(r => r.actId === id && r.fireAt === actTime(a.day, a.start - 15))
-            ? t('Auf dem iPhone geplant · 15 Min. vorher')
+          : reminders[id] && app.nativeReminders.status?.scheduled.some(r => r.actId === id && r.fireAt === actTime(a.day, a.start - app.reminderPreferences.minutes))
+            ? t('Auf dem iPhone geplant · {minutes} Min. vorher', { minutes: app.reminderPreferences.minutes })
           : reminders[id] ? t('Für diesen Auftritt ist keine Erinnerung geplant.')
-          : t('Mit der Glocke 15 Minuten vor Beginn erinnern lassen.')}</p>
+          : t('Mit der Glocke {minutes} Minuten vor Beginn erinnern lassen.', { minutes: app.reminderPreferences.minutes })}</p>
         {app.nativeReminders.status?.alerts === false && ['authorized', 'provisional', 'ephemeral'].includes(app.nativeReminders.status.authorization) && <p>{t('Deine iPhone-Einstellungen schränken sichtbare Hinweise ein. Prüfe die Mitteilungseinstellungen.')}</p>}
         <p>{t('Geplante Erinnerungen funktionieren auch bei geschlossener App und ohne Netz. Fokus und Mitteilungsübersicht können Hinweise verzögern. Zeitänderungen werden übernommen, sobald Realm neue Festivaldaten lädt.')}</p>
         {app.nativeReminders.permissionNeeded && <button className="btn secondary" disabled={app.nativeReminders.busy} onClick={() => void app.nativeReminders.allow()}>{t('Mitteilungen erlauben')}</button>}

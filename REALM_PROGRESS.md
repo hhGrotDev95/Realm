@@ -1377,6 +1377,83 @@ Kein tatsächlicher Crew-Beitritt, Offline-/Fehlerpfad oder Erhalt von Profil/Fa
   Hannes unter Karte den Standort-/Gelände-/Lasso-Ablauf ausprobieren.
 
 
+## Thüringen-Luftbilder für den Karteneditor (03.12.2026, Codex)
+
+- Folgepaket auf `codex/realm-thueringen-aerial`, aus `origin/main` d135628 in
+  der getrennten Arbeitskopie realm-admin. Heidewitzka liegt auf der Langen Heide
+  bei Hildburghausen; es wurden keine echten Festivalorte oder Umrisse angelegt.
+- Automatische Luftbildwahl für Thüringen (GDI-Th/TLBG DOP20, Farblayer th_dop)
+  und Tschechien (ČÚZK), manuelle Quellenwahl und OSM-Fallback. Ungefähre
+  Dienst-Ausdehnungen dienen der Auswahl; keine Garantie für Bilddaten an
+  Landesrändern. Auswahl, Verschieben und Zoomen verändern keine Festivaldaten.
+- Dieselbe geografische Transformation für Bild und Geometrie, 250-ms-Nachladen
+  bei Kameraruhe, unveränderte Vierpunkt-Abgrenzung und Polygon-Lasso. 2D bleibt
+  Standard, 3D optional. Quellenwahl auf 320 px korrigiert und geprüft.
+- Quellenkennzeichnung own/cuzk/tlbg/cuzk-tlbg im bestehenden optionalen Design-
+  block, keine Migration. Offene Zeichnungen behalten ihre Quellen auch beim
+  Ausblenden bzw. Wechseln der Unterlage. Normale API-Speichervorgänge vereinigen
+  vorhandene und neue Quellen, damit ältere Editoren keine Herkunft entfernen.
+  Quellen-/Lizenzlinks und „bearbeitet“ bleiben in der bildlosen Besucherkarte
+  und 3D-Vorschau sichtbar; Bilder selbst werden nicht gespeichert oder offline
+  geladen. Zum Anzeigen neuer Quellen ist der aktualisierte Webclient nötig;
+  alte native Builds erhalten ihre neue Kartendarstellung erst per App-Update.
+- Reale öffentliche Providerprüfung: GetCapabilities HTTP 200, DOP20/Farblayer
+  th_dop mit EPSG:3857 und CC BY 4.0; einzelner GetMap-Abruf bei Hildburghausen
+  HTTP 200/image/jpeg, 241876 Bytes, visuell kontrolliert. AGNB vom 14.09.2026:
+  © GDI-Th / CC-BY 4.0 mit beiden Links. Kein Konto, API-Key oder Abo eingerichtet.
+- Karten-Unitprüfungen einschließlich Bild-Ecken/Innenpunkten nach Pan/Zoom,
+  Quellenkombinationen und geografischer Erhaltung bestanden. Web-/Worker-
+  Typprüfung und finaler Staging-Webbuild bestanden. 17 isolierte Admin-
+  Browserfälle mit System-Chrome bestanden, darunter beide Anbieter mit
+  Speichern/Neuladen, versteckter Quelle, Fehlersimulation, Besucher-/3D-Credit,
+  320-px-Layout und axe. UI-Bilder sind Test-Fixtures; der reale Providerabruf
+  ist gesonderte Evidenz, keine Bestätigung tatsächlicher Festivalgrenzen.
+- API-Gesamtlauf: 46 Tests sowie Migrationserhalt für 4 alte + 18 neue
+  Migrationen bestanden. Erster Lauf bestand die Kartentests, scheiterte später
+  an einer einzelnen 500-Antwort im unveränderten 300-Anmeldungen-Lasttest;
+  vollständiger frischer Wiederholungslauf erfolgreich. Kein Lasttest-Fix behauptet.
+- Selbstprüfung ohne Unteragenten gemäß Nebenunterhaltungsgrenze. Owner-Status
+  inhaltlich angepasst, Build-9-Einladungsevidenz und native Erinnerungen als
+  paralleler iPhone-Schritt erhalten; Gates unverändert 3/17. Owner-Build und
+  15 Owner-Tests bestanden; `git diff --check` ist ohne Befund.
+- Geänderte Bereiche: Provider/MapReference, MapEditor, Design-Credit/MapScreen,
+  Planparser/API-Quellenerhalt, Styles, Karten-/Admin-/API-Tests und Anleitung.
+  Veröffentlichung als separater Review-PR; kein Merge oder Live-Deploy in diesem
+  Arbeitsschritt. Kein Zugriff auf die iPhone-Arbeitskopie, kein nativer Build,
+  keine TestFlight-Verteilung und keine echten Festival-Schreibzugriffe.
+- Nächster Schritt: PR-CI abschließen und dieses Paket gezielt zur Übernahme
+  freigeben. Danach Heidewitzka im Adminportal anhand bestätigter Geländedaten
+  bearbeiten. Luftbildauflösung ersetzt keine Vermessung oder Vor-Ort-Wegeprüfung.
+
+
+## Freigegebene Veröffentlichung der Thüringen-Luftbilder (03.12.2026, Codex)
+
+- Hannes beauftragt ausdrücklich die Live-Übernahme von PR #69 ins bestehende
+  Adminportal. Umsetzung ausschließlich in realm-admin; iPhone-Arbeitskopie,
+  native Builds und TestFlight-Verteilung bleiben außerhalb dieses Pakets.
+- Produktstand 506f7ef472544faf64cde85de9d046b3fba0ca86: alle fünf CI-Jobs
+  (47136054831) und Owner-Prüfung (47136054849) bestanden. Thüringen- und ČR-
+  Unterlagen, Quellenwahl, Lasso und Quellenhinweise wurden in Chromium,
+  Firefox und WebKit geprüft; API und vollständige Live-Integration grün.
+  Ein zusätzlicher echter Browserabruf des Thüringer DOP20-Luftbildes mit
+  isolierter Festival-API lieferte HTTP 200/JPEG und keine Festival-Schreibanfrage.
+- Dieser Freigabenachtrag ändert nur Fortschritts- und Owner-Dokumentation;
+  Produktcode entspricht exakt dem geprüften Commit. Owner-Build, 15 Owner-
+  Tests und `git diff --check` bestanden für diesen Nachtrag. Kein neues Kartendokument,
+  keine Besucher-GPS-Funktion und keine neue Datenbankmigration. Die vorhandene
+  Pipeline prüft Migrationen idempotent im expliziten Staging-Environment.
+- Vorher/Nachher öffentliche Festivaldokumente vergleichen; App/Assets/API,
+  AASA GET/HEAD und native/Web-CORS kontrollieren. Auf den ausgelieferten Assets
+  den Thüringen-Ablauf mit isolierten API-Fixtures prüfen, ohne reale Festival-
+  daten zu schreiben. Erfolg erst bei sauberer, übereinstimmender öffentlicher
+  Buildinfo und bestandenen Nachprüfungen melden. Belege folgen im PR und privat.
+- Owner-Status auf die nun freigegebene Thüringen-Unterlage und deren Erprobung
+  ausgerichtet. Build-9-Einladungsevidenz und native Erinnerungen als paralleler
+  iPhone-Schritt bleiben erhalten; Release-Gates unverändert 3/17.
+- Nächster Schritt: Freigabenachtrag prüfen, PR #69 zusammenführen und main-/
+  Staging-Pipeline sowie öffentliche Auslieferung bestätigen. Danach im
+  Adminportal unter Karte Heidewitzka anhand bestätigter Geländedaten bearbeiten.
+
 ## Native Erinnerungen und Abschluss PR #63 (03.12.2026, Codex)
 
 Auf ausdrücklichen Auftrag wurde PR #63 nach erfolgreicher CI übernommen: Merge `9ea7bd3cc887dd85e7b7fd3221098d030c1fc09e`. Main-CI [47099562322](https://github.com/hhGrotDev95/Realm/actions/runs/47099562322), Owner-Portal [47099562043](https://github.com/hhGrotDev95/Realm/actions/runs/47099562043) und Staging [47101206098](https://github.com/hhGrotDev95/Realm/actions/runs/47101206098) sind erfolgreich. Beim ersten Staging-Versuch stimmten unmittelbar nach dem erfolgreichen Upload `/development` und `/build-info.json` noch nicht überein; direkte Nachprüfung und Wiederholung bestanden einschließlich Apple-Domain-Zuordnung. Keine Migration war anzuwenden.
@@ -1391,10 +1468,20 @@ Auf `codex/realm-native-reminders` wird die Glocke mit lokalen iOS-Mitteilungen 
 
 **Endgültiger Build 10:** Quellstand `78ff4faad6706b63385922f74d2318e5efbf367e`; alle fünf PR-CI-Jobs [47106496729](https://github.com/hhGrotDev95/Realm/actions/runs/47106496729) und Owner-Portalprüfung [47106496737](https://github.com/hhGrotDev95/Realm/actions/runs/47106496737) grün. Sauberes iOS-Bundle, signiertes Release-Archiv und interner Distributions-Export geprüft; 53 Webdateien bytegleich, korrekte App-/Domain-Berechtigung, Distributionsprofil ohne Debug-Berechtigung. Upload als **TestFlight Internal Only** am 03.12.2026 um 12:45:06 UTC / 13:45:06 Europe/Berlin erfolgreich; Xcode meldet „Uploaded package is processing“, „Upload succeeded“ und „EXPORT SUCCEEDED“. Zum Uploadzeitpunkt waren iPhone-Installation und Alarmzustellung noch nicht belegt; der spätere Installationsbefund steht im Nachtrag unten. Der frühere e6315acf-Kandidat blieb unveröffentlicht. Private Artefakte und Uploadprotokolle verbleiben außerhalb des Repositories.
 
-**Übergabestatus:** PR #67 ist ungemergt. Die gemeinsamen Dokumente sind mit dem Main-Fortschritt aus PR #68 abgeglichen; beide Funktionshistorien bleiben erhalten. Der Branch-Stand `33997cc7` besteht alle fünf Push-CI-Jobs [47110212155](https://github.com/hhGrotDev95/Realm/actions/runs/47110212155); `build:owner` und `test:owner` mit 15 Tests liefen lokal erfolgreich. Für diesen HEAD gibt es keinen separaten Owner-Remote-Lauf. PR #63 wurde historisch mit Veröffentlichung am Stand `9ea7bd3` bestätigt; Main ist inzwischen auf `d135628` fortgeschritten; die öffentliche Buildinfo bestätigt diesen sauberen Staging-Stand. Keine öffentliche Store-Einreichung. Dieser Nachtrag ergänzt Prüf-, Verteil- und Gerätebelege. Vollständige A2b-/B4-/B5-Abnahme weiterhin offen.
+**Übergabestatus:** PR #67 ist ungemergt. Die gemeinsamen Dokumente sind mit dem Main-Fortschritt aus PR #68 abgeglichen; beide Funktionshistorien bleiben erhalten. Der saubere Arbeitsstand `0f16d647` enthält Main `d135628`; Reconciliation-CI [47132933413](https://github.com/hhGrotDev95/Realm/actions/runs/47132933413) ist noch nicht vollständig erfolgreich, daher wird kein All-green behauptet. PR #63 wurde historisch mit Veröffentlichung am Stand `9ea7bd3` bestätigt; die öffentliche Buildinfo bestätigt den sauberen Staging-Stand `d135628`. Keine öffentliche Store-Einreichung. Dieser Nachtrag ergänzt Prüf-, Verteil- und Gerätebelege. Vollständige A2b-/B4-/B5-Abnahme weiterhin offen.
 
-**Geräte-Nachtrag nach Installation (03.12.2026):** Hannes bestätigt Build 10 über TestFlight installiert und den Erhalt des bisherigen Profils und der Favoriten. Für den Geräteversuch wurde ein isoliertes, archiviertes synthetisches Staging-Festival angelegt, das nicht im öffentlichen Festivalauswähler erscheint. Drei synthetische Acts wurden auf API, Datum und Uhrzeit geprüft; Crew-Funktion und alle optionalen Module sind ausgeschaltet. Bestehende Festivaldaten wurden nicht geändert. Laut Hannes erschien am 03.12.2026 um 14:00 Europe/Berlin eine lokale Mitteilung. Nach vollständigem Beenden und Sperren des iPhones öffnete ihr Antippen Realm Test A im richtigen Testfestival. Das bestätigt einen echten Gerätealarm und den Kaltstart zum passenden Act. Test A lief laut Hannes mit unveränderter Uhr. Die erste B/C-Rückmeldung entstand mit manuell vorgestellter Uhr; die automatische Zeit ist wiederhergestellt. Der reguläre Offline-/Ausschaltversuch wird wiederholt und gilt noch nicht als abgenommen. Weitere Zustellungs-, Offline-, Entfernen-, Berechtigungs-/Settings- oder Neuplanungsfälle sind nicht als bestanden belegt. PR #67 bleibt ungemergt, 3/17 Gates unverändert; keine öffentliche Store-Einreichung.
+**Geräte-Nachtrag nach Installation (03.12.2026):** Hannes bestätigt Build 10 über TestFlight installiert und den Erhalt des bisherigen Profils und der Favoriten. Für den Geräteversuch wurde ein isoliertes, archiviertes synthetisches Staging-Festival angelegt, das nicht im öffentlichen Festivalauswähler erscheint. Drei synthetische Acts wurden auf API, Datum und Uhrzeit geprüft; Crew-Funktion und alle optionalen Module sind ausgeschaltet. Bestehende Festivaldaten wurden nicht geändert. Laut Hannes erschien am 03.12.2026 um 14:00 Europe/Berlin eine lokale Mitteilung mit unveränderter Uhr. Nach vollständigem Beenden und Sperren des iPhones öffnete ihr Antippen Realm Test A im richtigen Testfestival. Im späteren Lauf mit automatischer Uhr wurde Act B im Flugmodus um 16:00 zugestellt und öffnete nach Antippen den richtigen Act. Act C war deaktiviert und zeigte um 16:02 erwartungsgemäß keine Mitteilung; die Verbindung wurde nach 16:03 wiederhergestellt. Hannes bestätigte diese drei Fälle anschließend. Ein früherer manueller Uhrversuch bleibt ausgeschlossen. Dies bestätigt die Zustellung und den Kaltstart für A, einen Offline-Zustell-/Öffnungspfad für B und die erwartete Abwesenheit für den deaktivierten Act C, aber keine allgemeine Offline- oder Stornierungsabnahme. Berechtigungs-/Settings- und Neuplanungsfälle bleiben offen. Das Ausschalten der Test-Erinnerungen, Rückkehr zum üblichen Festival und Datenbestätigung stehen noch aus. PR #67 bleibt ungemergt, 3/17 Gates unverändert; keine öffentliche Store-Einreichung.
 
 **Abgleich mit main:** Die Kartenänderungen und beide Karten-Übergaben aus PR #68 (`d135628`) sind im Erinnerungsbranch erhalten; die gemeinsame Statusdatei verbindet beide Pakete. Öffentliche Buildinfo bestätigt `d135628796ff3e97c4b42edcbab48ae4560fe7a7`, `dirty=false`, Buildzeit 03.12.2026 12:54:49 UTC. Kein neuer nativer Build, keine zusätzliche vollständige Admin-Abnahme und kein Merge von PR #67. Die installierte App und alle Gerätebefunde bleiben an `78ff4faa`/Build 10 gebunden.
 
 **Prüfung des abgeglichenen Arbeitsstands:** Alle aus main übernommenen Produktdateien stimmen bytegleich mit `d135628` überein; die nativen Produktdateien sind gegenüber `33997cc7` unverändert. Typecheck, Import-/Unit-Suite, Web-Build, Owner-Build und 15 Owner-Tests bestanden. Unabhängiger Integrationsreview prüft zusätzlich die gemeinsame Statusdokumentation. Neue Remote-CI und Übernahme von PR #67 sind damit nicht vorweggenommen.
+
+## Automatische Plan-Erinnerungen mit 15/30 Minuten (03.12.2026, Codex)
+
+Hannes hat automatische Erinnerungen für alle Acts im Mein-Plan mit wählbarem Vorlauf von 15 oder 30 Minuten ausdrücklich freigegeben. Die Line-up-Einstellung gilt für das aktuelle Festival und Gerät. Bis zum Wechsel auf Automatik bleibt die bisherige manuelle Auswahl mit 15 Minuten Standard erhalten. Beim Ein- oder Ausschalten von Automatik werden frühere Einzel-Auswahlen zurückgesetzt; ein reiner Wechsel des Vorlaufs bewahrt individuelle Stummschaltungen. Automatik folgt ausschließlich dem Mein-Plan; Favoritenzugang und -entfernung aktualisieren die Auswahl. Auch ein leerer Plan kann ausdrücklich für kommende Favoriten auf Automatik gestellt werden. Native Berechtigung gibt es nur nach einer bewussten Auswahl oder Aktion. Bestehende Grenze 50 und 3/17 Release-Gates bleiben unverändert; PR #67 ist nicht gemergt.
+
+**Build-10-Gerätebefunde und Aufräumen:** Die bestätigten Fälle A, B und C bleiben an Build 10 (`78ff4faa`) gebunden: A mit unveränderter Uhr um 14:00 inklusive Öffnung des richtigen Acts nach vollständigem Beenden und Sperren; B/C mit automatischer Uhr, B im Flugmodus zugestellt und zum richtigen Act geöffnet, C deaktiviert und ohne Mitteilung. Die frühere manuelle Uhrprobe wird nicht gewertet. Hannes bestätigt jetzt, dass alle Test-Glocken ausgeschaltet sind und wieder das übliche Festival mit den erhaltenen Profil-/Favoritendaten aktiv ist. Genau sechs eigene synthetische Zeilen wurden aus dem isolierten Testfestival entfernt; der Endpunkt lieferte danach 404. Andere Festivalinhalte blieben unverändert. Berechtigungs-/Settings- und Neuplanungsfälle sind nicht belegt.
+
+**Prüf- und Verteilstand:** Build 11 ist vorbereitet, aber noch nicht gebaut oder hochgeladen; Build 10 bleibt der installierte Stand. Für die neue Änderung bestanden bisher Unit-Prüfungen, Typecheck, Web-Build und 655 Übersetzungstexte. Alte Build-10-Tests liefen lokal in WebKit gegen den neuen Code durch. Die ältere CI auf `0f16d647` endete mit vier erfolgreichen Jobs; der WebKit-Lauf wartete im damaligen manuellen Berechtigungsfall auf eine geplante Mitteilung und lief aus. Die Ursache ist nicht festgestellt; der lokale Node-22-Lauf belegt keine Behebung der alten Ursache. Neue Automatik-UI-Fälle bestehen in Chrome und WebKit: explizite Zustimmung, automatische Favoriten, exakte 15→30→15-Neuplanung, individuelle Ausnahmen, Ausschalten mit ausstehendem Hinweis, Neustart, Speicherfehler/Wiederholung, Kapazitätsgrenze und Abmelden. Keine Aussage über grüne Gesamt-CI, Build-11-Installation oder neue Geräteabnahme. Nächster Schritt: finalen Testreview abschließen und den geprüften Stand in PR #67 veröffentlichen; nach grüner CI den bereits beauftragten internen TestFlight-Build erstellen und seine Installation sowie die neue Bedienung am iPhone prüfen.
+
+**Aktueller Main-Abgleich:** Der Arbeitsstand enthält zusätzlich Main `1222366` (PR #69, Thüringen-Luftbilder). Alle zwölf betroffenen Produkt-/Test-/Anleitungsdateien stimmen bytegleich mit main überein; gemeinsame Fortschritts- und Statusdokumente erhalten beide Pakete. Unabhängiger Review bestätigt den Abgleich und den Erinnerungscode. Import-/Unit-Suite, Web-Build, Owner-Build und 15 Owner-Tests bestehen nach diesem Abgleich.

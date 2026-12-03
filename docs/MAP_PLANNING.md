@@ -12,7 +12,9 @@ Die bestehende iPhone-Arbeitskopie und TestFlight-Verteilung bleiben unabhängig
    ungefähre Koordinaten oder einen vollständigen Kartenlink mit Koordinaten
    eintragen und **Standort mit Luftbild anzeigen** wählen. `@lat,lng` und
    `map=zoom/lat/lng` werden lokal ausgelesen; Kurzlinks und Adresssuche werden
-   nicht aufgelöst. In Tschechien lädt die ČÚZK-Luftbildunterlage, andernorts OSM.
+   nicht aufgelöst. In Thüringen lädt die GDI-Th-Luftbildunterlage, in Tschechien
+   ČÚZK, andernorts OSM. Unter **Luftbildquelle** lässt sich die automatische
+   Auswahl bei Bedarf auf Thüringen oder Tschechien umstellen.
    Diese Suche bewegt nur die Kamera und ändert keine gespeicherten Orte.
 2. Mit Mausrad/Trackpad frei zoomen; **Karte verschieben** und Ziehen bewegen die
    Karte auch außerhalb des bisherigen Arbeitsbereichs. Plus/Minus und
@@ -141,8 +143,9 @@ stehen in `REALM_PROGRESS.md` und im PR.
 Das Folgepaket auf codex/realm-map-design erweitert den Editor um eigene
 Vektorflächen, getrennte Zeichenhilfen und eine räumliche Vorschau.
 
-1. Festivalposition und Maßstab übernehmen. Für Standorte in Tschechien lässt
-   **Luftbild ČR laden** amtliche ČÚZK-Orthofotos nach bewusster Aktivierung laden.
+1. Festivalposition und Maßstab übernehmen. Für Standorte in Thüringen oder Tschechien lässt
+   **Luftbild Thüringen laden** bzw. **Luftbild ČR laden** amtliche
+   Orthofotos nach bewusster Aktivierung laden.
    Für andere Standorte bleiben OpenStreetMap und **Zeichenhilfe hochladen**.
 2. Die Deckkraft der Zeichenhilfe einstellen. Die hochgeladene Zeichenhilfe ist
    lokal und wird beim Verlassen des Editors verworfen; sie ist kein öffentlicher
@@ -186,15 +189,38 @@ Dienst wurde eingerichtet. Die ungefähr geprüfte Länderbox dient nur der
 Bedienhilfe; sie garantiert nicht für jeden Ausschnitt verfügbare Bilddaten.
 
 Die Unterlage wird nur online und nach Aktivierung direkt von ags.cuzk.gov.cz
-bezogen. Der Dienst erhält IP/Browserdaten und den Kartenausschnitt. Keine
+bzw. www.geoproxy.geoportal-th.de bezogen. Der Dienst erhält IP/Browserdaten und den Kartenausschnitt. Keine
 Besucher-GPS-Daten, Hintergrunddownloads oder Service-Worker-Kachelpakete.
 Bei einem Fehler bleiben eigene Geometrien editierbar. Der Provider und CC BY 4.0
-sind sichtbar verlinkt; Geometrieänderungen bei aktiver ČÚZK-Unterlage markieren
-den gespeicherten Plan als daraus bearbeitet. Bei offenen Lassos und
+sind sichtbar verlinkt; Geometrieänderungen bei aktiver amtlicher Unterlage markieren
+den gespeicherten Plan als daraus bearbeitet. Beide Quellen bleiben bei einem
+Anbieterwechsel kumulativ erhalten; auch ältere Editoren können gespeicherte
+Quellenangaben nicht durch einen normalen Speichervorgang entfernen. Bei offenen Lassos und
 Geländepunkt-Entwürfen bleibt diese Herkunft auch dann erhalten, wenn die
 Unterlage vor dem Abschließen ausgeblendet wird. Dieser Quellenhinweis bleibt auch
 in der bildlosen Besucher- und 3D-Ansicht erhalten. Eigene Bildvorlagen brauchen
 passende Nutzungsrechte und einen zum Maßstab passenden, nordorientierten Ausschnitt.
+
+**Thüringen / Heidewitzka:** Der frei zugängliche TLBG-Dienst **DOP20** liefert
+Farbluftbilder über den Layer `th_dop` (20 cm Bodenauflösung), WMS 1.1.1 und
+EPSG:3857. GetCapabilities und ein echter JPEG-Abruf bei Hildburghausen wurden
+am 03.12.2026 geprüft. Die Quellenangabe lautet nach AGNB vom 14.09.2026
+**© GDI-Th / CC-BY 4.0**, mit getrennten Links auf GDI-Th und die Lizenz.
+Abgeleitete Geometrie trägt zusätzlich „bearbeitet“ auch ohne sichtbares Luftbild.
+Diese Luftbildintegration benötigt keine Google-Kartenabrufe oder Google-Abrechnung. Die Auswahl
+verwendet ungefähre Dienst-Ausdehnungen, keine exakten Landesgrenzen; an Rändern
+können leere Bildbereiche vorkommen. Manuelle Quellenwahl und OSM bleiben verfügbar.
+Die Bilder werden weder in Festivaldokumente noch in den Offline-Cache übernommen.
+
+**Koordinaten kontrollieren:** Ungefähre Startkoordinaten positionieren nur die
+Kamera. Straßen, erkennbare Gebäude und Zufahrten mit dem Veranstalterplan
+abgleichen, bevor die vier Geländepunkte übernommen werden. Die Unterlage ist
+bereits georeferenziert; Bildausschnitt und Geometrie verwenden dieselbe
+Mercator-Transformation. Automatisierte Tests prüfen Bild-Ecken und Innenpunkte
+nach Zoomen und Verschieben sowie die geografische Erhaltung beim Neuabgrenzen.
+20 cm bezeichnet die Bodenauflösung des Bildes, keine Zusage einer 20-cm-genauen
+Einzeichnung oder Vermessung. Die tatsächliche Geländezuordnung und temporäre
+Aufbauten sind damit nicht automatisch bestätigt.
 
 Bilder können älter sein als der Festivalaufbau. Türen, Zäune, temporäre Sperren,
 Wege und freigegebene Ortszugänge müssen weiterhin vor Ort geprüft werden.
@@ -208,6 +234,8 @@ zum Ableiten eigener Straßen-/Gebäudeumrisse angeboten.
 Quellen, geprüft am 03.12.2026:
 - https://geoportal.cuzk.gov.cz/Default.aspx?lng=CZ&mode=TextMeta&metadataID=CZ-CUZK-ORTOFOTO-R&side=ortofoto
 - https://ags.cuzk.gov.cz/arcgis1/services/ORTOFOTO/MapServer/WMSServer?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetCapabilities
+- https://www.geoproxy.geoportal-th.de/geoproxy/services/DOP20?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetCapabilities
+- https://tlbg-onlineshop.thueringen.de/fileadmin/user_upload/UEbersichten/agnb-tlbg.pdf
 - https://creativecommons.org/licenses/by/4.0/
 - https://developers.google.com/maps/documentation/urls/get-started
 - https://cloud.google.com/terms/maps-platform/eea

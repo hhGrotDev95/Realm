@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { emptyPlan, parseMapPlan, mapIssues, walkingRoute, inside, segmentInside, fromGeo, toGeo } from '../src/map/plan.ts'
+import { emptyPlan, parseMapPlan, mapIssues, walkingRoute, inside, segmentInside, fromGeo, toGeo, mercator, mergeMapSources, designSources } from '../src/map/plan.ts'
 const pois = [{ id: 'a', x: 100, y: 200 }, { id: 'b', x: 900, y: 200 }]
 const plan = emptyPlan()
 plan.geo = { lat: 50.1, lng: 14.4, widthMeters: 1000 }
@@ -62,7 +62,7 @@ for (const patch of [{ height: Infinity }, { height: 61 }, { labelSize: 0 }, { c
   const invalid = structuredClone(designPlan); Object.assign(invalid.design!.areas[0], patch); assert.throws(() => parseMapPlan(invalid))
 }
 assert.equal(Object.hasOwn(parseMapPlan(plan), 'design'), false, 'old plans keep their shape')
-const { orthophotoUrl } = await import('../src/map/reference.ts')
+const { orthophotoUrl, aerialProviderAt, withinAerialCoverage } = await import('../src/map/reference.ts')
 const orthophoto = new URL(orthophotoUrl(plan.geo!))
 assert.equal(orthophoto.hostname, 'ags.cuzk.gov.cz')
 assert.equal(orthophoto.searchParams.get('SRS'), 'EPSG:3857')
@@ -70,6 +70,34 @@ const [west, south, east, north] = orthophoto.searchParams.get('BBOX')!.split(',
 assert.ok(west < east && south < north)
 assert.ok(Math.abs((north - south) / (east - west) - .94) < 1e-8, 'north-up image matches the map aspect ratio')
 console.log('✓ Vector design schema, building obstacles, legacy plans and orthophoto alignment')
+
+const thuringia = { lat: 50.4464, lng: 10.7353, widthMeters: 2000 }
+assert.equal(aerialProviderAt(thuringia), 'tlbg')
+assert.equal(aerialProviderAt(plan.geo!), 'cuzk')
+assert.equal(aerialProviderAt({ lat: 52.52, lng: 13.405 }), null, 'Thüringen does not imply all Germany')
+assert.equal(withinAerialCoverage('cuzk', thuringia), false)
+for (const viewport of [FULL_MAP, { x: -300, y: 170, width: 400, height: 376 }, { x: 900, y: -700, width: 4000, height: 3760 }]) {
+  const url = new URL(orthophotoUrl(thuringia, viewport, 'tlbg'))
+  assert.equal(url.hostname, 'www.geoproxy.geoportal-th.de')
+  assert.equal(url.pathname, '/geoproxy/services/DOP20')
+  assert.equal(url.searchParams.get('LAYERS'), 'th_dop', 'true-colour 20cm product, not infrared or DOP200')
+  assert.equal(url.searchParams.get('VERSION'), '1.1.1')
+  assert.equal(url.searchParams.get('SRS'), 'EPSG:3857')
+  const bounds = url.searchParams.get('BBOX')!.split(',').map(Number)
+  // Recover geographic positions at image corners and interior pixels after pan/zoom.
+  for (const [u, v] of [[0, 0], [.23, .71], [1, 1]]) {
+    const world = toGeo({ x: viewport.x + u * viewport.width, y: viewport.y + v * viewport.height }, thuringia)
+    const projected = mercator(world.lat, world.lng)
+    assert.ok(Math.abs(projected.x - (bounds[0] + u * (bounds[2] - bounds[0]))) < 1e-6)
+    assert.ok(Math.abs(projected.y - (bounds[3] - v * (bounds[3] - bounds[1]))) < 1e-6)
+  }
+}
+for (const source of ['own', 'cuzk', 'tlbg', 'cuzk-tlbg'] as const) assert.equal(parseMapPlan({ ...designPlan, design: { ...designPlan.design, source } }).design?.source, source)
+assert.throws(() => parseMapPlan({ ...designPlan, design: { ...designPlan.design, source: 'unknown' } }))
+assert.equal(mergeMapSources('own', 'tlbg', 'own'), 'tlbg')
+assert.equal(mergeMapSources('cuzk', 'tlbg'), 'cuzk-tlbg')
+assert.deepEqual(designSources(mergeMapSources('tlbg', 'cuzk-tlbg', 'own')), ['cuzk', 'tlbg'])
+console.log('✓ Thüringen provider, source persistence and geographic image alignment after pan/zoom')
 
 const { STAGE_TEMPLATES, templatePoints, templateLabel, areaFrame, transformArea, resizeHandle, resizeFromHandle } = await import('../src/map/shapes.ts')
 const close = (a: number, b: number) => assert.ok(Math.abs(a - b) < 1e-6, `${a} != ${b}`)
