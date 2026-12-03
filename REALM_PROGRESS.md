@@ -1223,3 +1223,30 @@ separate nächste Schritte; Development-Build 7 belegt keinen TestFlight-Upload.
   echte Festivaldaten nicht verändert. Release-Gates unverändert 3/17.
 - Nächster Schritt: CI des ergänzten PR abschließen; anschließend bewusste
   Übernahme und reale Stage-/Geländedaten mit dem Betreiber einzeichnen.
+
+## Freigegebene Veröffentlichung des Geländeplan-Editors (03.12.2026, Codex)
+
+- Hannes hat die Veröffentlichung von PR #66 im bestehenden Adminportal ausdrücklich
+  beauftragt. Die parallele iPhone-Entwicklung soll ungestört bleiben.
+- Freigegebener Funktionsstand 06576904: alle fünf CI-Jobs erfolgreich (Run
+  47094552856: Web/Chromium, Firefox, WebKit, API und vollständiger Live-Endtest).
+  Owner-Prüfung 47094552727 ebenfalls erfolgreich. Lokale Karten-/API-/Admin-/
+  Build-Prüfungen sind im vorangehenden Eintrag dokumentiert.
+- Dieser Nachtrag ändert ausschließlich Übergabe und Owner-Status. Kein weiterer
+  Produktcode. Sechs skalierbare Stage-Grundformen, amtliche ČR-Luftbildhilfe und
+  optionales 3D sind freigegeben; 2D bleibt Standard. Keine echte Festivalgeometrie
+  eingetragen, keine Besucher-GPS-Funktion, kein nativer/TestFlight-Build.
+- Auslieferung über Merge von PR #66, erfolgreiche Push-CI auf main und den
+  vorhandenen expliziten Staging-Workflow. Keine neue Migration in diesem Paket.
+  Bereits bestehende Migrationen werden durch den Workflow idempotent geprüft.
+  PRs #62/#63 und die iPhone-Arbeitskopie bleiben außerhalb des Pakets.
+- Veröffentlichung erst nach erfolgreichem Deployment und öffentlichem Abgleich
+  von /build-info.json mit dem neuen main-Commit als erfolgt melden. Zusätzlich
+  App-Shell, Assets, API, iPhone-CORS und AASA kontrollieren; öffentliche Festival-
+  dokumente mit dem Vorherstand vergleichen. Keine echten Testdaten schreiben.
+- Owner-Status auf den nun freigegebenen Editor und dessen Erprobung ausgerichtet;
+  Freigaben unverändert 3/17. Endgültige Auslieferungsbelege folgen im PR und in
+  der privaten DOKU. Der öffentlich abrufbare tatsächliche Stand steht unter
+  https://realm-staging.heidlhannes95.workers.dev/development.
+- Nächster Schritt: main-Pipeline und Auslieferung bestätigen; danach im
+  Adminportal unter Karte eigene Stageformen, Maße und Geländewege pflegen.
