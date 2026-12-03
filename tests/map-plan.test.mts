@@ -93,3 +93,52 @@ for (const template of STAGE_TEMPLATES) {
   assert.throws(() => parseMapPlan({ ...designPlan, design: { ...designPlan.design, areas: [invalid] } }))
 }
 console.log('✓ Stage templates, rotated dimension round trips, proportional resizing and bounds')
+
+const { readCoordinates, limitCamera, zoomCamera, cameraAt, frameWorkspace } = await import('../src/map/workspace.ts')
+assert.deepEqual(readCoordinates('50.55, 13.65'), { lat: 50.55, lng: 13.65 })
+assert.deepEqual(readCoordinates('https://www.google.com/maps/@50.55,13.65,16z'), { lat: 50.55, lng: 13.65 })
+assert.deepEqual(readCoordinates('https://www.openstreetmap.org/#map=16/50.55/13.65'), { lat: 50.55, lng: 13.65 })
+assert.throws(() => readCoordinates('https://maps.app.goo.gl/short'))
+assert.throws(() => readCoordinates('90, 0'))
+const cameraGeo = { lat: 50.55, lng: 13.65, widthMeters: 2000 }
+const focal = { x: .2, y: .7 }, camera = { x: -300, y: -200, width: 2000, height: 1880 }
+const zoomed = zoomCamera(camera, .5, focal, cameraGeo)
+close(zoomed.x + zoomed.width * focal.x, camera.x + camera.width * focal.x)
+close(zoomed.y + zoomed.height * focal.y, camera.y + camera.height * focal.y)
+assert.ok(limitCamera(camera, cameraGeo).x < 0, 'geographic camera can pan outside document')
+const farCamera = cameraAt(48.2, 16.4, cameraGeo)
+const farCenter = toGeo({ x: farCamera.x + farCamera.width / 2, y: farCamera.y + farCamera.height / 2 }, cameraGeo)
+close(farCenter.lat, 48.2); close(farCenter.lng, 16.4)
+for (const width of [10, 1000, 100000, 1e12]) {
+  const view = limitCamera({ x: -width / 2, y: -width / 2, width, height: width * .94 }, cameraGeo)
+  const tiles = visibleTiles(cameraGeo, view, 800 / view.width, false)
+  assert.ok(tiles.length > 0 && tiles.length <= 64, 'world/close zoom uses a bounded tile set')
+}
+assert.ok(visibleTiles(cameraGeo, { x: 1200, y: 1200, width: 500, height: 470 }, 1.6, false).length > 0, 'admin renders beyond old document')
+const oldLayout = { plan: structuredClone(designPlan), stages: { main: { x: 300, y: 200 } }, pois: [{ id: 'keep', x: 900, y: 700, name: 'Keep' }], siteMap: null }
+const oldSnapshot = JSON.stringify(oldLayout)
+const corners = [{ x: -100, y: -200 }, { x: 1200, y: -180 }, { x: 1250, y: 1000 }, { x: -150, y: 1050 }]
+const reframed = frameWorkspace(oldLayout, corners, oldLayout.plan.geo!)
+const sameLocation = (before: { x: number; y: number }, after: { x: number; y: number }) => {
+  const a = toGeo(before, oldLayout.plan.geo!), b = toGeo(after, reframed.plan.geo!)
+  close(a.lat, b.lat); close(a.lng, b.lng)
+}
+sameLocation(oldLayout.stages.main, reframed.stages.main)
+sameLocation(oldLayout.pois[0], reframed.pois[0])
+oldLayout.plan.nodes.forEach((p, i) => sameLocation(p, reframed.plan.nodes[i]))
+oldLayout.plan.barriers.forEach((w, j) => w.forEach((p, i) => sameLocation(p, reframed.plan.barriers[j][i])))
+oldLayout.plan.design!.areas[0].points.forEach((p, i) => sameLocation(p, reframed.plan.design!.areas[0].points[i]))
+sameLocation(oldLayout.plan.design!.areas[0].label, reframed.plan.design!.areas[0].label)
+corners.forEach((p, i) => sameLocation(p, reframed.plan.boundary[i]))
+assert.equal(reframed.plan.verified, false)
+assert.equal(reframed.pois[0].name, 'Keep')
+assert.deepEqual(reframed.plan.edges, oldLayout.plan.edges)
+assert.deepEqual(reframed.plan.access, oldLayout.plan.access)
+assert.equal(JSON.stringify(oldLayout), oldSnapshot, 'reframing never mutates the source')
+assert.throws(() => frameWorkspace({ ...oldLayout, siteMap: 'data:image/png;base64,test' }, corners, oldLayout.plan.geo!), /Bildplan/)
+assert.throws(() => frameWorkspace(oldLayout, [corners[0], corners[2], corners[1], corners[3]], oldLayout.plan.geo!), /Vier Eckpunkte/)
+assert.throws(() => frameWorkspace(oldLayout, corners.map(p => ({ x: p.x * 100, y: p.y * 100 })), oldLayout.plan.geo!), /10 km/)
+const firstFrame = frameWorkspace({ ...oldLayout, plan: { ...oldLayout.plan, geo: null } }, corners, cameraGeo)
+assert.deepEqual(firstFrame.stages, oldLayout.stages, 'initial georeferencing retains legacy normalized layout')
+assert.deepEqual(firstFrame.pois, oldLayout.pois)
+console.log('✓ Free/focal camera, bounded world tiles, four-corner frame and geographic object preservation')

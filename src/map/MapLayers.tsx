@@ -5,8 +5,8 @@ import { type GeoAnchor, type MapPlan, type Point } from './plan'
 import { FULL_MAP, visibleTiles, type MapViewport } from './tiles'
 export { FULL_MAP, type MapViewport } from './tiles'
 
-export function MapTiles({ geo, viewport = FULL_MAP, scale = 1, onError }: { geo: GeoAnchor; viewport?: MapViewport; scale?: number; onError: () => void }) {
-  const tiles = useMemo(() => visibleTiles(geo, viewport, scale), [geo, viewport, scale])
+export function MapTiles({ geo, viewport = FULL_MAP, scale = 1, onError, clipToMap = true }: { geo: GeoAnchor; viewport?: MapViewport; scale?: number; onError: () => void; clipToMap?: boolean }) {
+  const tiles = useMemo(() => visibleTiles(geo, viewport, scale, clipToMap), [geo, viewport, scale, clipToMap])
   return <g aria-hidden="true" data-testid="map-tiles">{tiles.map(tile => <image key={tile.key} href={`https://tile.openstreetmap.org/${tile.key}.png`} x={tile.x} y={tile.y} width={tile.size} height={tile.size} onError={onError} />)}</g>
 }
 export function MapAttribution({ failed }: { failed: boolean }) {
