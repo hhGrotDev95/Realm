@@ -1071,9 +1071,13 @@ separate nächste Schritte; Development-Build 7 belegt keinen TestFlight-Upload.
   vier alte plus 18 neue Migrationen bestanden, Altdaten erhalten. Zehn vorhandene
   Admin-Fälle und zwei neue vollständige Kartenabläufe bestanden, einschließlich
   Speicherausfall, erneutes Laden, Undo/Redo, Kartenladefehler, Tastatur und 320 px
-  ohne schwere/kritische axe-Befunde. 18 Smoke-Szenarien bestanden. Der vollständige
-  Live-Lauf wird nach der eindeutigen Feldbeschriftung erneut ausgeführt;
-  abschließendes Ergebnis und Firefox/WebKit sind vorerst offen.
+  ohne schwere/kritische axe-Befunde. 18 Smoke-Szenarien und alle 30 Live-Szenarien bestanden. Owner-Build und 15
+  Owner-Tests bestanden. PR-CI 46999201113 bestätigt die Admin-/Kartenfälle in
+  Chromium, Firefox und WebKit sowie die API. Firefox scheiterte danach an einem
+  bereits vorhandenen Einladungstest: Er wartete nur auf Einladung B, nicht auf
+  die noch laufende Beitrittsantwort A. Die Wartebedingung prüft jetzt beide
+  Ergebnisse; Produktlogik unverändert. Abschließende CI nach dieser Testkorrektur
+  ist offen. Portalprüfung 46999201277 grün.
 - **Review und Grenzen:** Eigener Integrationsreview; keine Subagenten in dieser
   Seitenkonversation, kein unabhängiger Review behauptet. Keine dauerhaften
   Entwürfe, Mehrbenutzer-Konfliktlösung, Adresssuche, Besucher-GPS, Indoor-Ebenen,
@@ -1081,7 +1085,7 @@ separate nächste Schritte; Development-Build 7 belegt keinen TestFlight-Upload.
   Kartenanbieter/Datenschutzhinweise vor größerem Einsatz prüfen. Echte Position,
   Sperren und Wege müssen aus freigegebenen Geländedaten übernommen und vor Ort
   geprüft werden. Keine Winter-Gelände- oder native Geräteabnahme dadurch belegt.
-- **Bereitstellung und nächste Schritte:** Separater PR-Entwurf auf PR #64;
+- **Bereitstellung und nächste Schritte:** [Entwurfs-PR #65](https://github.com/hhGrotDev95/Realm/pull/65) auf PR #64, Implementierungscommit bc4a2b7b;
   noch kein Merge/Deploy. Erst Review und Browser-CI abschließen, dann Migration,
   Worker und Web gemeinsam übernehmen. Für iOS ist später ein eigener Build
   nötig. Statusnachträge #62/#63 bei Integration erhalten. Releaseplan und 3/17

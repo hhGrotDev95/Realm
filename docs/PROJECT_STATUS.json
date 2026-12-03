@@ -63,7 +63,7 @@
     },
     {
       "title": "Geländekarte prüfen und bereitstellen",
-      "text": "Festivalposition, Kartenunterlage, Geländegrenzen, Sperren, Wege und Stand-Symbole sind im separaten Admin-Zweig umgesetzt. Browser-CI/Review abschließen, dann Migration und kompatiblen Worker/Web-Stand gemeinsam übernehmen. Echte Gelände- und Wegdaten fehlen; Besucher-GPS ist zurückgestellt.",
+      "text": "Festivalposition, Kartenunterlage, Geländegrenzen, Sperren, Wege und Stand-Symbole sind in Entwurfs-PR #65 auf PR #64 umgesetzt. Abschließende CI/Review abwarten, dann Migration und kompatiblen Worker/Web-Stand gemeinsam übernehmen. Echte Gelände- und Wegdaten fehlen; Besucher-GPS bleibt zurückgestellt.",
       "owner": "Entwicklung + Hannes"
     }
   ],
@@ -251,7 +251,7 @@
     {
       "date": "2026-12-03",
       "title": "Kartenplanung im getrennten Admin-Zweig",
-      "summary": "Koordinaten, OpenStreetMap, Umriss, Sperren, explizite Wege/Ortszugänge und Stand-Symbole umgesetzt. Lokale Geometrie-, API-, Migrations-, Admin- und Smoke-Prüfungen bestanden; vollständige Live-Nachprüfung und Browser-CI laufen noch. Noch kein Merge/Deploy oder neuer iPhone-Build."
+      "summary": "Koordinaten, OpenStreetMap, Umriss, Sperren, explizite Wege/Ortszugänge und Stand-Symbole in Entwurfs-PR #65 umgesetzt. Lokal alle 30 Live-, zwölf Admin-, 18 Smoke- und 46 API-Fälle bestanden. Karten-/Admin-CI besteht in Chromium, Firefox und WebKit; eine Wartebedingung im bestehenden Einladungstest ist korrigiert, dessen erneute CI noch offen. Kein Merge/Deploy oder neuer iPhone-Build."
     },
     {
       "date": "2026-12-03",
