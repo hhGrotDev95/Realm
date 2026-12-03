@@ -8,7 +8,7 @@ export const EN_SCREENS: Record<string, string> = {
   "Zoom": "Zoom",
   "Kartenunterlage nicht erreichbar. Eingezeichnete Orte und Wege bleiben sichtbar.": "Base map unavailable. Added places and paths remain visible.",
   "Mitwirkende": "contributors",
-  "ca. {n} Min. · {m} m über eingezeichnete Wege. Beschilderung beachten.": "Approx. {n} min · {m} m along mapped paths. Follow signs on site.",
+  "ca. {n} Min. · {m} m über freigegebene Wege und Flächen. Beschilderung beachten.": "Approx. {n} min · {m} m via approved paths and walkable areas. Follow signs on site.",
   "Für diese Strecke ist kein durchgängiger Weg freigegeben. Bitte folge der Beschilderung vor Ort.": "No continuous path is approved for this route. Please follow signs on site.",
   "Kartenunterlage ausblenden": "Hide base map",
   "OpenStreetMap laden": "Load OpenStreetMap",

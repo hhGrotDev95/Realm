@@ -1,7 +1,7 @@
 {
   "projectName": "Realm · Winter 2027",
   "reviewedAt": "2026-12-03",
-  "reviewedHandoff": "## Freigegebene Veröffentlichung der Thüringen-Luftbilder (03.12.2026, Codex)",
+  "reviewedHandoff": "## Geführter PC-Karteneditor und frei begehbare Flächen (03.12.2026, Codex)",
   "releaseDate": "2027-01-22",
   "reviewedGateStates": {
     "A1": false,
@@ -52,8 +52,8 @@
       "owner": "Hannes + Entwicklung"
     },
     {
-      "title": "Thüringen-Luftbildablauf für Heidewitzka im Adminportal erproben",
-      "text": "Hannes hat die Veröffentlichung des vollständig geprüften PR #69 beauftragt. Nach bestätigter Auslieferung unter Karte ungefähre Koordinaten anzeigen; Thüringen wird automatisch erkannt. Vier Geländepunkte übernehmen und Bereiche mit dem Lasso zeichnen. Stageformen bleiben skalierbar und 3D optional. Reale Geländezuordnung und aktuelle Wege anhand bestätigter Veranstalterdaten kontrollieren; Luftbildauflösung ersetzt keine Vermessung.",
+      "title": "Geführten PC-Karteneditor prüfen und einspielen",
+      "text": "Die neue Bedienung führt von Standort und Gelände über Stages, Durchgänge, Wege, Sperren und Stände zum Speichern. Frei begehbare Wiesen verbinden sich mit eingezeichneten Straßen und Eingängen. Lokal geprüft; separater Review-PR und CI folgen, noch kein Live-Deploy dieses Pakets. Danach den Ablauf am PC mit bestätigten Veranstalterdaten erproben. Native Erinnerungen bleiben das parallele iPhone-Paket.",
       "owner": "Hannes + Entwicklung"
     },
     {
@@ -243,8 +243,8 @@
     },
     {
       "label": "Festivalposition und Wegeplanung",
-      "url": "https://github.com/hhGrotDev95/Realm/blob/codex/realm-thueringen-aerial/docs/MAP_PLANNING.md",
-      "description": "Kartenablauf, Thüringen-/ČR-Luftbilder, Koordinatenkontrolle und Grenzen. Auslieferungsstand separat unter /development prüfen.",
+      "url": "https://github.com/hhGrotDev95/Realm/blob/codex/realm-guided-map/docs/MAP_PLANNING.md",
+      "description": "Geführter PC-Editor, frei begehbare Flächen, feste Wege, Durchgänge und Routinggrenzen. Neuer Stand noch nicht live.",
       "group": "Dokumentation"
     },
     {

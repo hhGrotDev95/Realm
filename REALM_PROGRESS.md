@@ -1453,3 +1453,51 @@ Kein tatsächlicher Crew-Beitritt, Offline-/Fehlerpfad oder Erhalt von Profil/Fa
 - Nächster Schritt: Freigabenachtrag prüfen, PR #69 zusammenführen und main-/
   Staging-Pipeline sowie öffentliche Auslieferung bestätigen. Danach im
   Adminportal unter Karte Heidewitzka anhand bestätigter Geländedaten bearbeiten.
+
+## Geführter PC-Karteneditor und frei begehbare Flächen (03.12.2026, Codex)
+
+- Hannes ersetzt die überladene Kartenbedienung durch einen geführten Ablauf:
+  Standort, Gelände, Stages, Durchgänge, Wege, Sperren, Stände und abschließendes
+  Prüfen/Speichern. Schwerpunkt ausdrücklich PC mit Maus/Tastatur. Umsetzung nur
+  in realm-admin auf codex/realm-guided-map ab main 1222366; native Arbeitskopie,
+  Xcode und TestFlight nicht angefasst. PR #67 bleibt das parallele iPhone-Paket.
+- Eine zentrale Symbolleiste wählt die Werkzeuge, die rechte Spalte zeigt
+  passende Einstellungen. Unterlage, Stageformen und weitere Optionen sind
+  zunächst eingeklappt. Bestehende Pläne öffnen mit direkt anwählbaren Schritten;
+  offene Lassos/Abgrenzungen müssen vor einem Schrittwechsel abgeschlossen werden.
+  3D bleibt optional. Zusätzliche Flächen/Parkplätze sind jederzeit ergänzbar.
+- Durchgänge sind version-1-kompatible gateN-Wegpunkte. Gezeichnete Wege rasten
+  an nahen Punkten ein; ein Durchgang auf einer vorhandenen offenen Kante teilt
+  sie. Ein Stage-/Ortsklick beim Wegezeichnen setzt den ausdrücklichen Zugang.
+  Ungültige Verbindungen werden atomar verworfen, ohne den gültigen Plan zu ändern.
+- Auf Nutzerkorrektur unterstützen explizit frei begehbare Flächen die Strecke
+  Campingwiese → Straße → Eingang → freie Fläche. Gesperrte Flächen, Zäune,
+  Geländegrenzen und Lücken bleiben wirksam. Ein Durchgangsmarker allein öffnet
+  keine Wand. Dekorationsflächen bestehender Pläne werden nicht automatisch frei.
+  Die API erhält fehlende Freiflächenflags bei älteren Editoren, respektiert aber
+  ausdrückliches Abschalten/Sperren und nimmt ungesicherte Freigaben zurück.
+- Tatsächlich geprüft: Karten-/Routing-Units, Web- und Worker-Typprüfung,
+  Staging-Build, Owner-Build/15 Owner-Tests, 624 übersetzte UI-Texte,
+  18 isolierte Chrome-Admin-Browserfälle,
+  46 API-Fälle sowie Migrationserhalt (4 alte + 18 neue). Der neue geführte Ablauf
+  wurde in der Desktopansicht einschließlich axe, Speichern und Weiterbearbeiten
+  geprüft; bestehende responsive Regressionen bleiben Teil der bisherigen Suite.
+  Browserprüfung nutzt ausschließlich API-/Luftbild-Fixtures. Desktopansicht
+  visuell geprüft. Eigene Implementierungsprüfung, keine Unteragenten in diesem
+  Seitengespräch und daher kein behaupteter unabhängiger Review.
+- Bei der Bedienprüfung wurden verdeckte Kartenbereiche, zu kleine anklickbare
+  Durchgangslabels und kurzzeitig kontrastarme aktivierte Buttons korrigiert.
+  Die alten Kartenprüfungen öffnen die nun eingeklappten Einstellungen bewusst.
+  Die abschließende komplette Browser-Suite bestand nach diesen Korrekturen.
+- Grenzen: kein GPS, Straßenroutinganbieter/-import, neuer Schlüssel oder
+  Bezahldienst; keine Migration und keine echten Festival-Schreibzugriffe.
+  Freiflächenrouting ist schematisch und auf 700 Sichtbarkeitspunkte begrenzt;
+  komplexe Pläne oder sehr enge Durchlässe können ohne Route bleiben. Keine
+  ungeprüfte Luftlinien-Ausweichroute. Neue native Berechnung braucht später
+  einen eigenen iPhone-Build. Reale Wegefreigabe bleibt Veranstalteraufgabe.
+- Geänderte Bereiche: MapEditor/MapWorkflow, AreaInspector, admin/mapNetwork,
+  gemeinsame Planprüfung/freeRouting, Besucher-Routentext/Übersetzung, Styles,
+  API-Altclient-Erhalt, Tests sowie Karten-/Owner-/Fortschrittsdokumentation.
+  Paket lokal geprüft; Veröffentlichung im separaten Review-PR folgt. Kein
+  Merge oder Live-Deploy dieses neuen Pakets. Native Nachweise und 3/17 Gates
+  bleiben unverändert. Nächster Schritt: PR/CI prüfen, danach PC-Ablauf erproben.

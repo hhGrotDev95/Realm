@@ -1,3 +1,4 @@
+import { freeAreas, inFreeArea, freeAreaRoute } from './freeRouting.ts'
 /** Shared, versioned map document. Coordinates stay compatible with existing festival pins. */
 export const MAP_W = 1000, MAP_H = 940
 export type Point = { x: number; y: number }
@@ -5,7 +6,7 @@ export type GeoAnchor = { lat: number; lng: number; widthMeters: number }
 export const POI_ICONS = ['default', 'food', 'bar', 'coffee', 'merch', 'cloakroom', 'charging', 'parking', 'accessible', 'water', 'wc', 'medical', 'info', 'entrance', 'camping', 'shuttle'] as const
 export type PoiIcon = typeof POI_ICONS[number]
 export const AREA_KINDS = ['zone', 'stage', 'building', 'camping', 'food', 'green', 'water', 'restricted'] as const
-export type MapArea = { id: string; name: string; kind: typeof AREA_KINDS[number]; points: Point[]; color: string; height: number; blocked: boolean; label: Point; labelSize: number; labelAngle: number; rotation?: number }
+export type MapArea = { id: string; name: string; kind: typeof AREA_KINDS[number]; points: Point[]; color: string; height: number; blocked: boolean; label: Point; labelSize: number; labelAngle: number; rotation?: number; walkable?: boolean }
 export type AerialSource = 'cuzk' | 'tlbg'
 export type MapSource = 'own' | AerialSource | 'cuzk-tlbg'
 export const designSources = (source: MapSource): AerialSource[] => source === 'own' ? [] : source === 'cuzk-tlbg' ? ['cuzk', 'tlbg'] : [source]
@@ -93,9 +94,11 @@ export function parseMapPlan(value: unknown): MapPlan {
       areaIds.add(id)
       if (typeof a.name !== 'string' || !a.name.trim() || a.name.length > 60 || !AREA_KINDS.includes(a.kind as MapArea['kind'])) throw new Error('Flächenname oder Kategorie ungültig')
       if (!finite(a.height, 0, 60) || typeof a.blocked !== 'boolean' || !finite(a.labelSize, 8, 64) || !finite(a.labelAngle, -180, 180)) throw new Error('Flächenhöhe oder Beschriftung ungültig')
+      if (a.walkable !== undefined && typeof a.walkable !== 'boolean') throw new Error('Freie Begehbarkeit muss wahr oder falsch sein')
+      if (a.walkable && a.blocked) throw new Error('Eine gesperrte Fläche kann nicht frei begehbar sein')
       if (a.rotation !== undefined && !finite(a.rotation, -180, 180)) throw new Error('Flächendrehung ungültig')
       if (polygonInvalid(points)) throw new Error('Eine Fläche braucht mindestens drei unterschiedliche, kreuzungsfreie Eckpunkte')
-      return { id, name: a.name.trim(), kind: a.kind as MapArea['kind'], points, color: color(a.color), height: a.height, blocked: a.blocked, label: point(a.label), labelSize: a.labelSize, labelAngle: a.labelAngle, ...(a.rotation === undefined ? {} : { rotation: a.rotation as number }) }
+      return { ...(a.walkable === undefined ? {} : { walkable: a.walkable as boolean }), id, name: a.name.trim(), kind: a.kind as MapArea['kind'], points, color: color(a.color), height: a.height, blocked: a.blocked, label: point(a.label), labelSize: a.labelSize, labelAngle: a.labelAngle, ...(a.rotation === undefined ? {} : { rotation: a.rotation as number }) }
     })
     design = { background: color(d.background), source: d.source, areas }
   }
@@ -161,7 +164,7 @@ export function mapIssues(plan: MapPlan, pois: MapPoi[]): string[] {
   }
   if (boundary.some((p, i) => distance(p, boundary[(i + 1) % boundary.length]) < EPS)) errors.add('Doppelte Eckpunkte im Geländeumriss.')
   if (plan.barriers.some(w => w.length < 2)) errors.add('Eine Wand/Sperre braucht mindestens zwei Punkte.')
-  if (!plan.nodes.length || !plan.edges.some(e => !e.blocked)) errors.add('Ein begehbares Wegenetz fehlt.')
+  if (!freeAreas(plan).length && (!plan.nodes.length || !plan.edges.some(e => !e.blocked))) errors.add('Ein begehbares Wegenetz fehlt.')
   const nodes = new Map(plan.nodes.map(n => [n.id, n]))
   if (plan.nodes.some(n => !inside(n, boundary))) errors.add('Wegpunkte liegen außerhalb des Geländeumrisses.')
   for (const edge of plan.edges) {
@@ -175,16 +178,17 @@ export function mapIssues(plan: MapPlan, pois: MapPoi[]): string[] {
     if (!poi || !node) errors.add('Ein Zugang verweist auf einen entfernten Ort oder Wegpunkt.')
     else if (!clearSegment(poi, node, plan)) errors.add('Ein Zugang zum Ort verlässt das Gelände oder berührt eine Wand/Sperre.')
   }
-  if (plan.access.length < 2) errors.add('Mindestens zwei Orte müssen ausdrücklich mit dem Wegenetz verbunden sein.')
+  if (new Set([...plan.access.map(a => a.poi), ...pois.filter(p => inFreeArea(p, plan)).map(p => p.id)]).size < 2) errors.add('Mindestens zwei Orte müssen ausdrücklich mit dem Wegenetz verbunden sein.')
   return [...errors]
 }
 export type WalkingRoute = { points: Point[]; meters: number; minutes: number }
-/** No nearest-node snapping and no straight-line fallback: only explicit, checked connections. */
+/** Only reviewed geometry: explicit paths and opt-in freely walkable areas. No unsafe fallback. */
 export function walkingRoute(plan: MapPlan | null | undefined, pois: MapPoi[], fromPoi: string, toPoi: string, preview = false): WalkingRoute | null {
   if (!plan || !plan.geo || (!preview && !plan.verified) || mapIssues(plan, pois).length) return null
   const from = pois.find(p => p.id === fromPoi), to = pois.find(p => p.id === toPoi)
   if (!from || !to || from.status === 'closed' || to.status === 'closed') return null
   if (fromPoi === toPoi) return { points: [from], meters: 0, minutes: 0 }
+  if (freeAreas(plan).length) return freeAreaRoute(plan, from, to)
   const start = plan.access.find(a => a.poi === fromPoi)?.node, end = plan.access.find(a => a.poi === toPoi)?.node
   if (!start || !end) return null
   const nodes = new Map(plan.nodes.map(n => [n.id, n])), costs = new Map([[start, 0]]), previous = new Map<string, string>(), pending = new Set(nodes.keys())

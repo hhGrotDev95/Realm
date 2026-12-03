@@ -1633,7 +1633,18 @@ app.put('/api/admin/festivals/:slug/map', async (c) => {
         const existing = parseMapPlan(JSON.parse(stored.map_plan))
         if (existing.design) {
           if (!plan.design) { plan.design = existing.design; plan.verified = false }
-          else plan.design.source = mergeMapSources(plan.design.source, existing.design.source)
+          else {
+            plan.design.source = mergeMapSources(plan.design.source, existing.design.source)
+            // Legacy editors omit the opt-in flag; preserve it for matching
+            // areas unless they explicitly set it or block the whole area.
+            for (const area of plan.design.areas) {
+              const previous = existing.design.areas.find(a => a.id === area.id)
+              if (area.walkable === undefined && previous?.walkable !== undefined) {
+                area.walkable = area.blocked ? false : previous.walkable
+                plan.verified = false
+              }
+            }
+          }
         }
       }
       // A verified plan and the complete pin layout are written in one atomic batch.

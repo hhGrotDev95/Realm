@@ -52,8 +52,8 @@ async function open(map = false) {
   await context.route(/^https:\/\/(ags\.cuzk\.gov\.cz|www\.geoproxy\.geoportal-th\.de)\//, route => { fixture.orthophotoCalls.push(route.request().url()); return fixture.orthophotoFail ? route.abort('failed') : route.fulfill({ contentType: 'image/png', body: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64') }) })
   if (map) {
     const bundle = fixture.bundles['realm-open-air']
-    bundle.stages = []; bundle.acts = []; bundle.festival.siteMap = null; bundle.festival.mapPlan = null
-    bundle.pois = [{ id: 'a', cat: 'info', name: 'Alpha', detail: '', important: true, x: 100, y: 200 }, { id: 'b', cat: 'info', name: 'Beta', detail: '', important: true, x: 900, y: 200 }]
+    bundle.stages = map === 'guided' ? STAGES.slice(0, 2).map((s, i) => ({ ...s, x: 350 + i * 300, y: 450 })) : []; bundle.acts = []; bundle.festival.siteMap = null; bundle.festival.mapPlan = null
+    bundle.pois = map === 'guided' ? [] : [{ id: 'a', cat: 'info', name: 'Alpha', detail: '', important: true, x: 100, y: 200 }, { id: 'b', cat: 'info', name: 'Beta', detail: '', important: true, x: 900, y: 200 }]
   }
   await context.route(API + '/**' , async route => {
     const request = route.request(), path = new URL(request.url()).pathname, method = request.method()
@@ -96,7 +96,7 @@ async function open(map = false) {
   await page.getByRole('heading', { name: 'Übersicht · Realm Test Nord' }).waitFor()
   return { page, context, fixture }
 }
-const tab = (page, name) => page.getByRole('tab', { name, exact: true }).click()
+const tab = async (page, name) => { await page.getByRole('tab', { name, exact: true }).click(); if (name === 'Karte') await page.getByLabel('Alle Einstellungen anzeigen', { exact: true }).check() }
 async function decision(page, action, accept) {
   const next = page.waitForEvent('dialog', { timeout: 10000 }).then(async dialog => {
     const message = dialog.message()
@@ -110,9 +110,77 @@ const step = async (label, run, map = false) => {
   if (process.env.ADMIN_CASE && !label.includes(process.env.ADMIN_CASE)) return
   console.log('→', label)
   const env = await open(map)
-  try { await run(env); console.log('✓', label) } catch (error) { console.error(error); throw error } finally { await env.context.close() }
+  try { await run(env); console.log('✓', label) } catch (error) { if (process.env.SHOTS) await env.page.screenshot({ path: `${process.env.SHOTS}/failure.png`, fullPage: true }).catch(() => {}); console.error(error); throw error } finally { await env.context.close() }
 }
 try {
+  await step('guided map: seven steps, stage access, passages, free areas and editable reload', async ({ page, fixture }) => {
+    await page.getByRole('tab', { name: 'Karte', exact: true }).click()
+    const toolbar = page.getByRole('toolbar', { name: 'Kartenwerkzeuge' })
+    const nav = page.getByRole('navigation', { name: 'Karte Schritt für Schritt' })
+    assert.equal(await page.getByLabel('Alle Einstellungen anzeigen').isChecked(), false)
+    assert.equal(await toolbar.getByRole('button', { name: 'Durchgang setzen', exact: true }).isDisabled(), true)
+    assert.equal(await nav.getByRole('button', { name: '3 Stages', exact: true }).isDisabled(), true)
+    const canvas = page.getByLabel('Karte bearbeiten', { exact: true })
+    const at = async (x, y) => {
+      await canvas.scrollIntoViewIfNeeded()
+      const p = await canvas.evaluate((el, [x, y]) => { const p = new DOMPoint(x, y).matrixTransform(el.getScreenCTM()); return { x: p.x, y: p.y } }, [x, y])
+      await page.mouse.click(p.x, p.y)
+    }
+    await page.getByLabel('Ungefähre Koordinaten oder vollständiger Kartenlink', { exact: true }).fill('50.4464, 10.7353')
+    await page.getByRole('button', { name: 'Standort mit Luftbild anzeigen', exact: true }).click()
+    assert.equal(await nav.getByRole('button', { name: '2 Gelände', exact: true }).getAttribute('aria-current'), 'step')
+    await at(100, 100)
+    assert.equal(await page.getByRole('button', { name: 'Weiter: Stages', exact: true }).isDisabled(), true)
+    await at(900, 100); await at(900, 840); await at(100, 840)
+    await page.getByRole('button', { name: 'Gelände übernehmen', exact: true }).click()
+    await page.getByRole('button', { name: 'Weiter: Stages', exact: true }).click()
+    const stages = fixture.bundles['realm-open-air'].stages
+    await page.getByRole('button', { name: `Bühne ${stages[0].name} – mit Pfeiltasten verschieben`, exact: true }).press('ArrowRight')
+    await page.getByRole('button', { name: 'Weiter: Durchgänge', exact: true }).click()
+    await at(500, 450)
+    await page.getByRole('button', { name: 'Weiter: Wege', exact: true }).click()
+    await page.getByRole('button', { name: `Bühne ${stages[0].name} – mit Pfeiltasten verschieben`, exact: true }).click()
+    await page.getByRole('button', { name: 'Durchgang 1 – mit Pfeiltasten verschieben', exact: true }).click()
+    await page.getByRole('button', { name: `Bühne ${stages[1].name} – mit Pfeiltasten verschieben`, exact: true }).click()
+    await page.getByRole('button', { name: 'Weiter: Sperren', exact: true }).click()
+    await at(600, 150); await at(600, 250)
+    await page.getByRole('button', { name: 'Weiter: Stände', exact: true }).click()
+    await page.getByRole('button', { name: 'Wasser', exact: true }).click(); await at(500, 600)
+    await page.getByLabel('Name', { exact: true }).fill('Trinkwasser Süd')
+    await page.getByRole('button', { name: 'Weiter: Prüfen & speichern', exact: true }).click()
+    await page.getByRole('button', { name: 'Weitere Flächen', exact: true }).click()
+    await page.getByRole('button', { name: 'Zeltplatz zeichnen', exact: true }).click()
+    await at(100, 300); await at(400, 300); await at(400, 700); await at(100, 700)
+    await page.getByRole('button', { name: 'Fläche abschließen', exact: true }).click()
+    assert.equal(await page.getByLabel('Frei begehbare Fläche', { exact: true }).isChecked(), true)
+    await page.getByLabel('Flächenname', { exact: true }).fill('Campingwiese')
+    await page.getByLabel('Startort', { exact: true }).selectOption('stage-' + stages[0].id)
+    await page.getByLabel('Zielort', { exact: true }).selectOption('stage-' + stages[1].id)
+    assert.equal(await page.getByTestId('route-preview').count(), 1)
+    await page.getByLabel('Gelände, Zugänge und offene Wege vor Ort oder anhand eines freigegebenen Plans geprüft.').check()
+    await page.getByRole('button', { name: 'Karte speichern', exact: true }).click()
+    await page.getByText('Karte gespeichert', { exact: true }).waitFor()
+    const stored = structuredClone(fixture.bundles['realm-open-air'].festival.mapPlan)
+    assert.equal(stored.verified, true)
+    assert.equal(stored.nodes.filter(n => n.id.startsWith('gate')).length, 1)
+    assert.equal(stored.edges.length, 2)
+    assert.equal(stored.access.length, 2)
+    assert.equal(stored.design.areas[0].walkable, true)
+    assert.equal(fixture.bundles['realm-open-air'].pois[0].name, 'Trinkwasser Süd')
+    await page.reload(); await page.getByRole('heading', { name: 'Übersicht · Realm Test Nord' }).waitFor()
+    await page.getByRole('tab', { name: 'Karte', exact: true }).click()
+    assert.equal(await page.getByLabel('Alle Einstellungen anzeigen').isChecked(), false)
+    await nav.getByRole('button', { name: '3 Stages', exact: true }).click()
+    await page.getByRole('button', { name: `Bühne ${stages[0].name} – mit Pfeiltasten verschieben`, exact: true }).press('ArrowLeft')
+    assert.equal(await page.getByRole('button', { name: 'Karte speichern', exact: true }).isEnabled(), true)
+    await page.setViewportSize({ width: 1440, height: 1000 })
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1))
+    await page.addScriptTag({ path: 'node_modules/axe-core/axe.min.js' })
+    assert.deepEqual(await page.evaluate(async () => (await axe.run()).violations.filter(v => ['serious', 'critical'].includes(v.impact)).map(v => ({ id: v.id, nodes: v.nodes.map(n => n.html) }))), [])
+    await page.setViewportSize({ width: 1400, height: 1000 })
+    await page.evaluate(() => window.scrollTo(0, 0))
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/guided-map-desktop.png`, fullPage: true })
+  }, 'guided')
   await step('overview has real checks, partial-error recovery and mobile layout', async ({ page, fixture }) => {
     await page.getByText('Sanität auf der Karte prüfen').waitFor()
     await page.getByText('Karte gespeichert', { exact: true }).waitFor()
@@ -287,7 +355,7 @@ try {
     assert.equal(await page.getByRole('button', { name: /^Geländeecke \d/ }).count(), 4)
     await page.getByRole('button', { name: 'Wand / Sperre zeichnen', exact: true }).click()
     await at(500, 20); await at(500, 600)
-    await page.getByRole('button', { name: 'Wegpunkte verbinden', exact: true }).click()
+    await page.getByRole('button', { name: 'Weg: Punkte verbinden', exact: true }).click()
     for (const [x, y] of [[150, 200], [150, 700], [850, 700], [850, 200]]) await at(x, y)
     assert.equal(await page.getByRole('button', { name: /^Wegpunkt w/ }).count(), 4)
     const choose = async name => page.locator('.map-place-list').getByRole('button', { name: new RegExp(name) }).click()
@@ -306,7 +374,7 @@ try {
     assert.equal(await hasUnloadWarning(page), true)
     fixture.mode = 'ok'
     await page.getByRole('button', { name: 'Karte speichern', exact: true }).click()
-    await page.getByText('Karte gespeichert', { exact: true }).waitFor()
+    await page.getByText('Karte gespeichert', { exact: true }).waitFor(); await page.getByLabel('Alle Einstellungen anzeigen', { exact: true }).check()
     assert.equal(await hasUnloadWarning(page), false)
     const stored = fixture.bundles['realm-open-air'].festival.mapPlan
     assert.equal(stored.verified, true); assert.equal(stored.nodes.length, 4); assert.equal(stored.boundary.length, 4)
@@ -336,13 +404,12 @@ try {
     await page.getByRole('button', { name: 'Wiederholen', exact: true }).click()
     assert.equal(await page.getByTestId('route-preview').count(), 0)
     await page.getByRole('button', { name: 'Rückgängig', exact: true }).click()
-    await page.getByRole('button', { name: 'Wegpunkte verbinden', exact: true }).click()
+    await page.getByRole('button', { name: 'Weg: Punkte verbinden', exact: true }).click()
     await page.getByRole('button', { name: 'Wegpunkt w1 – mit Pfeiltasten verschieben', exact: true }).locator('circle').last().click()
     await page.getByRole('button', { name: 'Wegpunkt w4 – mit Pfeiltasten verschieben', exact: true }).locator('circle').last().click()
-    await page.getByText('Eine offene Wegverbindung verlässt das Gelände oder berührt eine Wand/Sperre.', { exact: true }).waitFor()
-    assert.equal(await reviewed.isDisabled(), true)
-    assert.equal(await page.getByTestId('route-preview').count(), 0)
-    await page.getByRole('button', { name: 'Rückgängig', exact: true }).click()
+    await page.getByText('Der Weg berührt eine Sperre oder verlässt das Gelände. Zeichne ihn über einen freien Durchgang.', { exact: true }).waitFor()
+    assert.equal(await reviewed.isDisabled(), false, 'rejected edit does not poison the valid network')
+    assert.equal(await page.getByTestId('route-preview').count(), 1)
     await page.getByText('Testweg: 1800 m · ungefähr 26 Min.', { exact: true }).waitFor()
     await page.getByRole('button', { name: 'Auswählen / Verschieben', exact: true }).click()
     await page.setViewportSize({ width: 320, height: 740 })
@@ -370,7 +437,7 @@ try {
     assert.equal(await page.getByLabel('Position X', { exact: true }).inputValue(), '125')
     await page.getByLabel('Position X', { exact: true }).fill('130')
     await page.getByRole('button', { name: 'Karte speichern', exact: true }).click()
-    await page.getByText('Karte gespeichert', { exact: true }).waitFor()
+    await page.getByText('Karte gespeichert', { exact: true }).waitFor(); await page.getByLabel('Alle Einstellungen anzeigen', { exact: true }).check()
     assert.equal(fixture.bundles['realm-open-air'].pois[0].x, 130)
     assert.equal(fixture.bundles['realm-open-air'].festival.mapPlan.verified, false)
   }, true)
@@ -445,7 +512,7 @@ try {
     assert.equal(await page.locator('.map-area-list .list-item').count(), 2)
     fixture.mode = 'ok'
     await page.getByRole('button', { name: 'Karte speichern', exact: true }).click()
-    await page.getByText('Karte gespeichert', { exact: true }).waitFor()
+    await page.getByText('Karte gespeichert', { exact: true }).waitFor(); await page.getByLabel('Alle Einstellungen anzeigen', { exact: true }).check()
     const stored = fixture.bundles['realm-open-air'].festival.mapPlan
     assert.equal(stored.design.source, aerial.source); assert.equal(stored.design.areas.length, 2)
     assert.equal(JSON.stringify(stored).includes('WMSServer'), false, 'working imagery is not stored in the plan')
@@ -516,7 +583,7 @@ try {
     assert.equal(Number(await page.getByLabel('Flächenbreite (m)', { exact: true }).inputValue()), 60)
     assert.equal(Number(await page.getByLabel('Flächentiefe (m)', { exact: true }).inputValue()), 30)
     await page.getByRole('button', { name: 'Karte speichern', exact: true }).click()
-    await page.getByText('Karte gespeichert', { exact: true }).waitFor()
+    await page.getByText('Karte gespeichert', { exact: true }).waitFor(); await page.getByLabel('Alle Einstellungen anzeigen', { exact: true }).check()
     const area = fixture.bundles['realm-open-air'].festival.mapPlan.design.areas[0]
     assert.equal(area.rotation, 45); assert.equal(area.points.length, 8)
     await page.reload(); await page.getByRole('heading', { name: 'Übersicht · Realm Test Nord' }).waitFor(); await tab(page, 'Karte')
@@ -566,7 +633,7 @@ try {
     assert.equal(await hasUnloadWarning(page), false, 'pan and wheel are not content edits')
     assert.equal(fixture.calls.filter(c => c.method !== 'GET').length, 0)
     await page.getByRole('button', { name: 'Ganzes Gelände', exact: true }).click()
-    await page.getByRole('button', { name: 'Vier Geländepunkte setzen', exact: true }).click()
+    await page.getByRole('button', { name: 'Gelände: vier Punkte setzen', exact: true }).click()
     for (const [x, y] of [[.12, .12], [.88, .12], [.88, .88]]) await at(x, y)
     assert.equal(await page.getByRole('button', { name: 'Gelände übernehmen', exact: true }).isDisabled(), true)
     assert.equal(await hasUnloadWarning(page), true)
@@ -592,7 +659,7 @@ try {
     await canvas.press('Enter')
     assert.equal(await page.getByLabel('Flächenname', { exact: true }).inputValue(), 'Parkplatz', 'default name allows naming later')
     await page.getByRole('button', { name: 'Karte speichern', exact: true }).click()
-    await page.getByText('Karte gespeichert', { exact: true }).waitFor()
+    await page.getByText('Karte gespeichert', { exact: true }).waitFor(); await page.getByLabel('Alle Einstellungen anzeigen', { exact: true }).check()
     const stored = structuredClone(fixture.bundles['realm-open-air'].festival.mapPlan)
     assert.equal(stored.boundary.length, 4); assert.equal(stored.design.source, aerial.source)
     if (process.env.SHOTS) { await canvas.scrollIntoViewIfNeeded(); await page.locator('.map-editor-surface').screenshot({ path: `${process.env.SHOTS}/admin-map-workflow-${aerial.source}-desktop.png` }) }
@@ -602,7 +669,7 @@ try {
     await page.locator('.map-area-list').getByRole('button', { name: /Parkplatz/ }).click()
     await page.getByLabel('Flächenname', { exact: true }).fill('Parkplatz Süd')
     await page.getByRole('button', { name: 'Karte speichern', exact: true }).click()
-    await page.getByText('Karte gespeichert', { exact: true }).waitFor()
+    await page.getByText('Karte gespeichert', { exact: true }).waitFor(); await page.getByLabel('Alle Einstellungen anzeigen', { exact: true }).check()
     assert.equal(fixture.bundles['realm-open-air'].festival.mapPlan.design.areas[1].name, 'Parkplatz Süd')
     // New coordinate search on an existing plan must not move any stored object.
     await page.getByLabel('Ungefähre Koordinaten oder vollständiger Kartenlink', { exact: true }).fill('48.2, 16.4')
