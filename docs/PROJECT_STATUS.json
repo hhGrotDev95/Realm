@@ -42,9 +42,9 @@
   ],
   "nextActions": [
     {
-      "title": "Native Erinnerungen am iPhone prüfen",
-      "text": "Implementierung, unabhängiger Review, Swift-Kern, iOS-SDK-Build und Browserfälle bestehen. Interner Build 10 wird vorbereitet; danach Zustellung bei geschlossener App/Flugmodus und das Öffnen des richtigen Acts mit separaten Testdaten prüfen. Noch kein Gerätealarm belegt.",
-      "owner": "Entwicklung + Hannes"
+      "title": "Erinnerungszustellung auf Build 10 prüfen",
+      "text": "Build 10 ist laut Hannes über TestFlight installiert; bisheriges Profil und Favoriten sind erhalten. In Staging ist ein isoliertes, archiviertes synthetisches Festival außerhalb des öffentlichen Auswählers mit drei API-/Datums-/Uhrzeit-geprüften Acts vorbereitet. Crew-Funktion und optionale Module sind ausgeschaltet; bestehende Festivaldaten blieben unverändert. Echte iPhone-Alarmzustellung bleibt zu prüfen.",
+      "owner": "Hannes + Entwicklung"
     },
     {
       "title": "Bestätigte Winterdaten beschaffen",
@@ -269,8 +269,8 @@
   "recent": [
     {
       "date": "2026-12-03",
-      "title": "PR #63 übernommen; Erinnerungscode geprüft",
-      "summary": "Main-CI, Staging und Portal für PR #63 erfolgreich. Native Erinnerungen bestehen Review, Swift-/SDK- und Browserprüfungen einschließlich Fehlern, Festivalwechsel und Abmelden. Build 10 ist vorbereitet; echte iPhone-Zustellung und TestFlight-Verteilung noch nicht bestätigt. Bereits gespeicherte Erinnerungen haben einen ausdrücklichen Erlaubnis-Schritt; Zustimmung und Ablehnung sind geprüft. PR #67 bleibt ungemergt."
+      "title": "Native Erinnerungen · Build 10 installiert, Geräteversuch vorbereitet",
+      "summary": "PR #63 ist übernommen, Staging/Portal erfolgreich. PR #67 besteht Review, Swift-/SDK- und Browserprüfungen; alle fünf CI-Jobs für 78ff4faa sind grün. Build 10 ist laut Hannes über TestFlight installiert; Profil und Favoriten sind erhalten. Ein isoliertes, archiviertes synthetisches Staging-Festival außerhalb des öffentlichen Auswählers enthält drei API-/Datums-/Uhrzeit-geprüfte Acts; Crew-Funktion und optionale Module sind deaktiviert, bestehende Festivaldaten unverändert. Echte iPhone-Alarmzustellung bleibt offen; PR #67 ist ungemergt."
     },
     {
       "date": "2026-12-03",
@@ -329,12 +329,12 @@
     }
   ],
   "device": {
-    "label": "Build 9 · Einladungslinks im Gerät bestätigt",
-    "summary": "Nach einmaliger Auswahl „In Realm öffnen“ in Notizen öffnen normale Link-Tipps die richtige Festival-Einladung ohne Browser: der Realm-Open-Air-Link bei laufender App öffnet Realm Open Air, der Nordlicht-Link nach vollständigem Schließen Nordlicht Sessions. „Beitreten“ wurde nicht angetippt. Keine neuen Build-/Installationsaktionen; Profil-/Favoritenerhalt sowie Offline-/Fehlerpfade sind nicht belegt. Native Erinnerungen folgen; vollständige A2b-/B4-Abnahme bleibt offen. Das Erinnerungspaket ist in Arbeit; Build 10 ist vorbereitet, noch nicht verteilt oder am Gerät geprüft."
+    "label": "Build 10 installiert · Alarmzustellung offen",
+    "summary": "Realm 1.0 (10) aus sauberem Quellstand 78ff4faa ist nach grüner CI und unabhängiger Prüfung intern zu TestFlight hochgeladen und laut Hannes installiert; bisheriges Profil und Favoriten sind erhalten. Signatur, 53 Webdateien und Domain-Berechtigung sind geprüft. Ein isoliertes, archiviertes synthetisches Staging-Festival außerhalb des öffentlichen Auswählers ist mit drei API-/Datums-/Uhrzeit-geprüften Acts für den Geräteversuch vorbereitet; Crew-Funktion und optionale Module sind aus, bestehende Festivaldaten blieben unverändert. Echte iPhone-Alarmzustellung bleibt unbestätigt. PR #67 ist ungemergt; A2b/B4 bleiben offen."
   },
   "web": {
     "label": "Web-Stand separat nachprüfbar",
-    "summary": "PR #63 ist nach grüner CI in main übernommen. Öffentliches Staging bestätigt den sauberen Commit 9ea7bd3cc887dd85e7b7fd3221098d030c1fc09e; direkte Smoke- und Apple-Domain-Prüfungen sowie der wiederholte Deploymentlauf bestanden. Owner-Portal erfolgreich aktualisiert. Der neue Erinnerungscode liegt noch auf einem separaten Arbeitsbranch und ist nicht Bestandteil des ausgelieferten Web-/iPhone-Stands.",
+    "summary": "PR #63 ist nach grüner CI in main übernommen. Öffentliches Staging bestätigt den sauberen Commit 9ea7bd3cc887dd85e7b7fd3221098d030c1fc09e; direkte Smoke- und Apple-Domain-Prüfungen sowie der wiederholte Deploymentlauf bestanden. Owner-Portal erfolgreich aktualisiert. Der Erinnerungscode bleibt in PR #67 ungemergt; er ist separat als interner TestFlight-Build 10 hochgeladen. Ein Web-Deploy aktualisiert die installierte iPhone-App nicht.",
     "url": "https://realm-staging.heidlhannes95.workers.dev/development"
   },
   "gateOverrides": {
@@ -346,7 +346,7 @@
     "A2b": {
       "state": "in-progress",
       "owner": "Entwicklung",
-      "note": "Build 9 bestätigt nach einmaliger Auswahl „In Realm öffnen“ den Universal-Link-Kernpfad: normale Notizen-Tipps öffnen im laufenden und kalten App-Start das richtige Festival mit Einladung, einschließlich Festivalwechsel, ohne Browser. „Beitreten“ wurde nicht angetippt. Offline-/Fehlerpfade, tatsächlicher Crew-Beitritt, Profil-/Favoritenerhalt auf Build 9 und weitere B4-Fälle bleiben offen; native Erinnerungen folgen. Gate bleibt in Bearbeitung."
+      "note": "Build 9 bestätigt nach einmaliger Auswahl „In Realm öffnen“ den Universal-Link-Kernpfad: normale Notizen-Tipps öffnen im laufenden und kalten App-Start das richtige Festival mit Einladung, einschließlich Festivalwechsel, ohne Browser. „Beitreten“ wurde nicht angetippt. Offline-/Fehlerpfade, tatsächlicher Crew-Beitritt und weitere B4-Fälle bleiben offen. Build-9-Profil-/Favoritenerhalt war nicht belegt; Hannes bestätigt jetzt den Erhalt des bisherigen Profils und der Favoriten nach Installation von Build 10 über TestFlight. Native Erinnerungen sind in PR #67 implementiert, vollständig in CI geprüft und als Build 10 intern hochgeladen und installiert. Tatsächliche Alarmzustellung am iPhone bleibt offen. Gate bleibt in Bearbeitung."
     },
     "A3": {
       "state": "blocked",

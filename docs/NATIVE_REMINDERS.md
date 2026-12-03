@@ -1,5 +1,7 @@
 # Native Erinnerungen
 
+**Stand 03.12.2026:** PR #67 ist geprüft und ungemergt. Der saubere App-Quellstand `78ff4faa` besteht alle fünf CI-Jobs; Realm 1.0 (10) wurde als TestFlight Internal Only hochgeladen und laut Hannes installiert. Das bisherige Profil und die Favoriten sind erhalten. Echte iPhone-Alarmzustellung ist noch nicht bestätigt.
+
 Die iPhone-App plant gewählte Act-Erinnerungen als lokale iOS-Mitteilungen
 15 Minuten vor Beginn. iOS verwaltet die gespeicherten Termine auch bei
 beendeter App und ohne Netz. Fokus, Mitteilungsübersicht und Geräteeinstellungen
@@ -63,9 +65,16 @@ Hintergrund-/Standortberechtigung hinzu.
   Berechtigung, Fehler, Entfernen und Öffnen des Act-Details.
 - `npm run ios:sync` und Xcode-SDK-Build prüfen das wirkliche iOS-Ziel.
 
+**Vorbereiteter Geräteversuch (03.12.2026):** In Staging wurde ein isoliertes,
+archiviertes synthetisches Festival angelegt, das nicht im öffentlichen
+Festivalauswähler erscheint. Drei synthetische Acts und ihre API-, Datums- und
+Uhrzeitangaben wurden geprüft. Für diesen Versuch sind die Crew-Funktion und
+alle optionalen Module ausgeschaltet; bestehende Festivaldaten wurden nicht
+geändert. Der tatsächliche iPhone-Alarmtest steht noch aus.
+
 Browser-, Swift- und SDK-Tests beweisen keine iPhone-Zustellung. Für die
-Geräteabnahme einen separaten synthetischen Test-Act mit zeitnaher Startzeit
-verwenden: Erstzustimmung, verweigerte Berechtigung/Settings, Vordergrund,
+Geräteabnahme die vorbereiteten synthetischen Acts verwenden: Erstzustimmung,
+verweigerte Berechtigung/Settings, Vordergrund,
 beendete App, Flugmodus, Entfernen, neue Zeit/Absage und Öffnen des richtigen
 Acts/Festivals. Bestehende Daten müssen beim TestFlight-Update erhalten bleiben.
 Uhrzeit nicht verändern; keine echten Festivaltermine für Tests umschreiben.
