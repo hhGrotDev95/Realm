@@ -6,7 +6,15 @@ export const POI_ICONS = ['default', 'food', 'bar', 'coffee', 'merch', 'cloakroo
 export type PoiIcon = typeof POI_ICONS[number]
 export const AREA_KINDS = ['zone', 'stage', 'building', 'camping', 'food', 'green', 'water', 'restricted'] as const
 export type MapArea = { id: string; name: string; kind: typeof AREA_KINDS[number]; points: Point[]; color: string; height: number; blocked: boolean; label: Point; labelSize: number; labelAngle: number; rotation?: number }
-export type MapDesign = { background: string; areas: MapArea[]; source: 'own' | 'cuzk' }
+export type AerialSource = 'cuzk' | 'tlbg'
+export type MapSource = 'own' | AerialSource | 'cuzk-tlbg'
+export const designSources = (source: MapSource): AerialSource[] => source === 'own' ? [] : source === 'cuzk-tlbg' ? ['cuzk', 'tlbg'] : [source]
+/** Provenance is cumulative, including when a draft is closed with its image hidden. */
+export function mergeMapSources(...sources: MapSource[]): MapSource {
+  const all = new Set(sources.flatMap(designSources))
+  return all.size === 2 ? 'cuzk-tlbg' : all.has('tlbg') ? 'tlbg' : all.has('cuzk') ? 'cuzk' : 'own'
+}
+export type MapDesign = { background: string; areas: MapArea[]; source: MapSource }
 export const emptyDesign = (): MapDesign => ({ background: '#171b23', areas: [], source: 'own' })
 export type MapPlan = {
   version: 1
@@ -77,7 +85,7 @@ export function parseMapPlan(value: unknown): MapPlan {
   if (raw.design !== undefined) {
     const d = record(raw.design)
     const color = (v: unknown) => { if (typeof v !== 'string' || !/^#[0-9a-f]{6}$/i.test(v)) throw new Error('Ungültige Flächenfarbe'); return v }
-    if (d.source !== 'own' && d.source !== 'cuzk') throw new Error('Unbekannte Kartenquelle')
+    if (d.source !== 'own' && d.source !== 'cuzk' && d.source !== 'tlbg' && d.source !== 'cuzk-tlbg') throw new Error('Unbekannte Kartenquelle')
     const areaIds = new Set<string>()
     const areas = list(d.areas, 60).map(value => {
       const a = record(value), id = identifier(a.id), points = list(a.points, 60).map(point)

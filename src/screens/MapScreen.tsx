@@ -271,7 +271,7 @@ export function MapScreen() {
         </div>
       </div>
 
-      {(tiles.enabled || FESTIVAL.mapPlan?.design?.source === 'cuzk') && <div className="visitor-map-attribution">{tiles.enabled && <MapAttribution failed={tiles.failed} />}{FESTIVAL.mapPlan && <DesignCredit plan={FESTIVAL.mapPlan} />}</div>}
+      {(tiles.enabled || FESTIVAL.mapPlan?.design && FESTIVAL.mapPlan.design.source !== 'own') && <div className="visitor-map-attribution">{tiles.enabled && <MapAttribution failed={tiles.failed} />}{FESTIVAL.mapPlan && <DesignCredit plan={FESTIVAL.mapPlan} />}</div>}
       {designPreview && FESTIVAL.mapPlan && <DesignPreview plan={FESTIVAL.mapPlan} pois={POIS} onClose={() => setDesignPreview(false)} />}
       <AppBar floating />
       <div ref={topRef} className="map-overlay-top" style={{ top: 58 }}>

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { t } from '../i18n'
-import { MAP_W, MAP_H, mapIssues, type MapPlan, type MapArea, type MapPoi, type Point } from './plan'
+import { MAP_W, MAP_H, mapIssues, designSources, type AerialSource, type MapPlan, type MapArea, type MapPoi, type Point } from './plan'
+import { AERIAL_PROVIDERS } from './reference'
 import { pointList, PlanGeometry } from './MapLayers'
 import { pinInk } from '../screens/mapIcons'
 
@@ -13,8 +14,13 @@ export function DesignAreas({ plan, labels = true, onSelect }: { plan: MapPlan; 
   </g>)}</g>
 }
 
+export function AerialCredit({ source, adapted = false }: { source: AerialSource; adapted?: boolean }) {
+  const provider = AERIAL_PROVIDERS[source]
+  return <div className="map-attribution" data-aerial-credit={source}>{adapted && <>{t('Kartengeometrie nach')} </>}<a href={provider.creditUrl} target="_blank" rel="noreferrer">© {provider.credit}</a> / <a href={provider.licenseUrl} target="_blank" rel="noreferrer">CC-BY 4.0</a>{adapted && <> · {t('bearbeitet')}</>}</div>
+}
+
 export function DesignCredit({ plan }: { plan: MapPlan }) {
-  return plan.design?.source === 'cuzk' ? <div className="map-attribution">{t('Kartengeometrie nach')} <a href="https://geoportal.cuzk.gov.cz/Default.aspx?mode=TextMeta&metadataID=CZ-CUZK-ORTOFOTO-R&side=ortofoto" target="_blank" rel="noreferrer">ČÚZK · Ortofoto ČR</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a> · {t('bearbeitet')}</div> : null
+  return designSources(plan.design?.source ?? 'own').map(source => <AerialCredit key={source} source={source} adapted />)
 }
 
 /** Schematic extruded plan, not photogrammetry or terrain/elevation measurements. */

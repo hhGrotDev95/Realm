@@ -727,6 +727,13 @@ try {
     assert.equal((await put({ mapPlan: plan, stages, pois })).status, 200, 'older editor remains usable')
     assert.deepEqual((await doc()).festival.mapPlan.design, design, 'older editor must preserve unknown design')
     assert.equal((await doc()).festival.mapPlan.verified, false, 'older editor cannot approve unseen obstacles')
+    const mixedDesign = { ...design, source: 'cuzk-tlbg' }
+    assert.equal((await put({ mapPlan: { ...plan, verified: false, design: { ...design, source: 'tlbg' } }, stages, pois })).status, 200)
+    assert.deepEqual((await doc()).festival.mapPlan.design, mixedDesign, 'new aerial source retains existing provenance')
+    assert.equal((await put({ mapPlan: { ...plan, verified: false, design }, stages, pois })).status, 200)
+    assert.deepEqual((await doc()).festival.mapPlan.design, mixedDesign, 'older design editor cannot drop Thüringen attribution')
+    assert.equal((await put({ mapPlan: { ...plan, verified: false, design: { ...design, source: 'unknown' } }, stages, pois })).status, 400)
+    assert.deepEqual((await doc()).festival.mapPlan.design, mixedDesign, 'invalid provenance write is atomic')
     assert.equal((await put({ mapPlan: null, stages, pois: before.pois.filter(p => p.cat !== 'stage') })).status, 200)
     assert.equal((await doc()).festival.mapPlan, null)
   })
