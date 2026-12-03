@@ -1,4 +1,5 @@
 // Two-user end-to-end test against the real worker (wrangler dev, local D1) and the Vite dev server.
+import assert from 'node:assert/strict'
 import { spawn } from 'node:child_process'
 import { rmSync } from 'node:fs'
 import { createHmac } from 'node:crypto'
@@ -1107,9 +1108,10 @@ try {
     await visitor.keyboard.press('Escape')
     await org.getByRole('tab', { name: 'Karte' }).click()
     await org.getByLabel('Bühne Wiese – mit Pfeiltasten verschieben').waitFor() // stages are on the map from the start
-    await org.locator('input[type=file][accept^="image/png"]').setInputFiles({ name: 'plan.png', mimeType: 'image/png', buffer: png })
+    await org.locator('input[type=file][accept^="image/png"]').last().setInputFiles({ name: 'plan.png', mimeType: 'image/png', buffer: png })
     await org.getByRole('button', { name: 'Plan entfernen' }).waitFor()
     await org.getByRole('button', { name: 'Ort setzen', exact: true }).click()
+    await org.getByLabel('Karte bearbeiten').scrollIntoViewIfNeeded()
     const canvas = await org.getByLabel('Karte bearbeiten').boundingBox()
     await org.mouse.click(canvas.x + canvas.width * 0.8, canvas.y + canvas.height * 0.2)
     await org.getByLabel('Name', { exact: true }).fill('Schließfächer')
@@ -1128,6 +1130,20 @@ try {
     await visitor.locator('.map-wrap image').waitFor({ state: 'attached' })
     await visitor.getByLabel('Karte durchsuchen').fill('Schließ')
     await visitor.getByRole('button', { name: /Schließfächer/ }).first().waitFor()
+
+    // Vector plan persists through the real API and renders without the editor's aerial reference.
+    await org.getByLabel('Neue Fläche', { exact: true }).selectOption('stage')
+    await org.getByRole('button', { name: 'Rechteck setzen', exact: true }).click()
+    await org.getByLabel('Flächenname', { exact: true }).fill('Testwiese Stage')
+    await org.getByRole('button', { name: 'Karte speichern', exact: true }).click()
+    await org.getByText('Karte gespeichert', { exact: true }).waitFor()
+    await visitor.reload(); await nav(visitor, 'Map')
+    await visitor.getByTestId('design-areas').getByText('Testwiese Stage', { exact: true }).waitFor()
+    assert.equal(await visitor.getByTestId('reference-image').count(), 0)
+    await visitor.getByRole('button', { name: 'Ebenen', exact: true }).click()
+    await visitor.getByRole('button', { name: '3D-Vorschau', exact: true }).click()
+    await visitor.getByRole('dialog', { name: '3D-Vorschau' }).waitFor()
+    await visitor.keyboard.press('Escape')
 
     // analytics: three visitors plan the same act, the bot misses the same question three times
     const bundle = await (await fetch(`${API}/api/festivals/testwiese-festival`)).json()

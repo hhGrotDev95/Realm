@@ -4,6 +4,10 @@ export type Point = { x: number; y: number }
 export type GeoAnchor = { lat: number; lng: number; widthMeters: number }
 export const POI_ICONS = ['default', 'food', 'bar', 'coffee', 'merch', 'cloakroom', 'charging', 'parking', 'accessible', 'water', 'wc', 'medical', 'info', 'entrance', 'camping', 'shuttle'] as const
 export type PoiIcon = typeof POI_ICONS[number]
+export const AREA_KINDS = ['zone', 'stage', 'building', 'camping', 'food', 'green', 'water', 'restricted'] as const
+export type MapArea = { id: string; name: string; kind: typeof AREA_KINDS[number]; points: Point[]; color: string; height: number; blocked: boolean; label: Point; labelSize: number; labelAngle: number }
+export type MapDesign = { background: string; areas: MapArea[]; source: 'own' | 'cuzk' }
+export const emptyDesign = (): MapDesign => ({ background: '#171b23', areas: [], source: 'own' })
 export type MapPlan = {
   version: 1
   geo: GeoAnchor | null
@@ -14,6 +18,7 @@ export type MapPlan = {
   access: { poi: string; node: string }[]
   styles: Record<string, { icon: PoiIcon; color: string }>
   verified: boolean
+  design?: MapDesign
 }
 export type MapPoi = Point & { id: string; status?: string | null }
 export const emptyPlan = (): MapPlan => ({ version: 1, geo: null, boundary: [], barriers: [], nodes: [], edges: [], access: [], styles: {}, verified: false })
@@ -68,7 +73,24 @@ export function parseMapPlan(value: unknown): MapPlan {
     if (!POI_ICONS.includes(style.icon as PoiIcon) || typeof style.color !== 'string' || !/^#[0-9a-f]{6}$/i.test(style.color)) throw new Error('Ungültiges Kartensymbol oder Farbe')
     return [id, { icon: style.icon as PoiIcon, color: style.color }]
   }))
-  return { version: 1, geo, boundary: list(raw.boundary, 100).map(point), barriers: list(raw.barriers, 20).map(v => list(v, 20).map(point)), nodes, edges, access, styles, verified: raw.verified }
+  let design: MapDesign | undefined
+  if (raw.design !== undefined) {
+    const d = record(raw.design)
+    const color = (v: unknown) => { if (typeof v !== 'string' || !/^#[0-9a-f]{6}$/i.test(v)) throw new Error('Ungültige Flächenfarbe'); return v }
+    if (d.source !== 'own' && d.source !== 'cuzk') throw new Error('Unbekannte Kartenquelle')
+    const areaIds = new Set<string>()
+    const areas = list(d.areas, 60).map(value => {
+      const a = record(value), id = identifier(a.id), points = list(a.points, 60).map(point)
+      if (areaIds.has(id)) throw new Error('Flächen brauchen eindeutige Kennungen')
+      areaIds.add(id)
+      if (typeof a.name !== 'string' || !a.name.trim() || a.name.length > 60 || !AREA_KINDS.includes(a.kind as MapArea['kind'])) throw new Error('Flächenname oder Kategorie ungültig')
+      if (!finite(a.height, 0, 60) || typeof a.blocked !== 'boolean' || !finite(a.labelSize, 8, 64) || !finite(a.labelAngle, -180, 180)) throw new Error('Flächenhöhe oder Beschriftung ungültig')
+      if (polygonInvalid(points)) throw new Error('Eine Fläche braucht mindestens drei unterschiedliche, kreuzungsfreie Eckpunkte')
+      return { id, name: a.name.trim(), kind: a.kind as MapArea['kind'], points, color: color(a.color), height: a.height, blocked: a.blocked, label: point(a.label), labelSize: a.labelSize, labelAngle: a.labelAngle }
+    })
+    design = { background: color(d.background), source: d.source, areas }
+  }
+  return { ...(design ? { design } : {}), version: 1, geo, boundary: list(raw.boundary, 100).map(point), barriers: list(raw.barriers, 20).map(v => list(v, 20).map(point)), nodes, edges, access, styles, verified: raw.verified }
 }
 const EPS = 1e-7
 const cross = (a: Point, b: Point, c: Point) => (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x)
@@ -103,12 +125,23 @@ export function segmentInside(a: Point, b: Point, polygon: Point[]) {
   cuts.sort((x, y) => x - y)
   return cuts.slice(1).every((t, i) => { const mid = (t + cuts[i]) / 2; return inside({ x: a.x + dx * mid, y: a.y + dy * mid }, polygon) })
 }
+export function polygonInvalid(points: Point[]) {
+  if (points.length < 3) return true
+  const area = points.reduce((sum, p, i) => { const q = points[(i + 1) % points.length]; return sum + p.x * q.y - q.x * p.y }, 0)
+  if (Math.abs(area) < 1 || points.some((p, i) => distance(p, points[(i + 1) % points.length]) < EPS)) return true
+  for (let i = 0; i < points.length; i++) for (let j = i + 1; j < points.length; j++) {
+    if (j === i + 1 || i === 0 && j === points.length - 1) continue
+    if (intersects(points[i], points[(i + 1) % points.length], points[j], points[(j + 1) % points.length])) return true
+  }
+  return false
+}
 export function clearSegment(a: Point, b: Point, plan: MapPlan) {
-  return segmentInside(a, b, plan.boundary) && !plan.barriers.some(wall => wall.slice(1).some((p, i) => intersects(a, b, wall[i], p)))
+  return segmentInside(a, b, plan.boundary) && !plan.barriers.some(wall => wall.slice(1).some((p, i) => intersects(a, b, wall[i], p))) && !(plan.design?.areas ?? []).some(area => area.blocked && (inside(a, area.points) || inside(b, area.points) || area.points.some((p, i) => intersects(a, b, p, area.points[(i + 1) % area.points.length]))))
 }
 /** Human review is required as well; geometry cannot know an unrecorded real-world wall. */
 export function mapIssues(plan: MapPlan, pois: MapPoi[]): string[] {
   const errors = new Set<string>(), boundary = plan.boundary
+  if (plan.design?.areas.some(a => polygonInvalid(a.points))) errors.add('Eine gestaltete Fläche hat ungültige oder sich kreuzende Eckpunkte.')
   if (!plan.geo) errors.add('Festivalstandort und Maßstab fehlen.')
   if (boundary.length < 3) errors.add('Der Geländeumriss braucht mindestens drei Eckpunkte.')
   const area = boundary.reduce((sum, p, i) => { const q = boundary[(i + 1) % boundary.length]; return sum + p.x * q.y - q.x * p.y }, 0)

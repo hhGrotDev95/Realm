@@ -1,11 +1,14 @@
-import { ImageUp, Plus, Minus, Trash2, X, Undo2, Redo2 } from 'lucide-react'
+import { ImageUp, Plus, Minus, Trash2, X, Undo2, Redo2, ExternalLink } from 'lucide-react'
 import { useMemo, useRef, useState } from 'react'
 import { adminApi } from '../api'
 import { FESTIVAL, POIS, STAGES, type Poi, type PoiCat } from '../data'
 import { Ground } from '../screens/MapGround'
 import { poiIcon, pinInk } from '../screens/mapIcons'
 import { useAdminForm } from './Editing'
-import { emptyPlan, mapIssues, parseMapPlan, walkingRoute, MAP_W, MAP_H, POI_ICONS, type Point, type MapPlan, type GeoAnchor, type PoiIcon } from '../map/plan'
+import { AreaInspector, AREA_LABEL, AREA_COLOR } from './AreaInspector'
+import { DesignAreas, DesignCredit, DesignPreview } from '../map/DesignLayers'
+import { orthophotoUrl, withinCzechCoverage } from '../map/reference'
+import { emptyPlan, emptyDesign, polygonInvalid, AREA_KINDS, type MapArea, mapIssues, parseMapPlan, walkingRoute, toGeo, MAP_W, MAP_H, POI_ICONS, type Point, type MapPlan, type GeoAnchor, type PoiIcon } from '../map/plan'
 import { FULL_MAP, MapTiles, MapAttribution, PlanGeometry, pointList, useMapTiles, type MapViewport } from '../map/MapLayers'
 type Flash = (k: 'ok' | 'err', t: string) => void
 const errText = (e: unknown) => e instanceof Error ? e.message : 'Fehler'
@@ -38,7 +41,7 @@ async function readSiteMap(file: File): Promise<string> {
 }
 
 type EditorState = { siteMap: string | null; stages: Record<string, Point>; pois: Poi[]; plan: MapPlan }
-type Mode = 'select' | 'poi' | 'boundary' | 'wall' | 'way'
+type Mode = 'select' | 'poi' | 'boundary' | 'wall' | 'way' | 'area'
 const ICON_LABEL: Record<PoiIcon, string> = { default: 'Nach Kategorie', food: 'Essensstand', bar: 'Getränkestand', coffee: 'Kaffee', merch: 'Merchandise', cloakroom: 'Garderobe', charging: 'Ladestation', parking: 'Parkplatz', accessible: 'Barrierefreier Service', water: 'Trinkwasser', wc: 'WC', medical: 'Sanität', info: 'Information', entrance: 'Eingang', camping: 'Camping', shuttle: 'Shuttle' }
 const CAT_LABEL: Record<Exclude<PoiCat, 'stage'>, string> = { water: 'Wasser', wc: 'WC', food: 'Essen', bar: 'Bar', medical: 'Sanität', entrance: 'Eingang', camping: 'Camping', info: 'Info / Stand', shuttle: 'Shuttle' }
 const nextId = (prefix: string, ids: string[]) => { let n = 1; while (ids.includes(prefix + n)) n++; return prefix + n }
@@ -52,36 +55,70 @@ export function MapEditor({ token, flash, slug, reload }: { token: string; flash
   const [busy, setBusy] = useState(false), [filter, setFilter] = useState('')
   const [viewport, setViewport] = useState<MapViewport>(FULL_MAP)
   const [from, setFrom] = useState(''), [to, setTo] = useState('')
+  const [drawing, setDrawing] = useState<Point[]>([]), [areaKind, setAreaKind] = useState<MapArea['kind']>('zone')
+  const [reference, setReference] = useState<'none' | 'cuzk' | 'image'>('none'), [referenceImage, setReferenceImage] = useState<string | null>(null), [referenceOpacity, setReferenceOpacity] = useState(.65), [referenceFailed, setReferenceFailed] = useState(false)
+  const referenceFile = useRef<HTMLInputElement>(null)
+  const [previewOpen, setPreviewOpen] = useState(false), [showAreas, setShowAreas] = useState(true), [showLabels, setShowLabels] = useState(true)
   const [coordinateInput, setCoordinateInput] = useState('')
   const geoValues = (geo: GeoAnchor | null) => ({ lat: geo ? String(geo.lat) : '', lng: geo ? String(geo.lng) : '', width: String(geo?.widthMeters ?? 1000) })
   const [geoInput, setGeoInput] = useState(() => geoValues(plan.geo))
   const geoPending = JSON.stringify(geoInput) !== JSON.stringify(geoValues(plan.geo))
-  const form = useAdminForm('Karte', { data, geoInput, coordinateInput }, busy)
+  const form = useAdminForm('Karte', { data, geoInput, coordinateInput, drawing }, busy)
   const dirty = JSON.stringify(data) !== JSON.stringify({ siteMap: FESTIVAL.siteMap, stages: Object.fromEntries(STAGES.map(s => [s.id, { x: s.x, y: s.y }])), pois: POIS.filter(p => p.cat !== 'stage'), plan: FESTIVAL.mapPlan ?? emptyPlan() })
   const tiles = useMapTiles(), svg = useRef<SVGSVGElement>(null), fileRef = useRef<HTMLInputElement>(null)
+  const satelliteUrl = useMemo(() => {
+    if (!plan.geo) return null
+    const center = toGeo({ x: viewport.x + viewport.width / 2, y: viewport.y + viewport.height / 2 }, plan.geo)
+    const widthMeters = plan.geo.widthMeters * viewport.width / MAP_W
+    const zoom = Math.max(0, Math.min(21, Math.round(Math.log2(2 * Math.PI * 6378137 * Math.cos(center.lat * Math.PI / 180) * 800 / widthMeters / 256))))
+    const params = new URLSearchParams({ api: '1', map_action: 'map', center: `${center.lat},${center.lng}`, zoom: String(zoom), basemap: 'satellite' })
+    return `https://www.google.com/maps/@?${params}`
+  }, [plan.geo, viewport])
   const startedOnPin = useRef(false)
   const drag = useRef<{ id: string; moved: boolean; last: Point } | null>(null)
   const points = useMemo(() => [...data.pois, ...STAGES.map(s => ({ ...s, ...data.stages[s.id], id: 'stage-' + s.id, cat: 'stage' as const, detail: s.vibe }))], [data.pois, data.stages])
   const issues = useMemo(() => mapIssues(plan, points), [plan, points])
   const preview = useMemo(() => walkingRoute(plan, points, from, to, true), [plan, points, from, to])
   const selectedPoi = points.find(p => p.id === selected)
+  const design = plan.design ?? emptyDesign()
+  const selectedArea = design.areas.find(a => selected === 'area:' + a.id || selected === 'label:' + a.id || selected?.startsWith('vertex:' + a.id + ':'))
   const selectedNode = plan.nodes.find(n => 'node:' + n.id === selected)
-  const update = (fn: (value: EditorState) => EditorState, record = true, geometry = true) => setHistory(h => { const next = fn(h.present); return { past: record ? [...h.past, h.present].slice(-30) : h.past, present: geometry ? { ...next, plan: { ...next.plan, verified: false } } : next, future: [] } })
+  const update = (fn: (value: EditorState) => EditorState, record = true, geometry = true) => setHistory(h => { let next = fn(h.present); if (geometry && reference === 'cuzk') next = { ...next, plan: { ...next.plan, design: { ...(next.plan.design ?? emptyDesign()), source: 'cuzk' } } }; return { past: record ? [...h.past, h.present].slice(-30) : h.past, present: geometry ? { ...next, plan: { ...next.plan, verified: false } } : next, future: [] } })
   const changePlan = (fn: (p: MapPlan) => MapPlan, geometry = true) => update(d => ({ ...d, plan: fn(d.plan) }), true, geometry)
+  const patchArea = (patch: Partial<MapArea>, geometry = true) => changePlan(p => ({ ...p, design: { ...(p.design ?? emptyDesign()), areas: (p.design?.areas ?? []).map(a => a.id === selectedArea?.id ? { ...a, ...patch } : a) } }), geometry)
+  const createArea = (points: Point[]) => {
+    if (polygonInvalid(points)) return flash('err', 'Mindestens drei unterschiedliche Eckpunkte setzen; Linien dürfen sich nicht kreuzen.')
+    if (design.areas.length >= 60) return flash('err', 'Höchstens 60 Flächen pro Karte')
+    const id = nextId('area', design.areas.map(a => a.id))
+    const area: MapArea = { id, name: AREA_LABEL[areaKind], kind: areaKind, points, color: AREA_COLOR[areaKind], height: ['stage', 'building'].includes(areaKind) ? 8 : 0, blocked: ['building', 'restricted', 'water'].includes(areaKind), label: { x: points.reduce((n, p) => n + p.x, 0) / points.length, y: points.reduce((n, p) => n + p.y, 0) / points.length }, labelSize: 24, labelAngle: 0 }
+    changePlan(p => ({ ...p, design: { ...(p.design ?? emptyDesign()), areas: [...(p.design?.areas ?? []), area] } })); setDrawing([]); setMode('select'); select('area:' + id)
+  }
   const changeMode = (next: Mode) => { drag.current = null; setMode(next); select(null); setLastNode(null); setActiveWall(null) }
   const position = (id: string): Point | undefined => {
+    if (id.startsWith('vertex:')) { const [, area, i] = id.split(':'); return design.areas.find(a => a.id === area)?.points[Number(i)] }
+    if (id.startsWith('area:') || id.startsWith('label:')) return design.areas.find(a => a.id === id.split(':')[1])?.label
     if (id.startsWith('node:')) return plan.nodes.find(n => n.id === id.slice(5))
     if (id.startsWith('boundary:')) return plan.boundary[Number(id.slice(9))]
     if (id.startsWith('wall:')) { const [, w, i] = id.split(':').map(Number); return plan.barriers[w]?.[i] }
     return points.find(p => p.id === id)
   }
   const move = (id: string, p: Point, record = true) => update(d => {
+    if (id.startsWith('vertex:') || id.startsWith('area:') || id.startsWith('label:')) {
+      const [kind, areaId, vertex] = id.split(':')
+      return { ...d, plan: { ...d.plan, design: { ...(d.plan.design ?? emptyDesign()), areas: (d.plan.design?.areas ?? []).map(a => {
+        if (a.id !== areaId) return a
+        if (kind === 'vertex') return { ...a, points: a.points.map((v, i) => i === Number(vertex) ? p : v) }
+        if (kind === 'label') return { ...a, label: p }
+        const dx = Math.max(-Math.min(...a.points.map(v => v.x)), Math.min(MAP_W - Math.max(...a.points.map(v => v.x)), p.x - a.label.x)), dy = Math.max(-Math.min(...a.points.map(v => v.y)), Math.min(MAP_H - Math.max(...a.points.map(v => v.y)), p.y - a.label.y))
+        return { ...a, label: { x: a.label.x + dx, y: a.label.y + dy }, points: a.points.map(v => ({ x: v.x + dx, y: v.y + dy })) }
+      }) } } }
+    }
     if (id.startsWith('node:')) return { ...d, plan: { ...d.plan, nodes: d.plan.nodes.map(n => n.id === id.slice(5) ? { ...n, ...p } : n) } }
     if (id.startsWith('boundary:')) return { ...d, plan: { ...d.plan, boundary: d.plan.boundary.map((v, i) => i === Number(id.slice(9)) ? p : v) } }
     if (id.startsWith('wall:')) { const [, w, i] = id.split(':').map(Number); return { ...d, plan: { ...d.plan, barriers: d.plan.barriers.map((wall, j) => j === w ? wall.map((v, k) => k === i ? p : v) : wall) } } }
     if (id.startsWith('stage-')) return { ...d, stages: { ...d.stages, [id.slice(6)]: p } }
     return { ...d, pois: d.pois.map(poi => poi.id === id ? { ...poi, ...p } : poi) }
-  }, record)
+  }, record, !id.startsWith('label:'))
   const toMap = (e: { clientX: number; clientY: number }): Point => {
     const p = new DOMPoint(e.clientX, e.clientY).matrixTransform(svg.current!.getScreenCTM()!.inverse())
     return { x: clamp(p.x, MAP_W), y: clamp(p.y, MAP_H) }
@@ -92,7 +129,8 @@ export function MapEditor({ token, flash, slug, reload }: { token: string; flash
     setLastNode(node); select('node:' + node)
   }
   const addAt = (p: Point) => {
-    if (mode === 'poi') addPoi(p)
+    if (mode === 'area') { if (drawing.length < 60) setDrawing(v => [...v, p]); else flash('err', 'Höchstens 60 Eckpunkte pro Fläche') }
+    else if (mode === 'poi') addPoi(p)
     else if (mode === 'boundary') { changePlan(v => ({ ...v, boundary: [...v.boundary, p] })); select('boundary:' + plan.boundary.length) }
     else if (mode === 'wall') {
       const idx = activeWall ?? plan.barriers.length
@@ -113,26 +151,42 @@ export function MapEditor({ token, flash, slug, reload }: { token: string; flash
   const pan = (x: number, y: number) => setViewport(v => ({ ...v, x: Math.max(0, Math.min(MAP_W - v.width, v.x + x * v.width / 3)), y: Math.max(0, Math.min(MAP_H - v.height, v.y + y * v.height / 3)) }))
   const undo = (redo = false) => { drag.current = null; const next = redo ? history.future[0] : history.past.at(-1); if (!next) return; setGeoInput(geoValues(next.plan.geo)); setCoordinateInput(''); setHistory(h => redo ? { past: [...h.past, h.present], present: next, future: h.future.slice(1) } : { past: h.past.slice(0, -1), present: next, future: [h.present, ...h.future] }); select(null); setLastNode(null); setActiveWall(null) }
   const save = async () => { setBusy(true); try { parseMapPlan(plan); await admin.saveMap(slug, { siteMap: data.siteMap === FESTIVAL.siteMap ? undefined : data.siteMap, mapPlan: plan, stages: Object.entries(data.stages).map(([id, p]) => ({ id, ...p })), pois: data.pois.map(({ confirmedMin: _c, ...p }) => ({ ...p, name: p.name.trim(), detail: p.detail.trim() })) }); form.saved(); await reload(); flash('ok', 'Karte gespeichert') } catch (e) { flash('err', errText(e)) } finally { setBusy(false) } }
-  const applyGeo = () => { try { const geo = { lat: Number(geoInput.lat), lng: Number(geoInput.lng), widthMeters: Number(geoInput.width) }; if (!geoInput.lat.trim() || !geoInput.lng.trim()) throw new Error('Breiten- und Längengrad fehlen'); parseMapPlan({ ...plan, geo }); changePlan(p => ({ ...p, geo })); setGeoInput(geoValues(geo)); setCoordinateInput(''); tiles.enable(true) } catch (e) { flash('err', errText(e)) } }
+  const applyGeo = () => { try { const geo = { lat: Number(geoInput.lat), lng: Number(geoInput.lng), widthMeters: Number(geoInput.width) }; if (!geoInput.lat.trim() || !geoInput.lng.trim()) throw new Error('Breiten- und Längengrad fehlen'); parseMapPlan({ ...plan, geo }); changePlan(p => ({ ...p, geo })); setGeoInput(geoValues(geo)); setCoordinateInput(''); setReference('none'); setReferenceFailed(false); tiles.enable(true) } catch (e) { flash('err', errText(e)) } }
   return <div className="map-workbench">
     <section className="card map-workbench-header">
       <div className="row" style={{ gap: 12, flexWrap: 'wrap' }}><div className="grow"><h2 className="admin-h">Geländekarte · {FESTIVAL.name}</h2><p className="small muted">Standort festlegen, Gelände umranden, begehbare Wege verbinden und Orte anschließen.</p></div><span className={`tag ${plan.verified ? 'ok' : ''}`}>{plan.verified ? 'Wege freigegeben' : 'Wege im Entwurf'}</span></div>
-      <div className="map-editor-toolbar" role="group" aria-label="Kartenwerkzeuge">{([['select', 'Auswählen / Verschieben'], ['poi', 'Ort setzen'], ['boundary', 'Gelände umranden'], ['wall', 'Wand / Sperre zeichnen'], ['way', 'Wegpunkte verbinden']] as const).map(([id, label]) => <button key={id} className={`btn sm ${mode === id ? 'primary' : 'secondary'}`} aria-pressed={mode === id} onClick={() => changeMode(id)}>{label}</button>)}</div>
+      <div className="map-editor-toolbar" role="group" aria-label="Kartenwerkzeuge">{([['select', 'Auswählen / Verschieben'], ['area', 'Fläche zeichnen'], ['poi', 'Ort setzen'], ['boundary', 'Gelände umranden'], ['wall', 'Wand / Sperre zeichnen'], ['way', 'Wegpunkte verbinden']] as const).map(([id, label]) => <button key={id} className={`btn sm ${mode === id ? 'primary' : 'secondary'}`} aria-pressed={mode === id} onClick={() => changeMode(id)}>{label}</button>)}</div>
       <div className="row" style={{ gap: 8, flexWrap: 'wrap', marginTop: 10 }}><button className="btn ghost sm" disabled={!history.past.length} onClick={() => undo()}><Undo2 size={16} /> Rückgängig</button><button className="btn ghost sm" disabled={!history.future.length} onClick={() => undo(true)}><Redo2 size={16} /> Wiederholen</button>{(mode === 'way' || mode === 'wall') && <button className="btn secondary sm" onClick={() => { setLastNode(null); setActiveWall(null) }}>Neue Linie beginnen</button>}<span className="small muted">{mode === 'way' ? 'Punkte nacheinander anklicken. Vorhandene Wegpunkte schließen eine Verbindung.' : mode === 'boundary' ? 'Eckpunkte nacheinander setzen. Der letzte verbindet sich mit dem ersten.' : mode === 'wall' ? 'Wände und Sperren als Linien einzeichnen; offene Wege dürfen sie nicht berühren.' : mode === 'poi' ? 'Auf die Karte klicken, um einen Stand oder Servicepunkt zu setzen.' : 'Punkte auswählen und ziehen. Pfeiltasten verschieben, Umschalt vergrößert den Schritt.'}</span></div>
+    </section>
+    <section className="card map-design-tools"><div className="row" style={{ gap: 12, flexWrap: 'wrap' }}><label className="admin-field"><span>Neue Fläche</span><select aria-label="Neue Fläche" className="field" value={areaKind} onChange={e => setAreaKind(e.target.value as MapArea['kind'])}>{AREA_KINDS.map(k => <option value={k} key={k}>{AREA_LABEL[k]}</option>)}</select></label><button className="btn secondary sm" onClick={() => { const x = viewport.x + viewport.width / 2, y = viewport.y + viewport.height / 2; createArea([{ x: x - 60, y: y - 40 }, { x: x + 60, y: y - 40 }, { x: x + 60, y: y + 40 }, { x: x - 60, y: y + 40 }]) }}>Rechteck setzen</button><button className="btn secondary sm" onClick={() => setPreviewOpen(true)}>3D-Vorschau</button></div>
+      {(mode === 'area' || drawing.length > 0) && <div className="map-editor-toolbar" style={{ marginTop: 10 }}><span className="small">{drawing.length} Eckpunkte · zum Zeichnen auf die Karte klicken</span><button className="btn primary sm" disabled={drawing.length < 3} onClick={() => createArea(drawing)}>Fläche abschließen</button><button className="btn ghost sm" disabled={!drawing.length} onClick={() => setDrawing(v => v.slice(0, -1))}>Letzten Eckpunkt entfernen</button><button className="btn ghost sm" disabled={!drawing.length} onClick={() => setDrawing([])}>Zeichnung verwerfen</button></div>}
     </section>
     <div className="map-workbench-grid">
       <section className="card map-editor-surface">
         <div className="row" style={{ gap: 8, flexWrap: 'wrap', marginBottom: 10 }}>
-          <button className="btn secondary sm" disabled={!plan.geo} onClick={() => tiles.enable(!tiles.enabled)}>{tiles.enabled ? 'Kartenunterlage ausblenden' : 'OpenStreetMap laden'}</button>
-          <button className="btn ghost sm" onClick={() => fileRef.current?.click()}><ImageUp size={16} /> {data.siteMap ? 'Plan ersetzen' : 'Geländeplan hochladen'}</button>
+          <button className="btn secondary sm" disabled={!plan.geo} onClick={() => { setReference('none'); tiles.enable(!tiles.enabled) }}>{tiles.enabled ? 'Kartenunterlage ausblenden' : 'OpenStreetMap laden'}</button>
+          <button className="btn secondary sm" disabled={!plan.geo || !withinCzechCoverage(plan.geo)} onClick={() => { tiles.enable(false); setReferenceFailed(false); setReference(reference === 'cuzk' ? 'none' : 'cuzk') }}>{reference === 'cuzk' ? 'Luftbild ausblenden' : 'Luftbild ČR laden'}</button>
+          <button className="btn ghost sm" onClick={() => referenceFile.current?.click()}>Zeichenhilfe hochladen</button>
+          <input ref={referenceFile} hidden type="file" accept="image/png,image/jpeg,image/webp" onChange={async e => { const file = e.target.files?.[0]; e.target.value = ''; if (!file) return; try { const image = await readSiteMap(file); setReferenceImage(image); setReference('image'); setReferenceFailed(false); tiles.enable(false) } catch (error) { flash('err', errText(error)) } }} />
+          {satelliteUrl ? <a className="btn secondary sm" href={satelliteUrl} target="_blank" rel="noopener noreferrer" aria-label="Satellit bei Google Maps (neuer Tab)"><ExternalLink size={16} /> Satellit bei Google Maps</a> : <button className="btn secondary sm" disabled title="Zuerst die Festivalposition übernehmen"><ExternalLink size={16} /> Satellit bei Google Maps</button>}
+          <button className="btn ghost sm" onClick={() => fileRef.current?.click()}><ImageUp size={16} /> {data.siteMap ? 'Bildplan ersetzen' : 'Bildplan veröffentlichen'}</button>
           {data.siteMap && <button className="btn ghost sm" onClick={() => update(d => ({ ...d, siteMap: null }))}><X size={16} /> Plan entfernen</button>}
           <input ref={fileRef} type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={async e => { const file = e.target.files?.[0]; e.target.value = ''; if (!file) return; setBusy(true); try { const image = await readSiteMap(file); update(d => ({ ...d, siteMap: image })); tiles.enable(false) } catch (error) { flash('err', errText(error)) } finally { setBusy(false) } }} />
         </div>
+        <p className="tiny muted">{plan.geo ? 'Google Maps öffnet den gewählten Ausschnitt als Satellitenbild in einem neuen Tab. Eigene Wege und Markierungen bleiben hier im Editor. Bilder können älter sein als der aktuelle Geländeaufbau.' : 'Für Karte und Satellitenansicht zuerst die Festivalposition übernehmen.'}</p>
+        <div className="map-editor-toolbar"><label className="row small"><input type="checkbox" checked={showAreas} onChange={e => setShowAreas(e.target.checked)} /> Flächen anzeigen</label><label className="row small"><input type="checkbox" checked={showLabels} onChange={e => setShowLabels(e.target.checked)} /> Beschriftungen anzeigen</label></div>
+        {reference !== 'none' && <div className="reference-controls"><label className="admin-field"><span>Deckkraft der Zeichenhilfe · {Math.round(referenceOpacity * 100)} %</span><input type="range" min="0" max="1" step=".05" value={referenceOpacity} onChange={e => setReferenceOpacity(Number(e.target.value))} /></label><button className="btn ghost sm" onClick={() => setReference('none')}>Zeichenhilfe ausblenden</button><p className="tiny muted">Nur im Editor sichtbar. Eigene Bildvorlagen bleiben lokal bis zum Verlassen der Karte; nordorientierten Ausschnitt passend zum Maßstab verwenden. ČR-Luftbilder decken nur Tschechien ab und zeigen keine aktuellen Festivalaufbauten.</p></div>}
         <svg ref={svg} className="map-editor-canvas" viewBox={`${viewport.x} ${viewport.y} ${viewport.width} ${viewport.height}`} aria-label="Karte bearbeiten"
           onPointerDown={() => { startedOnPin.current = false }}
           onPointerMove={e => { if (!(e.buttons & 1)) { drag.current = null; return } const current = drag.current; if (!current) return; const point = toMap(e); if (point.x === current.last.x && point.y === current.last.y) return; const first = !current.moved; current.moved = true; current.last = point; move(current.id, point, first) }} onPointerUp={() => { drag.current = null }} onPointerCancel={() => { drag.current = null }}
           onClick={e => { if (!startedOnPin.current && (e.target === e.currentTarget || (e.target as Element).closest('[data-ground]'))) addAt(toMap(e)) }}>
-          <g data-ground><Ground satellite={false} siteMap={tiles.enabled ? null : data.siteMap} plain={!!plan.geo || plan.boundary.length > 0} />{tiles.enabled && plan.geo && <MapTiles geo={plan.geo} viewport={viewport} scale={800 / viewport.width} onError={tiles.fail} />}</g>
+          <g data-ground><Ground satellite={false} siteMap={tiles.enabled || reference !== 'none' ? null : data.siteMap} plain={!!plan.geo || plan.boundary.length > 0} background={plan.design?.background} />{tiles.enabled && plan.geo && <MapTiles geo={plan.geo} viewport={viewport} scale={800 / viewport.width} onError={tiles.fail} />}
+          {reference === 'cuzk' && plan.geo && <image data-testid="reference-image" key={orthophotoUrl(plan.geo, viewport)} href={orthophotoUrl(plan.geo, viewport)} x={viewport.x} y={viewport.y} width={viewport.width} height={viewport.height} opacity={referenceOpacity} onError={() => setReferenceFailed(true)} />}
+          {reference === 'image' && referenceImage && <image data-testid="reference-image" href={referenceImage} width={MAP_W} height={MAP_H} opacity={referenceOpacity} preserveAspectRatio="xMidYMid meet" />}
+          </g>
+          {showAreas && <DesignAreas plan={plan} labels={showLabels} onSelect={mode === 'select' ? id => { startedOnPin.current = true; select('area:' + id) } : undefined} />}
+          {selectedArea && mode === 'select' && <g><polygon points={pointList(selectedArea.points)} fill="none" stroke="#fff" strokeWidth="3" strokeDasharray="6 4" pointerEvents="none" />{selectedArea.points.map((p, i) => <g key={i} transform={`translate(${p.x} ${p.y})`} className="ed-pin" {...pinProps(`vertex:${selectedArea.id}:${i}`, `Flächenecke ${i + 1}`)}><circle r="9" fill="#fff" stroke="#111827" strokeWidth="3" /></g>)}<g transform={`translate(${selectedArea.label.x} ${selectedArea.label.y})`} className="ed-pin" {...pinProps(selected?.startsWith('label:') ? 'label:' + selectedArea.id : 'area:' + selectedArea.id, selected?.startsWith('label:') ? 'Beschriftung' : 'Ganze Fläche')}><circle r="15" fill="#111827" stroke="#fff" strokeWidth="2" /><path d="M-7 0H7M0-7V7" stroke="#fff" strokeWidth="2" /></g></g>}
+          {drawing.length > 0 && <g pointerEvents="none"><polyline points={pointList(drawing)} stroke="#facc15" strokeWidth="3" fill="rgba(250,204,21,.12)" />{drawing.map((p, i) => <circle key={i} cx={p.x} cy={p.y} r="6" fill="#facc15" />)}</g>}
           <PlanGeometry plan={plan} />
           {plan.access.map(access => { const p = points.find(p => p.id === access.poi), n = plan.nodes.find(n => n.id === access.node); return p && n ? <line key={access.poi} x1={p.x} y1={p.y} x2={n.x} y2={n.y} stroke="#facc15" strokeWidth="3" strokeDasharray="5 5" pointerEvents="none" /> : null })}
           {preview && <polyline data-testid="route-preview" points={pointList(preview.points)} fill="none" stroke="#fff" strokeWidth="8" pointerEvents="none" />}
@@ -142,10 +196,16 @@ export function MapEditor({ token, flash, slug, reload }: { token: string; flash
           {mode === 'wall' && plan.barriers.flatMap((wall, w) => wall.map((p, i) => <g key={`${w}:${i}`} transform={`translate(${p.x} ${p.y})`} className="ed-pin" {...pinProps(`wall:${w}:${i}`, `Wand ${w + 1}, Punkt ${i + 1}`)}><rect x={-7} y={-7} width={14} height={14} fill="#fb7185" /></g>))}
         </svg>
         {tiles.enabled && <MapAttribution failed={tiles.failed} />}
+        {reference === 'cuzk' && <div className="map-attribution">© <a href="https://geoportal.cuzk.gov.cz/Default.aspx?mode=TextMeta&metadataID=CZ-CUZK-ORTOFOTO-R&side=ortofoto" target="_blank" rel="noreferrer">ČÚZK · Ortofoto ČR</a> · <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noreferrer">CC BY 4.0</a></div>}
+        {referenceFailed && reference === 'cuzk' && <p role="status">Luftbild nicht erreichbar. Deine Flächen und Wege bleiben erhalten.</p>}
+        <DesignCredit plan={plan} />
         <div className="map-editor-toolbar" style={{ marginTop: 10 }}><button className="btn secondary sm" aria-label="Karte vergrößern" onClick={() => zoom(.7)}><Plus size={16} /></button><button className="btn secondary sm" aria-label="Karte verkleinern" onClick={() => zoom(1.4)}><Minus size={16} /></button>{([[-1, 0, 'Nach links'], [1, 0, 'Nach rechts'], [0, -1, 'Nach oben'], [0, 1, 'Nach unten']] as const).map(([x, y, label]) => <button key={label} className="btn ghost sm" onClick={() => pan(x, y)}>{label}</button>)}<button className="btn ghost sm" onClick={() => setViewport(FULL_MAP)}>Ganzes Gelände</button></div>
         <p className="tiny muted">Lila: Gelände · Rot: Wände/Sperren · Türkis: Wege · Gelb gestrichelt: Zugang zum Ort. Kartenunterlagen werden nur online geladen. Eingezeichnete Geometrie bleibt im Festivaldokument.</p>
       </section>
       <aside className="stack" style={{ gap: 14 }}>
+        <section className="card"><h3 className="admin-h">Gestaltung und Ebenen</h3><label className="admin-field"><span>Hintergrundfarbe</span><input className="field" type="color" value={design.background} onChange={e => changePlan(p => ({ ...p, design: { ...(p.design ?? emptyDesign()), background: e.target.value } }), false)} /></label><div className="map-area-list">{[...design.areas].reverse().map(a => <button key={a.id} className="list-item" aria-pressed={selectedArea?.id === a.id} onClick={() => { select('area:' + a.id); setMode('select') }}><span className="area-swatch" style={{ background: a.color }} /><span className="grow">{a.name || 'Unbenannte Fläche'}</span><span className="tiny muted">{a.blocked ? 'Gesperrt' : AREA_LABEL[a.kind]}</span></button>)}</div><p className="tiny muted">Obere Einträge liegen vorn. Zeichenhilfen und Luftbilder werden nicht in die gestaltete Besucherkarte übernommen.</p></section>
+        {selectedArea && <AreaInspector area={selectedArea} patch={patchArea} index={design.areas.indexOf(selectedArea)} count={design.areas.length} selectLabel={() => select('label:' + selectedArea.id)} remove={() => { changePlan(p => ({ ...p, design: { ...design, areas: design.areas.filter(a => a.id !== selectedArea.id) } })); select(null) }} duplicate={() => { if (design.areas.length >= 60) return flash('err', 'Höchstens 60 Flächen pro Karte'); const id = nextId('area', design.areas.map(a => a.id)); changePlan(p => ({ ...p, design: { ...design, areas: [...design.areas, { ...structuredClone(selectedArea), id, name: (selectedArea.name + ' Kopie').slice(0, 60) }] } })); select('area:' + id) }} reorder={delta => { const areas = [...design.areas], i = areas.indexOf(selectedArea); [areas[i], areas[i + delta]] = [areas[i + delta], areas[i]]; changePlan(p => ({ ...p, design: { ...design, areas } }), false) }} />}
+
         <section className="card"><h3 className="admin-h">Festivalposition</h3><p className="small muted">Koordinaten des Geländemittelpunkts festlegen. Der Kartenausschnitt bestimmt den Maßstab. Bestehende Punkte danach auf der echten Karte prüfen.</p>
           <label className="admin-field"><span>Koordinaten oder Kartenlink</span><input className="field" value={coordinateInput} placeholder="50.1234, 14.5678" onChange={e => setCoordinateInput(e.target.value)} /></label>
           <button className="btn ghost sm" onClick={() => { const m = coordinateInput.match(/(?:@|map=\d+\/)?(-?\d+(?:\.\d+)?)\s*[,/]\s*(-?\d+(?:\.\d+)?)/); if (!m) return flash('err', 'Bitte Koordinaten oder einen vollständigen Link mit Koordinaten einfügen'); setGeoInput(g => ({ ...g, lat: m[1], lng: m[2] })); setCoordinateInput('') }}>Koordinaten auslesen</button>
@@ -160,6 +220,7 @@ export function MapEditor({ token, flash, slug, reload }: { token: string; flash
             {selectedPoi.cat !== 'stage' && <button className="btn ghost sm" onClick={() => { update(d => ({ ...d, pois: d.pois.filter(p => p.id !== selectedPoi.id), plan: { ...d.plan, access: d.plan.access.filter(a => a.poi !== selectedPoi.id), styles: Object.fromEntries(Object.entries(d.plan.styles).filter(([id]) => id !== selectedPoi.id)) } })); select(null) }}><Trash2 size={16} /> Ort löschen</button>}
           </>}
           {selectedNode && <><p className="small muted">Verbindungen dieses Wegpunkts:</p>{plan.edges.map((edge, i) => [edge.from, edge.to].includes(selectedNode.id) ? <div className="map-edge-row" key={i}><span>{edge.from} ↔ {edge.to}</span><button className="btn ghost sm" aria-label={`${edge.from} nach ${edge.to}: ${edge.blocked ? 'Weg öffnen' : 'Weg sperren'}`} onClick={() => changePlan(p => ({ ...p, edges: p.edges.map((e, j) => i === j ? { ...e, blocked: !e.blocked } : e) }))}>{edge.blocked ? 'Öffnen' : 'Sperren'}</button><button className="btn ghost sm" aria-label={`${edge.from} nach ${edge.to}: Verbindung löschen`} onClick={() => changePlan(p => ({ ...p, edges: p.edges.filter((_, j) => i !== j) }))}><Trash2 size={14} /></button></div> : null)}<button className="btn ghost sm" onClick={() => { changePlan(p => ({ ...p, nodes: p.nodes.filter(n => n.id !== selectedNode.id), edges: p.edges.filter(e => e.from !== selectedNode.id && e.to !== selectedNode.id), access: p.access.filter(a => a.node !== selectedNode.id) })); select(null); setLastNode(null) }}>Wegpunkt löschen</button></>}
+          {selected?.startsWith('vertex:') && selectedArea && <div className="map-editor-toolbar"><button className="btn ghost sm" disabled={selectedArea.points.length <= 3} onClick={() => { const i = Number(selected.split(':')[2]); patchArea({ points: selectedArea.points.filter((_, n) => n !== i) }); select('area:' + selectedArea.id) }}>Flächenecke entfernen</button><button className="btn secondary sm" disabled={selectedArea.points.length >= 60} onClick={() => { const i = Number(selected.split(':')[2]), a = selectedArea.points[i], b = selectedArea.points[(i + 1) % selectedArea.points.length], points = [...selectedArea.points]; points.splice(i + 1, 0, { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }); patchArea({ points }); select(`vertex:${selectedArea.id}:${i + 1}`) }}>Ecke danach einfügen</button></div>}
           {selected?.startsWith('boundary:') && <button className="btn ghost sm" onClick={() => { changePlan(p => ({ ...p, boundary: p.boundary.filter((_, i) => i !== Number(selected.slice(9))) })); select(null) }}>Geländeecke entfernen</button>}
           {selected?.startsWith('wall:') && <button className="btn ghost sm" onClick={() => { const index = Number(selected.split(':')[1]); changePlan(p => ({ ...p, barriers: p.barriers.filter((_, i) => i !== index) })); select(null); setActiveWall(null) }}>Wand / Sperre entfernen</button>}
           {!selected && <p className="small muted">Ort, Ecke oder Wegpunkt auf der Karte auswählen. Name und Farbe der Bühnen stehen zusätzlich unter „Bühnen“.</p>}
@@ -174,7 +235,8 @@ export function MapEditor({ token, flash, slug, reload }: { token: string; flash
       <label className="row small" style={{ gap: 10, margin: '14px 0' }}><input type="checkbox" checked={plan.verified} disabled={issues.length > 0 && !plan.verified} onChange={e => changePlan(p => ({ ...p, verified: e.target.checked }), false)} /> Gelände, Zugänge und offene Wege vor Ort oder anhand eines freigegebenen Plans geprüft.</label>
       <p className="small muted">Die Kartenunterlage kennt nicht alle Zäune, Hallenwände oder temporären Sperren. Prüfe jede eingezeichnete Verbindung. Änderungen am Gelände oder den Wegen setzen die Freigabe zurück.</p>
       {geoPending && <p role="status" className="small">Die geänderten Koordinaten zuerst mit „Standort übernehmen“ anwenden.</p>}
-      <button className="btn primary" disabled={!dirty || busy || geoPending || !!coordinateInput || data.pois.some(p => !p.name.trim()) || (plan.verified && !!issues.length)} onClick={save}>{busy ? 'Speichere …' : dirty ? 'Karte speichern' : 'Gespeichert'}</button>
+      <button className="btn primary" disabled={!dirty || busy || drawing.length > 0 || design.areas.some(a => !a.name.trim() || polygonInvalid(a.points)) || geoPending || !!coordinateInput || data.pois.some(p => !p.name.trim()) || (plan.verified && !!issues.length)} onClick={save}>{busy ? 'Speichere …' : dirty ? 'Karte speichern' : 'Gespeichert'}</button>
     </section>
+    {previewOpen && <DesignPreview plan={plan} pois={points} onClose={() => setPreviewOpen(false)} />}
   </div>
 }

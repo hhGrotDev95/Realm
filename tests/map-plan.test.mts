@@ -50,3 +50,23 @@ for (const lat of [-80, -45, 0, 50.1, 80]) {
 }
 assert.deepEqual(visibleTiles(plan.geo, { x: 1100, y: 0, width: 100, height: 100 }, 2), [])
 console.log('✓ Visible OSM tiles: geographic alignment, viewport coverage and off-canvas exclusion')
+
+// Editable vector areas remain optional for legacy plans; blocked areas are routing obstacles.
+const designPlan = structuredClone(plan)
+designPlan.design = { background: '#171b23', source: 'cuzk', areas: [{ id: 'hall', name: 'Hall', kind: 'building', points: [{ x: 400, y: 650 }, { x: 600, y: 650 }, { x: 600, y: 750 }, { x: 400, y: 750 }], color: '#334155', height: 12, blocked: true, label: { x: 500, y: 700 }, labelSize: 24, labelAngle: -30 }] }
+assert.deepEqual(parseMapPlan(designPlan), designPlan)
+assert.equal(walkingRoute(designPlan, pois, 'a', 'b'), null, 'route cannot cross a blocked building footprint')
+designPlan.design.areas[0].blocked = false
+assert.equal(walkingRoute(designPlan, pois, 'a', 'b')?.meters, 1800, 'decorative areas do not block paths')
+for (const patch of [{ height: Infinity }, { height: 61 }, { labelSize: 0 }, { color: 'url(javascript:bad)' }, { name: '' }, { points: [{ x: 1, y: 1 }, { x: 3, y: 3 }, { x: 1, y: 3 }, { x: 3, y: 1 }] }]) {
+  const invalid = structuredClone(designPlan); Object.assign(invalid.design!.areas[0], patch); assert.throws(() => parseMapPlan(invalid))
+}
+assert.equal(Object.hasOwn(parseMapPlan(plan), 'design'), false, 'old plans keep their shape')
+const { orthophotoUrl } = await import('../src/map/reference.ts')
+const orthophoto = new URL(orthophotoUrl(plan.geo!))
+assert.equal(orthophoto.hostname, 'ags.cuzk.gov.cz')
+assert.equal(orthophoto.searchParams.get('SRS'), 'EPSG:3857')
+const [west, south, east, north] = orthophoto.searchParams.get('BBOX')!.split(',').map(Number)
+assert.ok(west < east && south < north)
+assert.ok(Math.abs((north - south) / (east - west) - .94) < 1e-8, 'north-up image matches the map aspect ratio')
+console.log('✓ Vector design schema, building obstacles, legacy plans and orthophoto alignment')

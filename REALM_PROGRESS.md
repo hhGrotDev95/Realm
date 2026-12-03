@@ -1117,3 +1117,78 @@ separate nächste Schritte; Development-Build 7 belegt keinen TestFlight-Upload.
   Festivaldaten, native CORS-Origin und AASA prüfen. Keine echten Wege oder
   Festivalpositionen werden ohne verlässliche Daten eingetragen. Das finale
   Auslieferungsergebnis wird im PR und in der lokalen Übergabe protokolliert.
+
+## Satellitenansicht als externer Kartenlink (03.12.2026, Codex)
+
+- Wunsch: Satellitenoption im Adminpanel. Anbieterwahl nach Rückfrage noch offen;
+  Hannes fragt nach kostenloser Google-Nutzung. Zunächst externer offizieller
+  Maps-URL-Link mit Satellitenansicht, Mittelpunkt und Zoom des sichtbaren
+  Ausschnitts vorbereitet. Kein eingebetteter Google-Layer zugesagt.
+- Getrennte Arbeitskopie realm-admin, codex/realm-admin-satellite auf dem frisch
+  abgerufenen origin/main 198ec16. Offene PRs #62/#63 geprüft und unverändert.
+  Die vorherigen Adminpakete #64/#65 sind veröffentlicht: Main-CI 47075186738,
+  Staging 47076977179 und direkter Daten-/Quellvergleich erfolgreich.
+- Ohne Festivalposition deaktiviert; Google wird erst beim Klick in einem
+  getrennten Tab geöffnet. Formulardaten und Wegefreigabe bleiben erhalten.
+  Kein neuer Dienst, API-Key, Backend, Datenbankschema oder nativer Build.
+- Lokale Web-Typprüfung und Build bestanden; alle zwölf Admin-Browserfälle
+  einschließlich Standort, Zoom/Pan-Link, isoliertem Tab, unveränderter Freigabe,
+  fehlenden Schreibaufrufen und 320-px/axe haben ihre Assertions bestanden.
+  Der lokale Prozess hängt anschließend beim Aufräumen; kein vollständiger
+  erfolgreicher Prozessabschluss dieses Laufs behauptet. PR-CI ist separat offen. Owner-Build und alle 15 Owner-Tests bestanden.
+- Integrationsprüfung selbst durchgeführt, keine Subagenten in dieser
+  Seitenkonversation. Dateien: MapEditor.tsx, vorhandene Admin-Browserprüfung,
+  MAP_PLANNING.md, PROJECT_STATUS.json und diese Übergabe. Veröffentlichung als
+  separater Entwurfs-PR vorgesehen; kein Merge/Deploy dieses Folgepakets.
+- Anbieterfrage für direkte Satellitenunterlage bleibt offen. Google-Preise und
+  EEA-Bedingungen geprüft: kostenloser externer Link; Dynamic-Maps-Freikontingent
+  erfordert Abrechnung. Ableiten eigener Straßen-/Gebäudegeometrie aus Google-
+  Satellitenbildern ist nach 3.3.2(c) ausgeschlossen. Für Zeichenunterlage geeignete
+  Rechte und Datenquelle wählen. Keine Änderung der nativen Freigaben (3/17).
+
+## Geländeplan-Editor mit Luftbildhilfe und Flächengestaltung (03.12.2026, Codex)
+
+- Auftrag: aus Luftbildumrissen eigene farbige Festivalpläne wie in den gezeigten
+  Referenzen erstellen; Arbeitsunterlage muss in der Besucheransicht nicht
+  erscheinen. Die Screenshots dienen nur als Gestaltungsvorbild, nicht als
+  importierte Gelände-/Markendaten. Keine echten Festivalpositionen geändert.
+- Umsetzung auf codex/realm-map-design in der eigenen Arbeitskopie realm-admin,
+  Basis origin/main 198ec16. Vorbereiteter externer Satellitenlink aus dem lokalen
+  Vorpaket erhalten. Keine Änderung der parallelen iPhone-Arbeitskopie.
+- Amtliches ČÚZK-Orthofoto für Tschechien als bewusst geladene, transparente
+  Zeichenhilfe; öffentliches WMS/EPSG:3857 geprüft (200/image/jpeg), CC BY 4.0
+  mit dauerhaftem Quellenhinweis bei abgeleiteter Geometrie. Eigene lokale
+  Bildvorlage möglich. Keine Anbieteranmeldung oder Abrechnung nötig.
+- Freie Polygone/Rechtecke, acht Flächentypen, Farben, Textposition/-winkel,
+  Höhen, Ebenenfolge, Duplizieren, Eckpunkte ändern/einfügen/entfernen, Undo/Redo.
+  Arbeitsunterlagen bleiben aus der Besucherkarte; der gesonderte vorhandene
+  öffentliche Bildplan ist weiterhin möglich. Drehbare schematische 2,5D-Vorschau
+  in Admin und Besucher-Webkarte, keine Terrainvermessung oder Photogrammetrie.
+- Gesperrte Flächen wirken auch auf Routen und Ortszugänge. API prüft Designschema
+  und Polygongeometrie; alte Editor-Schreibvorgänge erhalten neue Flächen und
+  entziehen die Freigabe. MapPlan v1 additiv, keine neue Migration.
+- Lokale Web-/Worker-Typprüfung, vollständige Unit-/Import-/Native-Mockkette und
+  Webbuild bestanden. 46 API-Assertions bestanden, separat alle 22 Migrationen
+  mit Altdatenerhalt bestanden. Ein früherer API-Lauf scheiterte einmal im
+  unveränderten Meldungstest; frische Wiederholung bestand alle Assertions.
+  13 Admin-Browserfälle einschließlich Gestaltung, Fehlererhalt, 320-px/axe und
+  externer Satellitenansicht bestanden. Zusätzlicher Polygon-Zeichenablauf,
+  Eckpunkte einfügen/entfernen und mobile 3D-Prüfung mit axe bestanden. Flache
+  Grundflächen werden in 3D vor erhöhten Objekten gezeichnet; visuell geprüft
+  und gegen Überdecken beim Drehen abgesichert. Besucher-Smoke-Tests bestanden.
+  API-, Smoke-, Admin- und Polygon-Läufe inzwischen mit Exit 0 beendet; der
+  verzögerte lokale Prozessnachlauf war kein dauerhafter Hänger. Installierter
+  Playwright-Chromium ist unvollständig (Framework fehlt), System-Chrome verwendet.
+  Staging-Webbuild und Karten-Typ-/Unitprüfung nach letzter Korrektur bestanden.
+- Vollständiger lokaler Live-Lauf und CI-Abschluss bei Vorbereitung des PR noch
+  offen. Ein vorheriger Live-Lauf fand einen durch die längere Werkzeugleiste
+  außerhalb des Viewports liegenden Testklick; explizites Scrollen des Testcanvas
+  ergänzt. Erneuter vollständiger Live-Lauf gestartet. Integrationsreview
+  durch den Hauptagenten, keine Subagenten/kein unabhängiger Review behauptet.
+  Dateien: MapEditor/AreaInspector, DesignLayers/reference/plan, MapScreen/Ground,
+  Styles und Übersetzungen; API, passende Unit-/API-/Admin-/Live-Tests sowie
+  Kartenanleitung, Statusübersicht und diese Übergabe.
+- Paket für separaten Entwurfs-PR fertiggestellt; noch kein Merge/Deploy oder neuer
+  nativer Build. Standorte und Wege brauchen bestätigte Betreiber-/Vor-Ort-Daten.
+  Freigaben unverändert 3/17. Nächster Schritt: letzte Browser-/CI-Prüfung, danach
+  bewusste Übernahme; anschließend eigenen Geländeplan einzeichnen und prüfen.

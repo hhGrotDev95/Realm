@@ -96,3 +96,76 @@ Fehlerspeicherung, offline Kartenunterlage, Tastaturpositionierung und 320-px/ax
 API-Tests prüfen Persistenz, atomare Zurückweisung, Mandantentrennung und alte
 Schreibwege. Die Migrationstests prüfen den Erhalt der Altdaten.
 Aktuelle Ergebnisse stehen in `REALM_PROGRESS.md` und im PR.
+
+## Gestaltete Flächen und räumliche Vorschau
+
+Das Folgepaket auf codex/realm-map-design erweitert den Editor um eigene
+Vektorflächen, getrennte Zeichenhilfen und eine räumliche Vorschau.
+
+1. Festivalposition und Maßstab übernehmen. Für Standorte in Tschechien lässt
+   **Luftbild ČR laden** amtliche ČÚZK-Orthofotos nach bewusster Aktivierung laden.
+   Für andere Standorte bleiben OpenStreetMap und **Zeichenhilfe hochladen**.
+2. Die Deckkraft der Zeichenhilfe einstellen. Die hochgeladene Zeichenhilfe ist
+   lokal und wird beim Verlassen des Editors verworfen; sie ist kein öffentlicher
+   Bildplan. **Bildplan veröffentlichen** bleibt die getrennte vorhandene Funktion.
+3. Unter **Neue Fläche** Bereich, Bühnenfläche, Gebäude, Camping, Gastronomie,
+   Grün-, Wasser- oder Sperrfläche wählen. **Fläche zeichnen** setzt Eckpunkte;
+   **Fläche abschließen** erzeugt das Polygon. **Rechteck setzen** ist der schnelle
+   Einstieg. Noch offene Zeichnungen verhindern Speichern und lösen den
+   vorhandenen Schutz vor versehentlichem Verlassen aus.
+4. Name, Farbe, Schriftgröße, Textwinkel und Höhe einstellen; Beschriftung oder
+   ganze Fläche verschieben. Eckpunkte lassen sich ziehen, numerisch bearbeiten,
+   per Pfeiltasten bewegen sowie einfügen/entfernen. Duplizieren, Löschen,
+   Rückgängig/Wiederholen und Ebenenreihenfolge sind enthalten. Flächen und
+   Beschriftungen können zum Nachzeichnen vorübergehend ausgeblendet werden.
+5. Gebäude, Wasser und Sperrflächen starten als gesperrte Flächen. Der Schalter
+   **Fläche für Wege sperren** bestimmt die tatsächliche Routing-Sperre. Offene
+   Segmente und Ortszugänge dürfen deren Umrisse weder kreuzen noch berühren.
+   Farbe und Höhe allein bestimmen keine Begehbarkeit.
+6. Die **3D-Vorschau** zeigt den gestalteten Plan ohne Arbeitsluftbild. Sie ist
+   eine dreh- und zoombare schematische Extrusion der Polygone (2,5D), keine
+   Photogrammetrie oder vermessene Geländetopografie. Höhen sind zur Lesbarkeit
+   überhöht; Labels und Punkte bleiben sichtbar. Die Besucher-Webkarte zeigt die
+   Flächen in 2D; unter **Ebenen → 3D-Vorschau** steht dieselbe Vorschau bereit.
+
+Der optionale design-Block im vorhandenen MapPlan v1 enthält höchstens 60 Flächen
+mit je 60 Punkten, Farben, Textposition/-winkel, Höhen 0–60 m, Sperrstatus,
+Hintergrundfarbe und Quellenkennzeichnung. Er wird mit dem Plan gespeichert;
+keine neue Datenbankmigration. Auch Entwürfe müssen kreuzungsfreie, gültige
+Flächen enthalten. Die API erhält den unbekannten Designblock bei Schreibzugriffen
+älterer Editoren und entzieht dabei deren Wegefreigabe. Alte native Builds zeigen
+weiterhin ihre bisherige Karte; neue Darstellung benötigt später ein App-Update.
+
+### Amtliche Luftbilder und Quellenangabe
+
+ČÚZK stellt Ortofoto ČR kostenfrei unter CC BY 4.0 bereit. Der Editor fordert einen
+sichtbaren Ausschnitt über WMS 1.1.1 in EPSG:3857 an; keine Verwechslung mit dem
+nationalen EPSG:5514-Kachelraster. Ein öffentlicher GetMap-Abruf bei Most wurde
+mit HTTP 200/image/jpeg geprüft. Kein Konto, API-Key, Abo oder kostenpflichtiger
+Dienst wurde eingerichtet. Die ungefähr geprüfte Länderbox dient nur der
+Bedienhilfe; sie garantiert nicht für jeden Ausschnitt verfügbare Bilddaten.
+
+Die Unterlage wird nur online und nach Aktivierung direkt von ags.cuzk.gov.cz
+bezogen. Der Dienst erhält IP/Browserdaten und den Kartenausschnitt. Keine
+Besucher-GPS-Daten, Hintergrunddownloads oder Service-Worker-Kachelpakete.
+Bei einem Fehler bleiben eigene Geometrien editierbar. Der Provider und CC BY 4.0
+sind sichtbar verlinkt; Geometrieänderungen bei aktiver ČÚZK-Unterlage markieren
+den gespeicherten Plan als daraus bearbeitet. Dieser Quellenhinweis bleibt auch
+in der bildlosen Besucher- und 3D-Ansicht erhalten. Eigene Bildvorlagen brauchen
+passende Nutzungsrechte und einen zum Maßstab passenden, nordorientierten Ausschnitt.
+
+Bilder können älter sein als der Festivalaufbau. Türen, Zäune, temporäre Sperren,
+Wege und freigegebene Ortszugänge müssen weiterhin vor Ort geprüft werden.
+Luftbilder werden nicht automatisch in vermessene Geometrie umgewandelt.
+
+**Satellit bei Google Maps** bleibt eine zusätzliche externe Ansicht mit Mittelpunkt
+und ungefähr passendem Zoom des Editor-Ausschnitts. Sie lädt vor dem Klick nichts
+von Google und überträgt keine eigenen Zeichnungen. Sie wird nicht als Quelle
+zum Ableiten eigener Straßen-/Gebäudeumrisse angeboten.
+
+Quellen, geprüft am 03.12.2026:
+- https://geoportal.cuzk.gov.cz/Default.aspx?lng=CZ&mode=TextMeta&metadataID=CZ-CUZK-ORTOFOTO-R&side=ortofoto
+- https://ags.cuzk.gov.cz/arcgis1/services/ORTOFOTO/MapServer/WMSServer?SERVICE=WMS&VERSION=1.1.1&REQUEST=GetCapabilities
+- https://creativecommons.org/licenses/by/4.0/
+- https://developers.google.com/maps/documentation/urls/get-started
+- https://cloud.google.com/terms/maps-platform/eea

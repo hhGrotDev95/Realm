@@ -11,7 +11,7 @@ await once(socket, 'listening')
 const port = socket.address().port
 await new Promise(resolve => socket.close(resolve))
 const WEB = `http://127.0.0.1:${port}`, API = 'https://realm-admin-fixture.test'
-const server = spawn('npx', ['vite', '--host', '127.0.0.1', '--port', String(port), '--strictPort'], { stdio: 'ignore', env: { ...process.env, VITE_API_URL: API } })
+const server = spawn(process.execPath, ['node_modules/vite/bin/vite.js', '--host', '127.0.0.1', '--port', String(port), '--strictPort'], { stdio: 'ignore', env: { ...process.env, VITE_API_URL: API } })
 const stop = () => { if (!server.killed) server.kill('SIGTERM') }
 process.on('exit', stop)
 for (let i = 0; ; i++) {
@@ -35,10 +35,17 @@ async function open(map = false) {
     faq: [{ id: 'one', question: 'Wo ist Wasser?', answer: 'Am Eingang.', category: 'Service', keywords: '', source: '', status: 'published', sort: 0, updatedAt: 1 }, { id: 'two', question: 'Wann ist Einlass?', answer: 'Ab 16 Uhr.', category: 'Service', keywords: '', source: '', status: 'published', sort: 1, updatedAt: 1 }], changes: [], announcements: [],
   }
   fixture.tileCalls = []; fixture.tileFail = false
+  fixture.satelliteCalls = []
+  await context.route('https://www.google.com/maps/**', route => {
+    fixture.satelliteCalls.push(route.request().url())
+    return route.fulfill({ contentType: 'text/html', body: '<!doctype html><title>Satellite fixture</title><p>Satellite fixture</p>' })
+  })
   await context.route('https://tile.openstreetmap.org/**', route => {
     fixture.tileCalls.push(route.request().url())
     return fixture.tileFail ? route.abort('failed') : route.fulfill({ contentType: 'image/png', body: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64') })
   })
+  fixture.orthophotoCalls = []; fixture.orthophotoFail = false
+  await context.route('https://ags.cuzk.gov.cz/**', route => { fixture.orthophotoCalls.push(route.request().url()); return fixture.orthophotoFail ? route.abort('failed') : route.fulfill({ contentType: 'image/png', body: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64') }) })
   if (map) {
     const bundle = fixture.bundles['realm-open-air']
     bundle.stages = []; bundle.acts = []; bundle.festival.siteMap = null; bundle.festival.mapPlan = null
@@ -243,6 +250,7 @@ try {
     await tab(page, 'Karte')
     assert.equal(fixture.tileCalls.length, 0)
     assert.equal(await page.getByRole('button', { name: 'OpenStreetMap laden', exact: true }).isDisabled(), true)
+    assert.equal(await page.getByRole('button', { name: 'Satellit bei Google Maps', exact: true }).isDisabled(), true)
     await page.getByLabel('Koordinaten oder Kartenlink').fill('https://www.google.com/maps/@50.1,14.4,16z')
     await page.getByRole('button', { name: 'Koordinaten auslesen' }).click()
     assert.equal(await page.getByLabel('Breitengrad', { exact: true }).inputValue(), '50.1')
@@ -250,6 +258,21 @@ try {
     await page.getByRole('link', { name: 'OpenStreetMap', exact: true }).waitFor()
     await page.waitForFunction(() => document.querySelectorAll('[data-testid="map-tiles"] image').length > 0)
     assert.ok(fixture.tileCalls.length > 0 && fixture.tileCalls.length < 50)
+    const satellite = page.getByRole('link', { name: 'Satellit bei Google Maps (neuer Tab)', exact: true })
+    const originalLink = new URL(await satellite.getAttribute('href'))
+    assert.equal(originalLink.origin, 'https://www.google.com')
+    assert.equal(originalLink.searchParams.get('basemap'), 'satellite')
+    assert.equal(originalLink.searchParams.get('map_action'), 'map')
+    const center = originalLink.searchParams.get('center').split(',').map(Number)
+    assert.ok(Math.abs(center[0] - 50.1) < 1e-8 && Math.abs(center[1] - 14.4) < 1e-8)
+    await page.getByRole('button', { name: 'Karte vergrößern', exact: true }).click()
+    await page.getByRole('button', { name: 'Nach rechts', exact: true }).click()
+    const movedLink = new URL(await satellite.getAttribute('href'))
+    assert.ok(Number(movedLink.searchParams.get('zoom')) > Number(originalLink.searchParams.get('zoom')))
+    assert.ok(Number(movedLink.searchParams.get('center').split(',')[1]) > center[1])
+    await page.getByRole('button', { name: 'Ganzes Gelände', exact: true }).click()
+    assert.equal(await satellite.getAttribute('href'), originalLink.href)
+    assert.equal(fixture.satelliteCalls.length, 0, 'No Google request before an explicit click')
     const at = async (x, y) => {
       const canvas = page.getByLabel('Karte bearbeiten', { exact: true }); await canvas.scrollIntoViewIfNeeded()
       const screen = await canvas.evaluate((svg, { x, y }) => { const p = new DOMPoint(x, y).matrixTransform(svg.getScreenCTM()); return { x: p.x, y: p.y } }, { x, y })
@@ -284,6 +307,18 @@ try {
     const stored = fixture.bundles['realm-open-air'].festival.mapPlan
     assert.equal(stored.verified, true); assert.equal(stored.nodes.length, 4); assert.equal(stored.boundary.length, 4)
     assert.equal(stored.styles.a.icon, 'coffee'); assert.equal(stored.barriers.length, 1)
+    const callsBefore = fixture.calls.filter(c => c.method !== 'GET').length
+    const popupPromise = page.waitForEvent('popup')
+    await satellite.click()
+    const popup = await popupPromise
+    await popup.waitForLoadState()
+    assert.equal(await popup.evaluate(() => window.opener), null)
+    assert.equal(new URL(popup.url()).searchParams.get('basemap'), 'satellite')
+    await popup.close()
+    assert.equal(fixture.satelliteCalls.length, 1)
+    assert.equal(fixture.calls.filter(c => c.method !== 'GET').length, callsBefore)
+    assert.equal(await hasUnloadWarning(page), false)
+    assert.equal(await reviewed.isChecked(), true)
     await tab(page, 'Übersicht'); await tab(page, 'Karte')
     assert.equal(await reviewed.isChecked(), true)
     await page.getByRole('button', { name: 'Wegpunkt w2 – mit Pfeiltasten verschieben', exact: true }).locator('circle').last().click()
@@ -334,6 +369,110 @@ try {
     await page.getByText('Karte gespeichert', { exact: true }).waitFor()
     assert.equal(fixture.bundles['realm-open-air'].pois[0].x, 130)
     assert.equal(fixture.bundles['realm-open-air'].festival.mapPlan.verified, false)
+  }, true)
+  await step('map design: orthophoto, vector areas, layers, 3D and saved visitor plan', async ({ page, fixture }) => {
+    await tab(page, 'Karte')
+    assert.equal(fixture.orthophotoCalls.length, 0)
+    await page.getByLabel('Breitengrad', { exact: true }).fill('50.55'); await page.getByLabel('Längengrad', { exact: true }).fill('13.65')
+    await page.getByRole('button', { name: 'Standort übernehmen' }).click()
+    await page.getByRole('button', { name: 'Luftbild ČR laden', exact: true }).click()
+    await page.waitForFunction(() => document.querySelector('[data-testid="reference-image"]'))
+    await page.getByRole('link', { name: 'ČÚZK · Ortofoto ČR', exact: true }).waitFor()
+    assert.ok(fixture.orthophotoCalls.length > 0)
+    await page.getByRole('button', { name: 'Fläche zeichnen', exact: true }).click()
+    await page.getByLabel('Karte bearbeiten', { exact: true }).scrollIntoViewIfNeeded()
+    const canvas = await page.getByLabel('Karte bearbeiten', { exact: true }).boundingBox()
+    await page.mouse.click(canvas.x + canvas.width * .3, canvas.y + canvas.height * .3)
+    await page.mouse.click(canvas.x + canvas.width * .5, canvas.y + canvas.height * .3)
+    assert.equal(await page.getByRole('button', { name: 'Karte speichern', exact: true }).isDisabled(), true, 'unfinished shape cannot be lost on save')
+    await page.mouse.click(canvas.x + canvas.width * .4, canvas.y + canvas.height * .5)
+    await page.getByRole('button', { name: 'Fläche abschließen', exact: true }).click()
+    assert.equal(await page.getByRole('button', { name: /^Flächenecke \d/ }).count(), 3)
+    await page.getByRole('button', { name: 'Fläche löschen', exact: true }).click()
+    await page.getByLabel('Neue Fläche', { exact: true }).selectOption('building')
+    await page.getByRole('button', { name: 'Rechteck setzen', exact: true }).click()
+    await page.getByLabel('Flächenname', { exact: true }).fill('Testhalle')
+    await page.getByLabel('Flächenfarbe', { exact: true }).fill('#ff4757')
+    await page.getByLabel('Höhe (m)', { exact: true }).fill('12')
+    assert.equal(await page.getByLabel('Fläche für Wege sperren', { exact: true }).isChecked(), true)
+    await page.getByLabel('Textwinkel (°)', { exact: true }).fill('-25')
+    await page.getByRole('button', { name: 'Flächenecke 1 – mit Pfeiltasten verschieben', exact: true }).press('ArrowLeft')
+    await page.getByRole('button', { name: 'Ecke danach einfügen', exact: true }).click()
+    assert.equal(await page.getByRole('button', { name: /^Flächenecke \d/ }).count(), 5)
+    await page.getByRole('button', { name: 'Flächenecke entfernen', exact: true }).click()
+    assert.equal(await page.getByRole('button', { name: /^Flächenecke \d/ }).count(), 4)
+    await page.getByRole('button', { name: 'Fläche duplizieren', exact: true }).click()
+    await page.getByLabel('Flächenname', { exact: true }).fill('Camping Test')
+    await page.getByLabel('Höhe (m)', { exact: true }).fill('0')
+    await page.getByLabel('Fläche für Wege sperren', { exact: true }).uncheck()
+    await page.getByLabel('Flächenfarbe', { exact: true }).fill('#84cc16')
+    await page.getByRole('button', { name: 'Ganze Fläche – mit Pfeiltasten verschieben', exact: true }).press('Shift+ArrowDown')
+    await page.getByRole('button', { name: 'Eine Ebene zurück', exact: true }).click()
+    const layerOrder = await page.locator('.map-area-list .grow').allTextContents()
+    assert.deepEqual(layerOrder, ['Testhalle', 'Camping Test'])
+    await page.getByRole('button', { name: 'Fläche löschen', exact: true }).click()
+    await page.getByRole('button', { name: 'Rückgängig', exact: true }).click()
+    assert.equal(await page.locator('.map-area-list .list-item').count(), 2)
+    await page.getByLabel('Flächen anzeigen', { exact: true }).uncheck()
+    assert.equal(await page.getByTestId('design-areas').count(), 0)
+    await page.getByLabel('Flächen anzeigen', { exact: true }).check()
+    await page.getByRole('button', { name: '3D-Vorschau', exact: true }).click()
+    const dialog = page.getByRole('dialog', { name: '3D-Vorschau', exact: true })
+    await dialog.waitFor()
+    assert.equal(await dialog.getByTestId('reference-image').count(), 0)
+    assert.deepEqual(await dialog.locator('[data-area-height]').evaluateAll(nodes => nodes.map(n => Number(n.getAttribute('data-area-height')))), [0, 12], 'flat ground stays below buildings')
+    await dialog.getByRole('slider', { name: 'Drehung', exact: true }).fill('40')
+    assert.deepEqual(await dialog.locator('[data-area-height]').evaluateAll(nodes => nodes.map(n => Number(n.getAttribute('data-area-height')))), [0, 12], 'rotation does not cover buildings with ground')
+    await page.setViewportSize({ width: 320, height: 740 })
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1))
+    await page.addScriptTag({ path: 'node_modules/axe-core/axe.min.js' })
+    assert.deepEqual(await page.evaluate(async () => (await axe.run()).violations.filter(v => ['serious', 'critical'].includes(v.impact)).map(v => v.id)), [])
+    await page.setViewportSize({ width: 1200, height: 900 })
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/admin-design-3d.png` })
+    await page.keyboard.press('Escape')
+    assert.equal(await page.getByRole('dialog').count(), 0)
+    fixture.mode = 'failed'
+    await page.getByRole('button', { name: 'Karte speichern', exact: true }).click()
+    await page.getByText('Speichern fehlgeschlagen', { exact: true }).waitFor()
+    assert.equal(await page.locator('.map-area-list .list-item').count(), 2)
+    fixture.mode = 'ok'
+    await page.getByRole('button', { name: 'Karte speichern', exact: true }).click()
+    await page.getByText('Karte gespeichert', { exact: true }).waitFor()
+    const stored = fixture.bundles['realm-open-air'].festival.mapPlan
+    assert.equal(stored.design.source, 'cuzk'); assert.equal(stored.design.areas.length, 2)
+    assert.equal(JSON.stringify(stored).includes('WMSServer'), false, 'working imagery is not stored in the plan')
+    await tab(page, 'Übersicht'); await tab(page, 'Karte')
+    assert.equal(await page.locator('.map-area-list .list-item').count(), 2)
+    assert.equal(await page.getByTestId('reference-image').count(), 0, 'reference does not auto-load')
+    await page.setViewportSize({ width: 320, height: 740 })
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1))
+    await page.addScriptTag({ path: 'node_modules/axe-core/axe.min.js' })
+    assert.deepEqual(await page.evaluate(async () => (await axe.run()).violations.filter(v => ['serious', 'critical'].includes(v.impact)).map(v => v.id)), [])
+    await page.setViewportSize({ width: 1400, height: 1100 })
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/admin-design-editor.png`, fullPage: true })
+    if (process.env.DESIGN_DEMO) {
+      const area = (id, name, kind, color, height, points) => ({ id, name, kind, color, height, points: points.map(([x, y]) => ({ x, y })), blocked: ['building', 'water'].includes(kind), label: { x: points.reduce((n, p) => n + p[0], 0) / points.length, y: points.reduce((n, p) => n + p[1], 0) / points.length }, labelSize: kind === 'stage' ? 26 : 20, labelAngle: 0 })
+      fixture.bundles['realm-open-air'].festival.mapPlan.design.areas = [
+        area('site', 'FESTIVAL PARK', 'zone', '#293445', 0, [[90,250],[910,250],[950,800],[100,850]]),
+        area('lake', 'SEE', 'water', '#075985', 0, [[80,50],[800,50],[930,140],[760,220],[140,210]]),
+        area('camp', 'CAMPING', 'camping', '#84cc16', 0, [[100,280],[350,280],[350,470],[90,470]]),
+        area('chill', 'CHILL VILLAGE', 'green', '#166534', 0, [[100,500],[350,500],[350,780],[120,800]]),
+        area('mainstage', 'MAIN STAGE', 'stage', '#ff4757', 18, [[480,300],[710,300],[710,420],[480,420]]),
+        area('tent', 'BASS TENT', 'building', '#8b5cf6', 12, [[740,490],[920,490],[920,650],[740,650]]),
+        area('foodzone', 'FOOD COURT', 'food', '#f97316', 4, [[470,650],[670,650],[670,760],[470,760]]),
+      ]
+      fixture.bundles['realm-open-air'].festival.mapPlan.boundary = [{ x: 80, y: 240 }, { x: 920, y: 240 }, { x: 970, y: 830 }, { x: 80, y: 870 }]
+      await page.reload(); await page.getByRole('heading', { name: 'Übersicht · Realm Test Nord' }).waitFor(); await tab(page, 'Karte')
+      await page.getByRole('button', { name: '3D-Vorschau', exact: true }).click()
+      await page.getByRole('dialog').getByRole('slider', { name: 'Zoom', exact: true }).fill('1.2')
+      if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/admin-design-demo.png` })
+      await page.keyboard.press('Escape')
+    }
+    fixture.orthophotoFail = true
+    await page.getByRole('button', { name: 'Karte vergrößern', exact: true }).click()
+    await page.getByRole('button', { name: 'Luftbild ČR laden', exact: true }).click()
+    await page.getByText('Luftbild nicht erreichbar. Deine Flächen und Wege bleiben erhalten.', { exact: true }).waitFor()
+    assert.equal(await page.locator('.map-area-list .list-item').count(), process.env.DESIGN_DEMO ? 7 : 2)
   }, true)
   assert.deepEqual(errors, [], 'Browser errors')
   assert.deepEqual(unknown, [], 'Unmocked API calls')
