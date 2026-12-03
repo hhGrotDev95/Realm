@@ -1152,6 +1152,140 @@ Am 03.12.2026 01:15:03 Europe/Berlin lieferten drei separate Apple-CDN-Abrufe an
   Festivalpositionen werden ohne verlässliche Daten eingetragen. Das finale
   Auslieferungsergebnis wird im PR und in der lokalen Übergabe protokolliert.
 
+## Satellitenansicht als externer Kartenlink (03.12.2026, Codex)
+
+- Wunsch: Satellitenoption im Adminpanel. Anbieterwahl nach Rückfrage noch offen;
+  Hannes fragt nach kostenloser Google-Nutzung. Zunächst externer offizieller
+  Maps-URL-Link mit Satellitenansicht, Mittelpunkt und Zoom des sichtbaren
+  Ausschnitts vorbereitet. Kein eingebetteter Google-Layer zugesagt.
+- Getrennte Arbeitskopie realm-admin, codex/realm-admin-satellite auf dem frisch
+  abgerufenen origin/main 198ec16. Offene PRs #62/#63 geprüft und unverändert.
+  Die vorherigen Adminpakete #64/#65 sind veröffentlicht: Main-CI 47075186738,
+  Staging 47076977179 und direkter Daten-/Quellvergleich erfolgreich.
+- Ohne Festivalposition deaktiviert; Google wird erst beim Klick in einem
+  getrennten Tab geöffnet. Formulardaten und Wegefreigabe bleiben erhalten.
+  Kein neuer Dienst, API-Key, Backend, Datenbankschema oder nativer Build.
+- Lokale Web-Typprüfung und Build bestanden; alle zwölf Admin-Browserfälle
+  einschließlich Standort, Zoom/Pan-Link, isoliertem Tab, unveränderter Freigabe,
+  fehlenden Schreibaufrufen und 320-px/axe haben ihre Assertions bestanden.
+  Der lokale Prozess hängt anschließend beim Aufräumen; kein vollständiger
+  erfolgreicher Prozessabschluss dieses Laufs behauptet. PR-CI ist separat offen. Owner-Build und alle 15 Owner-Tests bestanden.
+- Integrationsprüfung selbst durchgeführt, keine Subagenten in dieser
+  Seitenkonversation. Dateien: MapEditor.tsx, vorhandene Admin-Browserprüfung,
+  MAP_PLANNING.md, PROJECT_STATUS.json und diese Übergabe. Veröffentlichung als
+  separater Entwurfs-PR vorgesehen; kein Merge/Deploy dieses Folgepakets.
+- Anbieterfrage für direkte Satellitenunterlage bleibt offen. Google-Preise und
+  EEA-Bedingungen geprüft: kostenloser externer Link; Dynamic-Maps-Freikontingent
+  erfordert Abrechnung. Ableiten eigener Straßen-/Gebäudegeometrie aus Google-
+  Satellitenbildern ist nach 3.3.2(c) ausgeschlossen. Für Zeichenunterlage geeignete
+  Rechte und Datenquelle wählen. Keine Änderung der nativen Freigaben (3/17).
+
+## Geländeplan-Editor mit Luftbildhilfe und Flächengestaltung (03.12.2026, Codex)
+
+- Auftrag: aus Luftbildumrissen eigene farbige Festivalpläne wie in den gezeigten
+  Referenzen erstellen; Arbeitsunterlage muss in der Besucheransicht nicht
+  erscheinen. Die Screenshots dienen nur als Gestaltungsvorbild, nicht als
+  importierte Gelände-/Markendaten. Keine echten Festivalpositionen geändert.
+- Umsetzung auf codex/realm-map-design in der eigenen Arbeitskopie realm-admin,
+  Basis origin/main 198ec16. Vorbereiteter externer Satellitenlink aus dem lokalen
+  Vorpaket erhalten. Keine Änderung der parallelen iPhone-Arbeitskopie.
+- Amtliches ČÚZK-Orthofoto für Tschechien als bewusst geladene, transparente
+  Zeichenhilfe; öffentliches WMS/EPSG:3857 geprüft (200/image/jpeg), CC BY 4.0
+  mit dauerhaftem Quellenhinweis bei abgeleiteter Geometrie. Eigene lokale
+  Bildvorlage möglich. Keine Anbieteranmeldung oder Abrechnung nötig.
+- Freie Polygone/Rechtecke, acht Flächentypen, Farben, Textposition/-winkel,
+  Höhen, Ebenenfolge, Duplizieren, Eckpunkte ändern/einfügen/entfernen, Undo/Redo.
+  Arbeitsunterlagen bleiben aus der Besucherkarte; der gesonderte vorhandene
+  öffentliche Bildplan ist weiterhin möglich. Drehbare schematische 2,5D-Vorschau
+  in Admin und Besucher-Webkarte, keine Terrainvermessung oder Photogrammetrie.
+- Gesperrte Flächen wirken auch auf Routen und Ortszugänge. API prüft Designschema
+  und Polygongeometrie; alte Editor-Schreibvorgänge erhalten neue Flächen und
+  entziehen die Freigabe. MapPlan v1 additiv, keine neue Migration.
+- Lokale Web-/Worker-Typprüfung, vollständige Unit-/Import-/Native-Mockkette und
+  Webbuild bestanden. 46 API-Assertions bestanden, separat alle 22 Migrationen
+  mit Altdatenerhalt bestanden. Ein früherer API-Lauf scheiterte einmal im
+  unveränderten Meldungstest; frische Wiederholung bestand alle Assertions.
+  13 Admin-Browserfälle einschließlich Gestaltung, Fehlererhalt, 320-px/axe und
+  externer Satellitenansicht bestanden. Zusätzlicher Polygon-Zeichenablauf,
+  Eckpunkte einfügen/entfernen und mobile 3D-Prüfung mit axe bestanden. Flache
+  Grundflächen werden in 3D vor erhöhten Objekten gezeichnet; visuell geprüft
+  und gegen Überdecken beim Drehen abgesichert. Besucher-Smoke-Tests bestanden.
+  API-, Smoke-, Admin- und Polygon-Läufe inzwischen mit Exit 0 beendet; der
+  verzögerte lokale Prozessnachlauf war kein dauerhafter Hänger. Installierter
+  Playwright-Chromium ist unvollständig (Framework fehlt), System-Chrome verwendet.
+  Staging-Webbuild und Karten-Typ-/Unitprüfung nach letzter Korrektur bestanden.
+- Vollständiger lokaler Live-Lauf und CI-Abschluss bei Vorbereitung des PR noch
+  offen. Ein vorheriger Live-Lauf fand einen durch die längere Werkzeugleiste
+  außerhalb des Viewports liegenden Testklick; explizites Scrollen des Testcanvas
+  ergänzt. Erneuter vollständiger Live-Lauf gestartet. Integrationsreview
+  durch den Hauptagenten, keine Subagenten/kein unabhängiger Review behauptet.
+  Dateien: MapEditor/AreaInspector, DesignLayers/reference/plan, MapScreen/Ground,
+  Styles und Übersetzungen; API, passende Unit-/API-/Admin-/Live-Tests sowie
+  Kartenanleitung, Statusübersicht und diese Übergabe.
+- Paket für separaten Entwurfs-PR fertiggestellt; noch kein Merge/Deploy oder neuer
+  nativer Build. Standorte und Wege brauchen bestätigte Betreiber-/Vor-Ort-Daten.
+  Freigaben unverändert 3/17. Nächster Schritt: letzte Browser-/CI-Prüfung, danach
+  bewusste Übernahme; anschließend eigenen Geländeplan einzeichnen und prüfen.
+
+## Stage-Vorlagen und skalierbare Grundrisse (03.12.2026, Codex)
+
+- Ergänzung auf Nutzerwunsch innerhalb PR #66: sechs generische Stage-Vorlagen,
+  Skaliergriff, Breite/Tiefe nach Kartenmaßstab, proportionale Größenänderung und
+  Drehung um den Mittelpunkt. Vorlagen bleiben editierbare eigene Polygone.
+- 2D bleibt Standard; 3D öffnet nur auf ausdrückliche Auswahl. In Admin und
+  Besucher-Test abgesichert. Keine automatische Umschaltung und kein neuer
+  nativer/TestFlight-Build; parallele iPhone-Arbeitskopie unberührt.
+- Optionales rotation-Feld im bestehenden Designblock speichert Bearbeitungsachsen.
+  Schema prüft endliche Winkel; Transformationsprüfung erhält Mittelpunkt,
+  Beschriftung, Proportionen und Kartengrenzen. Geometrieänderungen entziehen
+  Wegefreigabe. Vorlagen für Bühnen sind zunächst für Wege gesperrt.
+- Stand vor dieser Ergänzung: Commit 52dbc589, alle fünf CI-Jobs erfolgreich
+  (Run 47092414391), Owner-Prüfung erfolgreich, alle 30 lokalen Live-Fälle mit
+  Exit 0 bestanden. Dieser Nachweis gilt für das vorangehende Kartenpaket.
+- Für die Ergänzung: Web-/Worker-Typprüfung und Kartentests mit sechs Vorlagen,
+  sieben Drehwinkeln, Größen-Rundreisen, Grenzen und Beschriftungspositionen
+  bestanden. 46 API-Fälle mit Drehungs-Persistenz sowie alle 22 Migrationen
+  bestanden. 14 Admin-Fälle einschließlich Maus-Skalierung, Größenfeldern,
+  Drehung, Undo, Speichern/Neuladen, optionalem 3D und 320-px/axe bestanden.
+  Abschließende Wiederholung nach verbesserter Standard-Beschriftung ebenfalls
+  mit Exit 0 bestanden; neuer CI-Nachweis wird im PR ergänzt. Staging-Webbuild,
+  Owner-Build und alle 15 Owner-Tests erneut bestanden.
+- Dateien: neue map/shapes und admin/StageTemplates, AreaInspector/MapEditor,
+  Planparser, Styles, passende Karten-/Admin-/API-/Live-Tests, Kartenanleitung,
+  Owner-Status und diese Übergabe. Arbeit nur in realm-admin auf
+  codex/realm-map-design, main weiterhin 198ec16. Kein Merge oder Deploy;
+  echte Festivaldaten nicht verändert. Release-Gates unverändert 3/17.
+- Nächster Schritt: CI des ergänzten PR abschließen; anschließend bewusste
+  Übernahme und reale Stage-/Geländedaten mit dem Betreiber einzeichnen.
+
+## Freigegebene Veröffentlichung des Geländeplan-Editors (03.12.2026, Codex)
+
+- Hannes hat die Veröffentlichung von PR #66 im bestehenden Adminportal ausdrücklich
+  beauftragt. Die parallele iPhone-Entwicklung soll ungestört bleiben.
+- Freigegebener Funktionsstand 06576904: alle fünf CI-Jobs erfolgreich (Run
+  47094552856: Web/Chromium, Firefox, WebKit, API und vollständiger Live-Endtest).
+  Owner-Prüfung 47094552727 ebenfalls erfolgreich. Lokale Karten-/API-/Admin-/
+  Build-Prüfungen sind im vorangehenden Eintrag dokumentiert.
+- Dieser Nachtrag ändert ausschließlich Übergabe und Owner-Status. Kein weiterer
+  Produktcode. Sechs skalierbare Stage-Grundformen, amtliche ČR-Luftbildhilfe und
+  optionales 3D sind freigegeben; 2D bleibt Standard. Keine echte Festivalgeometrie
+  eingetragen, keine Besucher-GPS-Funktion, kein nativer/TestFlight-Build.
+- Auslieferung über Merge von PR #66, erfolgreiche Push-CI auf main und den
+  vorhandenen expliziten Staging-Workflow. Keine neue Migration in diesem Paket.
+  Bereits bestehende Migrationen werden durch den Workflow idempotent geprüft.
+  PRs #62/#63 und die iPhone-Arbeitskopie bleiben außerhalb des Pakets.
+- Veröffentlichung erst nach erfolgreichem Deployment und öffentlichem Abgleich
+  von /build-info.json mit dem neuen main-Commit als erfolgt melden. Zusätzlich
+  App-Shell, Assets, API, iPhone-CORS und AASA kontrollieren; öffentliche Festival-
+  dokumente mit dem Vorherstand vergleichen. Keine echten Testdaten schreiben.
+- Owner-Status auf den nun freigegebenen Editor und dessen Erprobung ausgerichtet;
+  Freigaben unverändert 3/17. Endgültige Auslieferungsbelege folgen im PR und in
+  der privaten DOKU. Der öffentlich abrufbare tatsächliche Stand steht unter
+  https://realm-staging.heidlhannes95.workers.dev/development.
+- Nächster Schritt: main-Pipeline und Auslieferung bestätigen; danach im
+  Adminportal unter Karte eigene Stageformen, Maße und Geländewege pflegen.
+
+
 ## Einladungslinks nach TestFlight bestätigt (03.12.2026, Codex)
 
 Hannes wählte zunächst in Notizen „In Realm öffnen“ für den Nordlicht-Link; Realm öffnete Nordlicht Sessions mit der Einladung. „Beitreten“ wurde nicht angetippt. Bei den danach normalen Notizen-Tipps öffnete der Realm-Open-Air-Link bei weiterlaufender App das richtige Festival Realm Open Air; nach vollständigem Schließen von Realm öffnete der Nordlicht-Link das richtige Festival Nordlicht Sessions, jeweils mit Einladung und ohne Browser-Fallback. Damit ist der Kernpfad für laufende App, Kaltstart und Festivalwechsel auf Build 9 als Nutzerbeobachtung bestätigt.
@@ -1160,4 +1294,4 @@ Kein tatsächlicher Crew-Beitritt, Offline-/Fehlerpfad oder Erhalt von Profil/Fa
 
 **Webstatus:** Öffentlicher `/build-info.json`-Check bestätigt `198ec16d73fdb9de5644fbc448c4d1a0abad14db`, `dirty=false`, erstellt 03.12.2026 10:32:39 Europe/Berlin (09:32:39 UTC). AASA lieferte HTTP 200 mit korrektem JSON für Realm- und Apple-Bot-User-Agents. Das ist keine vollständige Admin-Smoke-Abnahme. Der Web-Stand enthält Admin- und Kartenänderungen; ein Web-Deploy aktualisiert die installierte iPhone-App nicht.
 
-**Statuspflege:** PR #63 Handoff auf `codex/realm-invitation-handoff`, aktueller main `198ec16d`. Admin-/Kartenhistorie und neue Statuslinks aus main erhalten. Owner-Build, 15 Owner-Tests und `git diff --check` bestanden. Keine App-Code-, Build- oder Deploymentänderung in diesem Handoff.
+**Statuspflege:** PR #63 Handoff auf `codex/realm-invitation-handoff`, aktueller main `d82babd`. Admin-/Kartenhistorie und neue Statuslinks einschließlich des inzwischen integrierten Editorpakets #66 aus main erhalten. Owner-Build, 15 Owner-Tests und `git diff --check` bestanden. Keine App-Code-, Build- oder Deploymentänderung in diesem Handoff.

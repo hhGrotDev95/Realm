@@ -52,8 +52,8 @@
       "owner": "Hannes + Entwicklung"
     },
     {
-      "title": "Festivalposition und Wege mit bestätigten Daten pflegen",
-      "text": "Admin-Bedienung und Kartenplanung sind vollständig geprüft und zur Online-Übernahme freigegeben. Nach bestätigter Auslieferung das Kartenpanel mit echten Koordinaten und freigegebenen Geländeplänen nutzen. Wege erst nach Ortsprüfung freigeben; Besucher-GPS bleibt zurückgestellt.",
+      "title": "Geländeplan mit Stage-Vorlagen einrichten",
+      "text": "Der neue Karteneditor ist geprüft und zur Veröffentlichung freigegeben. Nach bestätigter Auslieferung im Adminportal unter Karte Festivalposition und Maßstab festlegen, Stage-Vorlagen einsetzen und Größen anpassen. 2D bleibt Standard, 3D ist optional. Nur bestätigte Geländedaten verwenden und Wege vor Ort prüfen; Besucher-GPS bleibt zurückgestellt.",
       "owner": "Hannes + Entwicklung"
     },
     {
@@ -317,7 +317,7 @@
   },
   "web": {
     "label": "Web-Stand separat nachprüfbar",
-    "summary": "Öffentliches /build-info.json bestätigt den sauberen aktuellen Web-Commit 198ec16d73fdb9de5644fbc448c4d1a0abad14db (dirty=false; erstellt 03.12.2026 09:32:39 UTC / 10:32:39 Europe/Berlin). AASA-GET lieferte korrektes JSON mit Realm- und Apple-Bot-User-Agents. Der Web-Stand enthält Admin- und Kartenänderungen; ein Web-Deploy aktualisiert die installierte iPhone-App nicht. /development zeigt den tatsächlichen Web-Commit.",
+    "summary": "Öffentliches /build-info.json bestätigt den zuletzt hier geprüften sauberen Web-Commit 198ec16d73fdb9de5644fbc448c4d1a0abad14db (dirty=false; erstellt 03.12.2026 09:32:39 UTC / 10:32:39 Europe/Berlin). AASA-GET lieferte korrektes JSON mit Realm- und Apple-Bot-User-Agents. Der Web-Stand enthält Admin- und Kartenänderungen; ein Web-Deploy aktualisiert die installierte iPhone-App nicht. /development zeigt den tatsächlichen Web-Commit.",
     "url": "https://realm-staging.heidlhannes95.workers.dev/development"
   },
   "gateOverrides": {

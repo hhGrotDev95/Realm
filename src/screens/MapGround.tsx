@@ -8,7 +8,7 @@ const W = MAP_W
 const H = MAP_H
 
 /** The map's base layer: the uploaded site plan, or the built-in illustration. */
-export function Ground({ satellite, siteMap, plain = false }: { satellite: boolean; siteMap?: string | null; plain?: boolean }) {
+export function Ground({ satellite, siteMap, plain = false, background }: { satellite: boolean; siteMap?: string | null; plain?: boolean; background?: string }) {
   if (siteMap)
     return (
       <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} style={{ position: 'absolute', inset: 0 }} aria-hidden>
@@ -16,6 +16,7 @@ export function Ground({ satellite, siteMap, plain = false }: { satellite: boole
         <image href={siteMap} width={W} height={H} preserveAspectRatio="xMidYMid meet" />
       </svg>
     )
+  if (background) return <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} aria-hidden><rect width={W} height={H} fill={background} /></svg>
   if (plain) return <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} aria-hidden>
     <rect width={W} height={H} fill="#171b23" />
     <g stroke="#303746" strokeWidth="1">{Array.from({ length: 20 }, (_, i) => <g key={i}><line x1={i * 50} x2={i * 50} y1={0} y2={H} /><line x1={0} x2={W} y1={i * 50} y2={i * 50} /></g>)}</g>
