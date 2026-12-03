@@ -1077,7 +1077,10 @@ separate nächste Schritte; Development-Build 7 belegt keinen TestFlight-Upload.
   bereits vorhandenen Einladungstest: Er wartete nur auf Einladung B, nicht auf
   die noch laufende Beitrittsantwort A. Die Wartebedingung prüft jetzt beide
   Ergebnisse; Produktlogik unverändert. Abschließende CI nach dieser Testkorrektur
-  ist offen. Portalprüfung 46999201277 grün.
+  ist offen. Portalprüfung 46999201277 grün. Der Folgelauf 46999980073
+  bestätigt Firefox vollständig; WebKit fand beim schnellen Werkzeugwechsel
+  einen Kontrastfehler während der Hintergrundanimation. Kartenwerkzeuge wechseln
+  Schrift- und Hintergrundfarbe jetzt gleichzeitig. Kein Daten-/Routingwechsel.
 - **Review und Grenzen:** Eigener Integrationsreview; keine Subagenten in dieser
   Seitenkonversation, kein unabhängiger Review behauptet. Keine dauerhaften
   Entwürfe, Mehrbenutzer-Konfliktlösung, Adresssuche, Besucher-GPS, Indoor-Ebenen,

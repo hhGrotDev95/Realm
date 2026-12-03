@@ -576,6 +576,8 @@ select.field { appearance: none; }
 .map-workbench { display: grid; gap: 16px; }
 .map-workbench-grid { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; align-items: start; }
 .map-editor-toolbar { display: flex; gap: 7px; flex-wrap: wrap; }
+/* Selected tool ink and background must switch together, without low-contrast intermediate frames. */
+.map-editor-toolbar .btn { transition: transform 0.15s var(--ease), opacity 0.2s; }
 .map-editor-surface { min-width: 0; position: sticky; top: 16px; }
 .map-editor-surface .map-editor-canvas { width: 100%; aspect-ratio: 1000 / 940; height: auto; overflow: hidden; touch-action: none; }
 .map-place-list { max-height: 260px; overflow: auto; margin-bottom: 12px; }

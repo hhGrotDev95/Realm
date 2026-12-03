@@ -251,7 +251,7 @@
     {
       "date": "2026-12-03",
       "title": "Kartenplanung im getrennten Admin-Zweig",
-      "summary": "Koordinaten, OpenStreetMap, Umriss, Sperren, explizite Wege/Ortszugänge und Stand-Symbole in Entwurfs-PR #65 umgesetzt. Lokal alle 30 Live-, zwölf Admin-, 18 Smoke- und 46 API-Fälle bestanden. Karten-/Admin-CI besteht in Chromium, Firefox und WebKit; eine Wartebedingung im bestehenden Einladungstest ist korrigiert, dessen erneute CI noch offen. Kein Merge/Deploy oder neuer iPhone-Build."
+      "summary": "Koordinaten, OpenStreetMap, Umriss, Sperren, explizite Wege/Ortszugänge und Stand-Symbole in Entwurfs-PR #65 umgesetzt. Lokal 30 Live-, zwölf Admin-, 18 Smoke- und 46 API-Fälle bestanden. Firefox vollständig grün; eine WebKit-Kontrastprüfung hat noch den Farbübergang der Kartenwerkzeuge verbessert. Abschließende CI offen. Kein Merge/Deploy oder neuer iPhone-Build."
     },
     {
       "date": "2026-12-03",
