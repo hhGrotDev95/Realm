@@ -1,5 +1,5 @@
 import { AnimatePresence, m as motion } from 'framer-motion'
-import { CalendarPlus, Footprints, GanttChart, Heart, LayoutList, Search, SlidersHorizontal, TriangleAlert, X } from 'lucide-react'
+import { Bell, CalendarPlus, Footprints, GanttChart, Heart, LayoutList, Search, SlidersHorizontal, TriangleAlert, X } from 'lucide-react'
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react'
 import { ACTS, actById, DAYS, fmt, STAGES, stageById, walkMinutes, type Act, type StageId } from '../data'
 import { useCalendarExport } from '../calendar/useCalendarExport'
@@ -8,7 +8,6 @@ import { status } from '../time'
 import { AvatarStack, FavButton, Segmented, StageDot, spring } from '../ui'
 import { useScrollTop } from './Home'
 import { locale, t } from '../i18n'
-import { PlanReminderSettings } from '../PlanReminderSettings'
 
 type Mode = 'plan' | 'all'
 
@@ -81,7 +80,7 @@ export function Lineup() {
             </motion.div>
           )}
         </AnimatePresence>
-        <div className="toolbar">
+        <div className="toolbar lineup-toolbar">
           <Segmented
             id="mode"
             value={mode}
@@ -92,6 +91,10 @@ export function Lineup() {
             ]}
           />
           <span className="grow" />
+          <button className={`icon-btn ${app.reminderPreferences.automatic ? 'active' : ''}`} aria-label={t('Erinnerungen für Mein Plan')} aria-haspopup="dialog" onClick={() => openSheet({ kind: 'planReminders' })}>
+            <Bell size={20} />
+            {app.reminderPreferences.automatic && <span className="dot" />}
+          </button>
           <button className={`icon-btn ${searchOpen ? 'active' : ''}`} aria-label={t('Suche')} onClick={() => setSearchOpen((v) => !v)}>
             <Search size={20} />
           </button>
@@ -137,8 +140,6 @@ export function Lineup() {
           )}
         </AnimatePresence>
       </div>
-
-      {mode === 'plan' && <PlanReminderSettings />}
 
       {q && (
         <div className="small faint" style={{ margin: '6px 0' }}>

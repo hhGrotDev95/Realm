@@ -1,6 +1,10 @@
 export const EN_CORE: Record<string, string> = {
-  "Mein Plan automatisch erinnern": "Remind me automatically for my plan",
   "Automatik aus": "Automatic reminders off",
+  "Echtzeit verwenden": "Use real time",
+  "Demo-Uhr aktiv. Erinnerungen brauchen Echtzeit.": "Demo clock is active. Reminders need real time.",
+  "Hinweise zu Erinnerungen": "About reminders",
+  "Erinnerungen für Mein Plan": "Reminders for my plan",
+  "Erinnerungen": "Reminders",
   "Die Automatik ist aus; einzelne Glocken bleiben möglich. Beim Einschalten ersetzt dein Plan die bisher einzeln gewählten Erinnerungen.": "Automatic reminders are off; individual bells remain available. Enabling them replaces individually selected reminders with your plan.",
 
   "Erinnerungszeitpunkt": "Reminder time",

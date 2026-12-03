@@ -1,3 +1,4 @@
+import { PlanReminderSettings } from './PlanReminderSettings'
 import { ReportAbuse, ModerationInbox } from './Moderation'
 import { AnimatePresence, m as motion } from 'framer-motion'
 import { Trash2, Crown, UserMinus, Bell, BellRing, Check, ChevronRight, Copy, KeyRound, MessageCircle, Navigation, Plus, Send, ShieldCheck, Swords, TriangleAlert, Users, WifiOff, RotateCcw, CalendarPlus, Sparkles } from 'lucide-react'
@@ -42,6 +43,7 @@ export function Sheets() {
           {s?.kind === 'meetup' && <MeetupSheet id={s.id} />}
           {s?.kind === 'newMeetup' && <NewMeetup {...s} />}
           {s?.kind === 'profile' && <Profile />}
+          {s?.kind === 'planReminders' && <PlanReminderSettings />}
           {s?.kind === 'identity' && <Identity reason={s.reason} />}
           {s?.kind === 'updates' && <Updates />}
           {s?.kind === 'report' && <Report poi={s.poi} />}
@@ -85,6 +87,8 @@ function sheetLabel(s: SheetState): string {
       return t('Meetup')
     case 'newMeetup':
       return t('Neues Meetup')
+    case 'planReminders':
+      return t('Erinnerungen für Mein Plan')
     case 'profile':
       return t('Profil & Einstellungen')
     case 'identity':

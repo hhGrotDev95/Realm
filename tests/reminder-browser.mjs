@@ -2,7 +2,9 @@
 // The Capacitor bridge is a deterministic fixture; this does not verify iOS delivery.
 import assert from 'node:assert/strict'
 import { once } from 'node:events'
+import { mkdir } from 'node:fs/promises'
 import { createServer } from 'node:net'
+import { join } from 'node:path'
 import { spawn } from 'node:child_process'
 import { ACTS, DAYS, FESTIVAL as BASE_FESTIVAL, POIS, STAGES } from '../src/data.ts'
 import { instant } from '../src/festivalTime.ts'
@@ -44,8 +46,8 @@ const initialState = (clockMode = 'real', overrides = {}) => ({
   ...overrides,
 })
 
-async function open({ authorization = 'notDetermined', permissionResult = 'authorized', action = null, clockMode = 'real', stateOverrides = {}, festival = FESTIVAL, navigate = true } = {}) {
-  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, locale: 'de-DE', timezoneId: 'America/New_York' })
+async function open({ authorization = 'notDetermined', permissionResult = 'authorized', action = null, clockMode = 'real', stateOverrides = {}, festival = FESTIVAL, navigate = true, locale = 'de-DE', viewport = { width: 390, height: 844 } } = {}) {
+  const context = await browser.newContext({ viewport, locale, timezoneId: 'America/New_York' })
   await context.addInitScript(promiseScrollIntoView)
   await context.route(`${API}/api/**`, async route => {
     const url = new URL(route.request().url())
@@ -172,16 +174,24 @@ async function closeAct(page, sheet) {
   await page.locator('.sheet').waitFor({ state: 'detached' })
 }
 const reminderButton = sheet => sheet.getByRole('button', { name: 'Erinnerung' })
+const isEnglish = async page => (await page.locator('html').getAttribute('lang'))?.startsWith('en')
+const reminderDialog = (page, english = false) => page.getByRole('dialog', { name: english ? 'Reminders for my plan' : 'Erinnerungen für Mein Plan' })
 const nativeCalls = page => page.evaluate(() => window.__realmReminder.calls)
 const expectedFireAt = (id, lead) => instant(DAYS[byId[id].day].date, byId[id].start - lead, BASE_FESTIVAL.timezone)
 async function openPlanSettings(page) {
   await page.locator('.sheet').waitFor({ state: 'detached' })
   await page.locator('nav').getByText('Line-up', { exact: true }).click()
-  const planTab = page.getByRole('tab', { name: 'Mein Plan', exact: true })
-  if ((await planTab.getAttribute('aria-selected')) !== 'true') await planTab.click()
-  const choice = page.getByRole('combobox', { name: 'Erinnerungszeitpunkt' })
+  const english = await isEnglish(page)
+  await page.getByRole('button', { name: english ? 'Reminders for my plan' : 'Erinnerungen für Mein Plan' }).click()
+  await reminderDialog(page, english).waitFor()
+  const choice = page.getByRole('combobox', { name: english ? 'Reminder time' : 'Erinnerungszeitpunkt' })
   await choice.waitFor()
   return choice
+}
+async function closePlanSettings(page) {
+  const english = await isEnglish(page)
+  await reminderDialog(page, english).getByRole('button', { name: english ? 'Close' : 'Schließen' }).click()
+  await page.locator('.sheet').waitFor({ state: 'detached' })
 }
 async function waitForPlanSchedule(page, ids, label = 'schedule', total = ids.length, fireAtById = {}) {
   const expected = [...ids].sort()
@@ -191,9 +201,11 @@ async function waitForPlanSchedule(page, ids, label = 'schedule', total = ids.le
       const entries = window.__realmReminder.scheduled.filter(entry => entry.festival === festival)
       return JSON.stringify(actual) === JSON.stringify(expectedIds) && Object.entries(expectedTimes).every(([id, fireAt]) => entries.some(entry => entry.actId === id && entry.fireAt === fireAt))
     }, { festival: FESTIVAL, expectedIds: expected, expectedTimes: fireAtById })
-    // The global status lives under Mein Plan and is covered while an act sheet is open.
-    if (!(await page.locator('.sheet').count())) {
-      await page.getByText(`Auf dem iPhone geplant: ${expected.length} von ${total}`, { exact: true }).waitFor()
+    // The exact count is shown in the reminder dialog; other sheets cover it.
+    const english = await isEnglish(page)
+    const dialog = reminderDialog(page, english)
+    if (await dialog.count()) {
+      await dialog.getByText(english ? `Scheduled on your iPhone: ${expected.length} of ${total}` : `Auf dem iPhone geplant: ${expected.length} von ${total}`, { exact: true }).waitFor()
     }
   } catch (error) {
     const diagnostics = await page.evaluate(() => {
@@ -336,6 +348,13 @@ try {
       assert.deepEqual(saved.reminderPreferences, { automatic: true, minutes: 15 })
       assert.deepEqual(saved.reminders, {}, 'entering automatic mode clears old manual bell choices')
       assert.deepEqual(saved.plan, plan)
+      const dialog = reminderDialog(page)
+      const hints = dialog.getByRole('button', { name: 'Hinweise zu Erinnerungen' })
+      assert.equal(await hints.getAttribute('aria-expanded'), 'false', 'reminder explanations start collapsed')
+      assert.equal(await dialog.getByText('Neue Favoriten werden automatisch berücksichtigt, entfernte Acts nicht mehr erinnert.', { exact: false }).count(), 0)
+      await hints.click()
+      assert.equal(await hints.getAttribute('aria-expanded'), 'true')
+      await dialog.getByText('Neue Favoriten werden automatisch berücksichtigt, entfernte Acts nicht mehr erinnert.', { exact: false }).waitFor()
       assert.deepEqual(errors, [])
     } finally { await context.close() }
   }
@@ -354,6 +373,7 @@ try {
       })
       assert.deepEqual(scheduled, plan.map(actId => ({ actId, fireAt: expectedFireAt(actId, 15) })).sort((a, b) => a.actId.localeCompare(b.actId)))
 
+      await closePlanSettings(page)
       await page.getByRole('tab', { name: 'Alle', exact: true }).click()
       const addedSheet = await openAct(page, '1-satellite-lovers')
       await addedSheet.getByRole('button', { name: 'Zum Plan' }).click()
@@ -384,12 +404,7 @@ try {
       assert.equal(saved.reminders['1-maduk'], false, 'changing the lead keeps the mute')
       assert.deepEqual(scheduled, [{ actId: '1-somna', fireAt: expectedFireAt('1-somna', 30) }])
       if (process.env.REMINDER_SCREENSHOT) {
-        await page.getByRole('tab', { name: 'Mein Plan', exact: true }).waitFor()
-        assert.equal(await page.getByRole('tab', { name: 'Mein Plan', exact: true }).getAttribute('aria-selected'), 'true')
-        await page.getByRole('heading', { name: 'Mein Plan automatisch erinnern' }).waitFor()
-        await page.locator('.screen').evaluate(element => element.scrollTo(0, 0))
-        await page.getByRole('combobox', { name: 'Erinnerungszeitpunkt' }).scrollIntoViewIfNeeded()
-        await page.screenshot({ path: process.env.REMINDER_SCREENSHOT, fullPage: true, animations: 'disabled' })
+        await reminderDialog(page).screenshot({ path: process.env.REMINDER_SCREENSHOT, animations: 'disabled' })
       }
 
       // Replan the same pending act from 30 back to 15 minutes without removing it.
@@ -408,6 +423,7 @@ try {
       assert.deepEqual(saved.plan, ['1-maduk', '1-somna'], 'turning automation off leaves the plan intact')
 
       // Individual bells still work in manual mode and use the selected lead time.
+      await closePlanSettings(page)
       const manualPlanSheet = await openAct(page, '1-maduk')
       await reminderButton(manualPlanSheet).click()
       scheduled = await waitForPlanSchedule(page, ['1-maduk'], 'manual bell after automatic mode')
@@ -456,6 +472,7 @@ try {
         }
       })
 
+      await closePlanSettings(page)
       await page.getByRole('tab', { name: 'Alle', exact: true }).click()
       const sheet = await openAct(page, '1-satellite-lovers')
       await sheet.getByRole('button', { name: 'Zum Plan' }).click()
@@ -574,6 +591,37 @@ try {
     } finally { await context.close() }
   }
 
+  // Demo time disables automatic choices; switching to real time alone never asks permission.
+  {
+    const plan = ['1-maduk']
+    const { context, page, errors } = await open({
+      clockMode: 'demo', authorization: 'notDetermined', permissionResult: 'authorized',
+      stateOverrides: { plan },
+    })
+    try {
+      const choice = await openPlanSettings(page)
+      const dialog = reminderDialog(page)
+      assert.equal(await choice.locator('option[value="15"]').isDisabled(), true)
+      assert.equal(await choice.locator('option[value="30"]').isDisabled(), true)
+      await dialog.getByText('Demo-Uhr aktiv. Erinnerungen brauchen Echtzeit.', { exact: true }).waitFor()
+      assert.equal((await nativeCalls(page)).filter(call => call.method === 'requestPermission').length, 0)
+      assert.equal((await nativeCalls(page)).some(call => call.method === 'replace' && call.options.reminders?.length), false)
+
+      await dialog.getByRole('button', { name: 'Echtzeit verwenden' }).click()
+      await page.waitForFunction(() => JSON.parse(localStorage.getItem('realm.v2:realm-open-air'))?.clockMode === 'real')
+      await page.waitForFunction(() => !document.querySelector('#plan-reminder-choice option[value="15"]')?.disabled)
+      assert.equal(await choice.locator('option[value="15"]').isDisabled(), false)
+      assert.equal((await nativeCalls(page)).filter(call => call.method === 'requestPermission').length, 0, 'switching to real time is not notification consent')
+      assert.equal(await page.evaluate(() => window.__realmReminder.scheduled.length), 0)
+
+      await choice.selectOption('15')
+      const scheduled = await waitForPlanSchedule(page, plan, 'real-time opt-in from demo')
+      assert.deepEqual(scheduled, [{ actId: '1-maduk', fireAt: expectedFireAt('1-maduk', 15) }])
+      assert.equal((await nativeCalls(page)).filter(call => call.method === 'requestPermission').length, 1, 'selecting the reminder explicitly requests permission')
+      assert.deepEqual(errors, [])
+    } finally { await context.close() }
+  }
+
   // Cold and warm native actions open their festival's requested act, then consume the URL marker.
   {
     const { context, page, errors } = await open({ action: { festival: FESTIVAL, actId: '1-maduk' } })
@@ -640,6 +688,7 @@ try {
     try {
       await openPlanSettings(page)
       await waitForPlanSchedule(page, ['1-maduk'], 'automatic reminder before logout')
+      await closePlanSettings(page)
       await page.getByRole('button', { name: 'Profil & Einstellungen' }).click()
       await page.getByRole('button', { name: 'Abmelden', exact: true }).click()
       await page.getByText('Sichere deinen Recovery-Code, bevor du dich abmeldest.').waitFor()
@@ -663,6 +712,21 @@ try {
       assert.equal(final.calls.slice(cancelIndex + 1).some(call => call.method === 'replace' && call.reminderIds?.length), false, 'the logged-out plan is not re-armed')
       assert.deepEqual(errors, [])
     } finally { await context.close() }
+  }
+
+  // Optional compact dialog screenshots for visual review at phone widths in German and English.
+  if (process.env.REMINDER_SCREENSHOT_DIR) {
+    await mkdir(process.env.REMINDER_SCREENSHOT_DIR, { recursive: true })
+    for (const locale of ['de-DE', 'en-US']) for (const width of [320, 390]) {
+      const { context, page } = await open({ locale, viewport: { width, height: 844 } })
+      try {
+        await openPlanSettings(page)
+        await reminderDialog(page, locale.startsWith('en')).screenshot({
+          path: join(process.env.REMINDER_SCREENSHOT_DIR, `reminders-${locale.startsWith('en') ? 'en' : 'de'}-${width}.png`),
+          animations: 'disabled',
+        })
+      } finally { await context.close() }
+    }
   }
 
   console.log('✓ Native reminder browser cases: permission, long-range schedule, cancellation, failure, demo suppression, cold/warm cross-festival taps, logout')

@@ -210,6 +210,7 @@ export type SheetState =
   | { kind: 'meetup'; id: string }
   | { kind: 'newMeetup'; actId?: string; poi?: string; place?: string; note?: string }
   | { kind: 'profile' }
+  | { kind: 'planReminders' }
   | { kind: 'identity'; reason: string }
   | { kind: 'updates' }
   | { kind: 'report'; poi?: string }

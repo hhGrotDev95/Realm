@@ -1,15 +1,18 @@
+import { useState } from 'react'
 import { isNativeApp } from './platform'
 import { useApp } from './store'
 import { t } from './i18n'
 
 type ReminderChoice = 'off' | '15' | '30'
 
-/** Reminder controls for the current festival's plan. Permission is requested only by an explicit choice. */
+/** Opened from the plan's bell; permission still requires an explicit reminder choice. */
 export function PlanReminderSettings() {
   const app = useApp()
+  const [detailsOpen, setDetailsOpen] = useState(false)
   const { reminderPreferences, nativeReminders } = app
   const value: ReminderChoice = reminderPreferences.automatic ? String(reminderPreferences.minutes) as ReminderChoice : 'off'
   const disabled = app.authBusy || (isNativeApp && nativeReminders.busy)
+  const demo = app.clockMode === 'demo'
   const authorization = nativeReminders.status?.authorization as string | undefined
   const settingsNeeded = authorization === 'denied' || authorization === 'restricted' ||
     nativeReminders.status?.alerts === false && authorization !== 'notDetermined'
@@ -19,11 +22,9 @@ export function PlanReminderSettings() {
   }
 
   return (
-    <section className="card" aria-labelledby="plan-reminder-heading">
-      <h2 id="plan-reminder-heading" className="section-h">
-        <span>{t('Mein Plan automatisch erinnern')}</span>
-      </h2>
-      <label className="small" htmlFor="plan-reminder-choice">{t('Erinnerungszeitpunkt')}</label>
+    <div className="plan-reminder-settings">
+      <h2>{t('Erinnerungen')}</h2>
+      <label className="small muted" htmlFor="plan-reminder-choice">{t('Erinnerungszeitpunkt')}</label>
       <select
         id="plan-reminder-choice"
         className="field"
@@ -32,26 +33,28 @@ export function PlanReminderSettings() {
         onChange={event => change(event.target.value as ReminderChoice)}
       >
         <option value="off">{t('Automatik aus')}</option>
-        <option value="15" disabled={app.clockMode === 'demo'}>{t('15 Min. vorher')}</option>
-        <option value="30" disabled={app.clockMode === 'demo'}>{t('30 Min. vorher')}</option>
+        <option value="15" disabled={demo}>{t('15 Min. vorher')}</option>
+        <option value="30" disabled={demo}>{t('30 Min. vorher')}</option>
       </select>
-
       <p className="small muted">{t('Gilt für deinen Plan im aktuellen Festival auf diesem Gerät.')}</p>
-      <p className="small muted">{reminderPreferences.automatic
-        ? t('Neue Favoriten werden automatisch berücksichtigt, entfernte Acts nicht mehr erinnert. Einzelne Acts kannst du über ihre Glocke ausnehmen.')
-        : t('Die Automatik ist aus; einzelne Glocken bleiben möglich. Beim Einschalten ersetzt dein Plan die bisher einzeln gewählten Erinnerungen.')}</p>
+
+      {demo && <div className="plan-reminder-demo">
+        <p className="small">{t('Demo-Uhr aktiv. Erinnerungen brauchen Echtzeit.')}</p>
+        <button className="btn secondary sm" disabled={disabled} onClick={() => app.set('clockMode', 'real')}>
+          {t('Echtzeit verwenden')}
+        </button>
+      </div>}
 
       {isNativeApp ? (
         <div className="small muted" aria-live="polite">
           {nativeReminders.busy && <p role="status">{t('Erinnerungen werden aktualisiert …')}</p>}
           {nativeReminders.error && <p role="alert">{nativeReminders.error}</p>}
-          {!nativeReminders.busy && nativeReminders.status && (
+          {!demo && !nativeReminders.busy && nativeReminders.status && (
             <p role="status">{t('Auf dem iPhone geplant: {count} von {total}', { count: app.scheduledReminderCount, total: app.reminderCount })}</p>
           )}
-          {!nativeReminders.busy && !nativeReminders.status && !nativeReminders.error && (
+          {!demo && !nativeReminders.busy && !nativeReminders.status && !nativeReminders.error && (
             <p role="status">{t('Der iPhone-Status ist noch nicht verfügbar.')}</p>
           )}
-          <p>{t('Geplante Erinnerungen funktionieren auch bei geschlossener App und ohne Netz. Fokus und Mitteilungsübersicht können Hinweise verzögern.')}</p>
           {nativeReminders.permissionNeeded && (
             <button className="btn secondary" disabled={disabled} onClick={() => void nativeReminders.allow()}>
               {t('Mitteilungen erlauben')}
@@ -68,9 +71,17 @@ export function PlanReminderSettings() {
             </button>
           )}
         </div>
-      ) : (
-        <p className="small muted">{t('Im Web funktionieren Erinnerungen nur, solange Realm geöffnet ist.')}</p>
-      )}
-    </section>
+      ) : <p className="small muted">{t('Im Web funktionieren Erinnerungen nur, solange Realm geöffnet ist.')}</p>}
+
+      <button className="btn ghost sm plan-reminder-info" aria-expanded={detailsOpen} aria-controls="plan-reminder-details" onClick={() => setDetailsOpen(value => !value)}>
+        {t('Hinweise zu Erinnerungen')}
+      </button>
+      {detailsOpen && <div id="plan-reminder-details" className="small muted">
+        <p>{reminderPreferences.automatic
+          ? t('Neue Favoriten werden automatisch berücksichtigt, entfernte Acts nicht mehr erinnert. Einzelne Acts kannst du über ihre Glocke ausnehmen.')
+          : t('Die Automatik ist aus; einzelne Glocken bleiben möglich. Beim Einschalten ersetzt dein Plan die bisher einzeln gewählten Erinnerungen.')}</p>
+        {isNativeApp && <p>{t('Geplante Erinnerungen funktionieren auch bei geschlossener App und ohne Netz. Fokus und Mitteilungsübersicht können Hinweise verzögern.')}</p>}
+      </div>}
+    </div>
   )
 }

@@ -1,7 +1,7 @@
 {
   "projectName": "Realm · Winter 2027",
   "reviewedAt": "2026-12-03",
-  "reviewedHandoff": "## Automatische Plan-Erinnerungen mit 15/30 Minuten (03.12.2026, Codex)",
+  "reviewedHandoff": "## Kompakte Erinnerungen über Glocken-Icon (03.12.2026, Codex)",
   "releaseDate": "2027-01-22",
   "reviewedGateStates": {
     "A1": false,
@@ -37,13 +37,13 @@
     },
     {
       "title": "Releasegrenzen",
-      "text": "Sitzung auf Build 5, Text-/Link-Teilen auf Build 6 und Kalendereditor einschließlich Offline-Speichern und Plan-Datei auf Build 8 geprüft. Build 9 bestätigt den Kernpfad der Universal Links: nach einmaliger Auswahl „In Realm öffnen“ öffnen normale Notizen-Tipps die richtige Festival-Einladung im laufenden und kalten App-Start, einschließlich Festivalwechsel. „Beitreten“ wurde nicht angetippt. Build 10 bestätigt einzelne native Erinnerungen nach App-Ende sowie den getesteten Offline-/Ausschaltpfad mit automatischer Uhr. Automatische Plan-Erinnerungen mit 15/30 Minuten und weitere Fehler-/Settings-Fälle sind noch nicht am iPhone geprüft; vollständige Geräte-/Store-Abnahme bleibt offen."
+      "text": "Sitzung auf Build 5, Text-/Link-Teilen auf Build 6 und Kalendereditor einschließlich Offline-Speichern und Plan-Datei auf Build 8 geprüft. Build 9 bestätigt den Kernpfad der Universal Links: nach einmaliger Auswahl „In Realm öffnen“ öffnen normale Notizen-Tipps die richtige Festival-Einladung im laufenden und kalten App-Start, einschließlich Festivalwechsel. „Beitreten“ wurde nicht angetippt. Build 10 bestätigt einzelne native Erinnerungen nach App-Ende sowie den Offline-/Ausschaltpfad mit automatischer Uhr; diese Zustellbelege werden nicht auf Build 11 übertragen. Build 11 zeigt die automatische Mein-Plan-Auswahl Aus/15/30. Der geplante Act-Status nach Wechsel auf 30 Minuten und der Erhalt nach Neustart sind für Build 11 noch zu prüfen. Vollständige Geräte-/Store-Abnahme bleibt offen."
     }
   ],
   "nextActions": [
     {
-      "title": "Vorlaufwechsel und Neustart auf Build 11 prüfen",
-      "text": "Build 11 mit Aus/15/30 Minuten für Mein Plan wurde nach allen fünf grünen CI-Jobs intern zu TestFlight hochgeladen. Die Einstellung gilt für das aktuelle Festival/Gerät, folgt neuen und entfernten Favoriten und erhält individuelle Stummschaltungen beim Vorlaufwechsel. Hannes bestätigt Installation, erhaltenes Profil/Favoriten und die neue Auswahl unter Line-up → Mein Plan. Jetzt den Wechsel 15→30, den geplanten Act-Status und den Erhalt nach vollständigem App-Neustart bestätigen; Uhrzeit automatisch lassen. Build-10-Zustellung, Offline-Öffnung und Ausschalten sind getrennt dokumentiert. Das alte Testfestival ist bereinigt. Weitere Berechtigungs-/Settings-Fälle bleiben offen; PR #67 ungemergt.",
+      "title": "Kompakte Erinnerungs-UI abschließen und Build 11 prüfen",
+      "text": "Build 11 (`4fe85aca`) ist intern installiert; Profil/Favoriten und Auswahl Aus/15/30 bleiben erhalten. Im Screenshot waren die Optionen grau, weil Realm im gespeicherten Demo-Uhrmodus stand, nicht wegen Geräteuhr oder Berechtigung. Der Weg zu Echtzeit über Profil → Uhrzeit & Festivalphase → Echtzeit wurde erklärt. Die dauerhafte Karte wird durch das Glocken-Icon in der Line-up-Leiste ersetzt; es öffnet den bestehenden App-Dialog mit Fokusführung, hält Info eingeklappt und zeigt Fehler/Aktionen samt Echtzeit-Hinweis. Lokale Screenshots belegen 40-px-Leiste ohne Überlauf in DE/EN bei 320/390 px. Typecheck, Web-Build und 659 Texte bestehen; Dialogvisualisierung, Modal-/Demo-Browserfälle in Chrome/WebKit und Chrome-Smoke bestehen; unabhängiger Review ohne offene Befunde. Danach am Build 11 den 15→30-Wechsel, geplanten Act-Status und Erhalt nach vollständigem Neustart prüfen; die bestätigten Zustellbelege bleiben an Build 10 gebunden. Build 12 ist vorbereitet, aber noch nicht gebaut/hochgeladen. Kein neues Testfestival; PR #67 ungemergt, Main `1222366` erhalten, 3/17 Gates unverändert.",
       "owner": "Hannes + Entwicklung"
     },
     {
@@ -281,8 +281,8 @@
   "recent": [
     {
       "date": "2026-12-03",
-      "title": "Build 11 mit automatischen Plan-Erinnerungen intern hochgeladen",
-      "summary": "Sauberer App-Quellstand 4fe85aca; alle fünf CI-Jobs grün, unabhängiger Review und lokale Prüfungen bestanden. Aus/15/30 Minuten, automatische Favoriten, einzelne Ausnahmen, exakte Neuplanung und Fehler-/Logoutfälle sind implementiert und browsergeprüft. Signiertes Archiv und Distributionspaket mit 53 bytegleichen Webdateien geprüft; interner TestFlight-Upload um 16:53:05 Berlin erfolgreich, Apple-Verarbeitung begonnen. Hannes bestätigt die Installation, erhaltenes Profil/Favoriten und sichtbare Aus/15/30-Auswahl. Vorlaufwechsel, geplanter Act-Status und Neustarterhalt noch offen; Build-10-Zustellbelege werden nicht übertragen. Vorherige Testglocken aus, gewohntes Festival/Profil/Favoriten bestätigt und sechs isolierte Testzeilen gelöscht. PR #67 ungemergt, 3/17 Gates unverändert."
+      "title": "Kompakte Erinnerungen über Glocken-Icon",
+      "summary": "Build 11 (`4fe85aca`) ist installiert; Profil/Favoriten und die Auswahl Aus/15/30 sind erhalten. Die grauen Optionen im Screenshot kamen vom in Realm gespeicherten Demo-Uhrmodus, nicht von Geräteuhr oder Berechtigung; der Profilweg zu Echtzeit wurde erklärt. Die dauerhafte Karte entfällt zugunsten des Glocken-Icons in der Line-up-Leiste und dem bestehenden App-Dialog mit Fokusführung. Info bleibt eingeklappt, Fehler/Aktionen und Echtzeit-Hinweis sichtbar, Aus-Text erhalten. Lokale Screenshots zeigen 40-px-Leiste ohne Überlauf bei 320/390 px in DE/EN. Typecheck, Web-Build und 659 Texte bestehen; Dialogvisualisierung, Modal-/Demo-Browserfälle in Chrome/WebKit und Chrome-Smoke bestehen; unabhängiger Review ohne offene Befunde. Build-11-Vorlaufwechsel auf 30, geplanter Act-Status und Neustarterhalt bleiben offen; Build-10-Zustellbelege werden nicht übertragen. Build 12 ist vorbereitet, noch nicht gebaut/hochgeladen. PR #67 ungemergt; 3/17 Gates unverändert."
     },
     {
       "date": "2026-12-03",
@@ -351,8 +351,8 @@
     }
   ],
   "device": {
-    "label": "Build 11 · installiert, neue Auswahl sichtbar",
-    "summary": "Realm 1.0 (11) aus 4fe85aca ist laut Hannes über TestFlight installiert; Profil/Favoriten erhalten und Aus/15/30 unter Mein Plan sichtbar. Geplanter Act-Status nach Vorlaufwechsel und Erhalt nach vollständigem Neustart werden noch geprüft. Die bestätigten Zustellfälle bleiben an Build 10 gebunden: A mit unveränderter Uhr nach App-Ende/Sperren zugestellt und richtig geöffnet; B mit automatischer Uhr offline zugestellt und richtig geöffnet; C ausgeschaltet ohne Hinweis. Manuelle Uhrprobe ausgeschlossen. Alte Test-Glocken aus, gewohntes Festival/Profil/Favoriten bestätigt und sechs isolierte Testzeilen gelöscht, HTTP404 geprüft. Weitere Berechtigungs-/Settings- und Gerätefälle bleiben offen. PR #67 ungemergt; 3/17 Gates unverändert."
+    "label": "Build 11 · kompakte Erinnerungs-UI in Prüfung",
+    "summary": "Build 11 (`4fe85aca`) ist über TestFlight installiert; Profil/Favoriten und Auswahl Aus/15/30 sind erhalten. Die Optionen waren im Screenshot grau, weil Realm im gespeicherten Demo-Uhrmodus stand; der Weg Profil → Uhrzeit & Festivalphase → Echtzeit wurde erklärt. Geplanter Act-Status nach Wechsel auf 30 Minuten und Erhalt nach vollständigem Neustart bleiben offen. Build-10-Zustellfälle sind getrennte Evidenz und werden nicht übertragen: A mit unveränderter Uhr; B/C mit automatischer Uhr, B offline zugestellt und richtig geöffnet, C aus und ohne Mitteilung. Alle Test-Glocken aus, übliches Festival/Profil/Favoriten erhalten; sechs Testzeilen gelöscht, HTTP 404 geprüft. Die kompakte Line-up-Glocke öffnet den bestehenden App-Dialog mit Fokusführung; Screenshots zeigen 40-px-Leiste ohne Überlauf in DE/EN bei 320/390 px. Finale Dialogvisualisierung und Modal-/Demo-Tests laufen. Build 12 ist vorbereitet, nicht gebaut/hochgeladen. PR #67 ungemergt; Main 1222366 erhalten, 3/17 Gates unverändert."
   },
   "web": {
     "label": "Web-Stand separat nachprüfbar",
@@ -368,7 +368,7 @@
     "A2b": {
       "state": "in-progress",
       "owner": "Entwicklung",
-      "note": "Build 9 bestätigt nach einmaliger Auswahl „In Realm öffnen“ den Universal-Link-Kernpfad: normale Notizen-Tipps öffnen im laufenden und kalten App-Start das richtige Festival mit Einladung, einschließlich Festivalwechsel, ohne Browser. „Beitreten“ wurde nicht angetippt. Offline-/Fehlerpfade, tatsächlicher Crew-Beitritt und weitere B4-Fälle bleiben offen. Build-9-Profil-/Favoritenerhalt war nicht belegt; Hannes bestätigt den Erhalt von Profil und Favoriten nach Installation von Build 10. A mit unveränderter Uhr: Mitteilung um 14:00 und Öffnen des richtigen Testacts nach vollständigem Beenden/Sperren. B/C mit automatischer Uhr: B im Flugmodus zugestellt und zum richtigen Act geöffnet; C deaktiviert, keine Mitteilung. Die manuelle Uhrprobe wird ausgeschlossen. Alle Test-Glocken sind ausgeschaltet; das übliche Festival mit erhaltenem Profil/Favoriten ist aktiv. Sechs eigene synthetische Zeilen gelöscht, Endpunkt-404 bestätigt. Neue Mein-Plan-Automatik mit 15/30 Minuten ist in Build 11 nach grüner CI intern hochgeladen und laut Hannes installiert; Profil/Favoriten erhalten und Auswahl sichtbar. Geplanter Act-Status beim Vorlaufwechsel und Erhalt nach vollständigem Neustart noch offen. Browserfälle bestehen in Chrome, Firefox und WebKit. Weitere Berechtigungs-/Settings- und Neuplanungsfälle bleiben offen. PR #67 bleibt ungemergt; Der Erinnerungsbranch enthält Main 1222366. Gate bleibt in Bearbeitung."
+      "note": "Build 9 bestätigt nach einmaliger Auswahl „In Realm öffnen“ den Universal-Link-Kernpfad: normale Notizen-Tipps öffnen im laufenden und kalten App-Start das richtige Festival mit Einladung, einschließlich Festivalwechsel, ohne Browser. „Beitreten“ wurde nicht angetippt. Offline-/Fehlerpfade, tatsächlicher Crew-Beitritt und weitere B4-Fälle bleiben offen. Hannes bestätigt Build-11-Installation, erhaltenes Profil/Favoriten und Auswahl Aus/15/30. Die grauen Optionen im Screenshot kamen vom in Realm gespeicherten Demo-Uhrmodus, nicht von Geräteuhr oder Berechtigung; der Profilweg zu Echtzeit wurde erklärt. Die permanente Karte wurde verworfen; kompakte Line-up-Glocke öffnet den bestehenden App-Dialog mit Fokusführung, Info ist eingeklappt, Fehler/Aktionen und Echtzeit-Hinweis sichtbar, Aus-Text erhalten. 40-px-Leiste ohne Überlauf in lokalen DE/EN-Screenshots bei 320/390 px. Typecheck, Web-Build und 659 Texte bestehen; Dialogvisualisierung und Modal-/Demo-Browserfälle laufen. Build-10-Zustellbelege bleiben getrennt: A mit unveränderter Uhr; B/C mit automatischer Uhr, B offline zugestellt und korrekt geöffnet, C aus und ohne Mitteilung. Testglocken aus, gewohntes Festival/Profil/Favoriten erhalten, sechs synthetische Zeilen gelöscht und HTTP 404 geprüft. Für Build 11 sind geplanter Act-Status nach Wechsel auf 30 und Neustarterhalt offen. Build 12 nur vorbereitet, nicht gebaut/hochgeladen. PR #67 ungemergt; Main 1222366, 3/17 Gates unverändert. Gate bleibt in Bearbeitung."
     },
     "A3": {
       "state": "blocked",

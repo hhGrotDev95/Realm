@@ -1,6 +1,8 @@
 # Native Erinnerungen
 
-**Stand 03.12.2026:** PR #67 ist ungemergt. PR #63 wurde zuvor am historischen Stand `9ea7bd3` integriert; Der Erinnerungsbranch enthält danach Main `1222366` einschließlich PR #68/#69; der letzte hier separat bestätigte öffentliche Staging-Stand war `d135628`. Build 10 (`78ff4faa`) wurde intern über TestFlight installiert; bisheriges Profil und Favoriten blieben erhalten. Hannes bestätigt A mit unveränderter Uhr um 14:00 einschließlich Öffnung des richtigen Acts nach vollständigem Beenden und Sperren. B/C liefen mit automatischer Uhr: B wurde im Flugmodus zugestellt und öffnete den richtigen Act; C war deaktiviert und blieb ohne Mitteilung. Die frühere manuelle Uhrprobe wird nicht gewertet. Alle Test-Glocken sind ausgeschaltet, das übliche Festival mit den erhaltenen Profil-/Favoritendaten ist wieder aktiv. Sechs eigene synthetische Zeilen wurden aus dem isolierten Testfestival entfernt; der Endpunkt lieferte anschließend 404. Berechtigungs-/Settings- und Neuplanungsfälle bleiben offen. Die aktuellen Prüfungen und Build-11-Grenzen stehen in der jüngsten Übergabe in `REALM_PROGRESS.md`.
+**Aktuell · Kompakte Erinnerungen über Glocken-Icon · 03.12.2026:** PR #67 ist offen und ungemergt. Build 11 aus `4fe85aca` ist installiert; Profil/Favoriten und Auswahl Aus/15/30 sind sichtbar. Die grauen Vorlaufoptionen im Nutzer-Screenshot kommen vom in Realm gespeicherten Demo-Uhrmodus, nicht von Geräteuhr oder Berechtigung. Der vorhandene Wechsel ist Profil → Uhrzeit & Festivalphase → Echtzeit. Die große permanente Karte entfällt; das Glocken-Icon in der Line-up-Leiste öffnet den bestehenden App-Dialog mit Fokusführung. Info bleibt eingeklappt; Fehler/Aktionen und Echtzeit-Hinweis sichtbar, Wortlaut für ausgeschaltete Automatik bleibt erhalten. Lokale Screenshots zeigen 40-px-Leiste ohne Überlauf in DE/EN bei 320/390 px. Typecheck, Web-Build und 659 Übersetzungstexte bestehen; Dialogvisualisierung, Modal-/Demo-Browserfälle in Chrome/WebKit und Chrome-Smoke bestehen; unabhängiger Review ohne offene Befunde. Build-10-Zustellbelege bleiben getrennt. Geplanter Act-Status nach Wechsel auf 30 Minuten und Erhalt nach Neustart sind für Build 11 offen. Build 12 ist vorbereitet, nicht gebaut/hochgeladen; fünf CI-Jobs für `4fe85aca` bestanden, Dokumentationslauf `35a89fec`: vier Jobs erfolgreich, Live-Integration noch laufend. Kein neues Testfestival, Main `1222366` erhalten, 3/17 Gates unverändert.
+
+**Build 10 · bestätigter Zustellnachweis · 03.12.2026:** PR #63 wurde am historischen Stand `9ea7bd3` integriert; der Erinnerungsbranch enthält Main `1222366` einschließlich PR #68/#69; der letzte separat bestätigte öffentliche Staging-Stand war `d135628`. Build 10 (`78ff4faa`) wurde intern über TestFlight installiert; Profil/Favoriten blieben erhalten. Hannes bestätigt A mit unveränderter Uhr um 14:00 einschließlich Öffnung des richtigen Acts nach vollständigem Beenden und Sperren. B/C liefen mit automatischer Uhr: B wurde im Flugmodus zugestellt und öffnete den richtigen Act; C war deaktiviert und blieb ohne Mitteilung. Die frühere manuelle Uhrprobe wird nicht gewertet. Alle Test-Glocken sind ausgeschaltet, das übliche Festival mit erhaltenen Profil-/Favoritendaten ist wieder aktiv. Sechs eigene synthetische Zeilen wurden aus dem Testfestival entfernt; der Endpunkt lieferte anschließend 404. Weitere Berechtigungs-/Settings- und Neuplanungsfälle bleiben offen.
 
 Die iPhone-App plant gewählte Act-Erinnerungen als lokale iOS-Mitteilungen
 15 oder 30 Minuten vor Beginn. iOS verwaltet die gespeicherten Termine auch bei
@@ -9,6 +11,15 @@ können die sichtbare Zustellung beeinflussen. Eine pünktliche Anzeige ist kein
 Garantie. Die Website behält ihre bisherigen Timer bei geöffneter App.
 
 ## Verhalten und Grenzen
+
+- Die Auswahl Aus/15/30 Minuten liegt beim Mein-Plan-Tab hinter einem
+  Glocken-Icon in der Line-up-Leiste. Es öffnet denselben barrierefreien
+  Einstellungsdialog; eine große dauerhafte Karte gibt es dort nicht. Hilfetext
+  ist eingeklappt, Fehler und benötigte Aktionen bleiben sichtbar. Ein Hinweis
+  führt direkt zur Echtzeit-Einstellung des Profils.
+- Wenn 15/30 in der App grau erscheinen, prüfe Realm → Profil → Uhrzeit &
+  Festivalphase → Echtzeit. Gespeicherter Demo-Modus sperrt die Auswahl; dies
+  betrifft nicht die tatsächliche iPhone-Uhr und ist kein Berechtigungsfehler.
 
 - In Line-up > Mein Plan kann Automatik ausgeschaltet oder mit 15/30 Minuten
   Vorlauf eingeschaltet werden. Automatik gilt für das aktuelle Festival und
@@ -111,14 +122,16 @@ Uhrzeit nicht verändern; keine echten Festivaltermine für Tests umschreiben.
 Build 11 (`4fe85aca`) wurde nach vollständig grüner CI intern zu TestFlight
 hochgeladen (03.12.2026, 15:53:05 UTC). Signatur, Distribution ohne Debug-
 Berechtigung und 53 identische gebündelte Webdateien sind geprüft. Die neuen
-Automatikfälle bestehen in Chrome, Firefox und WebKit, einschließlich exakter
-15→30→15-Neuplanung, Ausnahmen, Ausschalten, Favoritenänderungen und Fehlerpfaden.
-Lokale Prüfungen belegen Speicherung vor nativer Planung auch nach einem Retry
-sowie keine Neuaktivierung nach Abmelden. Hannes bestätigt die TestFlight-Installation, erhaltene Profil-/Favoritendaten
-und die neue Auswahl Aus/15/30. Geplanter Status nach Vorlaufwechsel und Erhalt
-nach App-Neustart bleiben offen. Die oben beschriebenen Zustellbefunde bleiben
-an Build 10 gebunden. PR #67 ist ungemergt. A2b/B4 bleiben bis
-zur jeweiligen Geräteabnahme offen. Aktuelle Übergabe: `REALM_PROGRESS.md`.
+Automatikfälle bestehen einschließlich exakter Neuplanung, Favoritenänderungen,
+Ausnahmen und Fehlerpfaden. Hannes bestätigt die Installation, erhaltene
+Profil-/Favoritendaten und Auswahl Aus/15/30. Im Screenshot waren die Optionen
+grau, weil Realm im gespeicherten Demo-Uhrmodus stand; der Weg zu Echtzeit wurde
+erklärt. Vorlaufwechsel auf 30 und Erhalt nach Neustart bleiben offen. Die
+Zustellbefunde oben gelten nur für Build 10. Die kompakte Glocken-UI wird lokal
+visuell geprüft; Dialogvisualisierung, Modal-/Demo-Browserfälle in Chrome/WebKit und Chrome-Smoke bestehen; unabhängiger Review ohne offene Befunde.
+Build 12 ist vorbereitet, noch nicht gebaut oder hochgeladen. PR #67 ist
+ungemergt; A2b/B4 bleiben bis zur jeweiligen Geräteabnahme offen. Aktuelle
+Übergabe: `REALM_PROGRESS.md`.
 
 ## Primärquellen
 
