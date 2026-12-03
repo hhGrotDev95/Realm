@@ -20,6 +20,10 @@ for (let i = 0; ; i++) {
   await new Promise(resolve => setTimeout(resolve, 100))
 }
 const browser = await launch()
+const aerialCases = [
+  { source: 'cuzk', lat: '50.55', lng: '13.65', label: 'ČR', credit: '© ČÚZK · Ortofoto ČR', host: 'ags.cuzk.gov.cz', layer: '0' },
+  { source: 'tlbg', lat: '50.4464', lng: '10.7353', label: 'Thüringen', credit: '© GDI-Th', host: 'www.geoproxy.geoportal-th.de', layer: 'th_dop' },
+]
 const deferred = () => { let resolve; const promise = new Promise(r => { resolve = r }); return { promise, resolve } }
 const errors = []
 const unknown = []
@@ -45,7 +49,7 @@ async function open(map = false) {
     return fixture.tileFail ? route.abort('failed') : route.fulfill({ contentType: 'image/png', body: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64') })
   })
   fixture.orthophotoCalls = []; fixture.orthophotoFail = false
-  await context.route('https://ags.cuzk.gov.cz/**', route => { fixture.orthophotoCalls.push(route.request().url()); return fixture.orthophotoFail ? route.abort('failed') : route.fulfill({ contentType: 'image/png', body: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64') }) })
+  await context.route(/^https:\/\/(ags\.cuzk\.gov\.cz|www\.geoproxy\.geoportal-th\.de)\//, route => { fixture.orthophotoCalls.push(route.request().url()); return fixture.orthophotoFail ? route.abort('failed') : route.fulfill({ contentType: 'image/png', body: Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64') }) })
   if (map) {
     const bundle = fixture.bundles['realm-open-air']
     bundle.stages = []; bundle.acts = []; bundle.festival.siteMap = null; bundle.festival.mapPlan = null
@@ -370,15 +374,17 @@ try {
     assert.equal(fixture.bundles['realm-open-air'].pois[0].x, 130)
     assert.equal(fixture.bundles['realm-open-air'].festival.mapPlan.verified, false)
   }, true)
-  await step('map design: orthophoto, vector areas, layers, 3D and saved visitor plan', async ({ page, fixture }) => {
+  for (const aerial of aerialCases) await step(`map design ${aerial.source}: orthophoto, vector areas, layers, 3D and saved visitor plan`, async ({ page, fixture }) => {
     await tab(page, 'Karte')
     assert.equal(fixture.orthophotoCalls.length, 0)
-    await page.getByLabel('Breitengrad', { exact: true }).fill('50.55'); await page.getByLabel('Längengrad', { exact: true }).fill('13.65')
+    await page.getByLabel('Breitengrad', { exact: true }).fill(aerial.lat); await page.getByLabel('Längengrad', { exact: true }).fill(aerial.lng)
     await page.getByRole('button', { name: 'Standort übernehmen' }).click()
-    await page.getByRole('button', { name: 'Luftbild ČR laden', exact: true }).click()
+    await page.getByRole('button', { name: `Luftbild ${aerial.label} laden`, exact: true }).click()
     await page.waitForFunction(() => document.querySelector('[data-testid="reference-image"]'))
-    await page.getByRole('link', { name: 'ČÚZK · Ortofoto ČR', exact: true }).waitFor()
+    await page.getByRole('link', { name: aerial.credit, exact: true }).waitFor()
     assert.ok(fixture.orthophotoCalls.length > 0)
+    assert.equal(new URL(fixture.orthophotoCalls.at(-1)).hostname, aerial.host)
+    assert.equal(new URL(fixture.orthophotoCalls.at(-1)).searchParams.get('LAYERS'), aerial.layer)
     await page.getByRole('button', { name: 'Fläche zeichnen', exact: true }).click()
     await page.getByLabel('Karte bearbeiten', { exact: true }).scrollIntoViewIfNeeded()
     const canvas = await page.getByLabel('Karte bearbeiten', { exact: true }).boundingBox()
@@ -420,6 +426,7 @@ try {
     await page.getByRole('button', { name: '3D-Vorschau', exact: true }).click()
     const dialog = page.getByRole('dialog', { name: '3D-Vorschau', exact: true })
     await dialog.waitFor()
+    await dialog.getByRole('link', { name: aerial.credit, exact: true }).waitFor()
     assert.equal(await dialog.getByTestId('reference-image').count(), 0)
     assert.deepEqual(await dialog.locator('[data-area-height]').evaluateAll(nodes => nodes.map(n => Number(n.getAttribute('data-area-height')))), [0, 12], 'flat ground stays below buildings')
     await dialog.getByRole('slider', { name: 'Drehung', exact: true }).fill('40')
@@ -429,7 +436,7 @@ try {
     await page.addScriptTag({ path: 'node_modules/axe-core/axe.min.js' })
     assert.deepEqual(await page.evaluate(async () => (await axe.run()).violations.filter(v => ['serious', 'critical'].includes(v.impact)).map(v => v.id)), [])
     await page.setViewportSize({ width: 1200, height: 900 })
-    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/admin-design-3d.png` })
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/admin-design-${aerial.source}-3d.png` })
     await page.keyboard.press('Escape')
     assert.equal(await page.getByRole('dialog').count(), 0)
     fixture.mode = 'failed'
@@ -440,7 +447,7 @@ try {
     await page.getByRole('button', { name: 'Karte speichern', exact: true }).click()
     await page.getByText('Karte gespeichert', { exact: true }).waitFor()
     const stored = fixture.bundles['realm-open-air'].festival.mapPlan
-    assert.equal(stored.design.source, 'cuzk'); assert.equal(stored.design.areas.length, 2)
+    assert.equal(stored.design.source, aerial.source); assert.equal(stored.design.areas.length, 2)
     assert.equal(JSON.stringify(stored).includes('WMSServer'), false, 'working imagery is not stored in the plan')
     await tab(page, 'Übersicht'); await tab(page, 'Karte')
     assert.equal(await page.locator('.map-area-list .list-item').count(), 2)
@@ -450,7 +457,7 @@ try {
     await page.addScriptTag({ path: 'node_modules/axe-core/axe.min.js' })
     assert.deepEqual(await page.evaluate(async () => (await axe.run()).violations.filter(v => ['serious', 'critical'].includes(v.impact)).map(v => v.id)), [])
     await page.setViewportSize({ width: 1400, height: 1100 })
-    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/admin-design-editor.png`, fullPage: true })
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/admin-design-${aerial.source}-editor.png`, fullPage: true })
     if (process.env.DESIGN_DEMO) {
       const area = (id, name, kind, color, height, points) => ({ id, name, kind, color, height, points: points.map(([x, y]) => ({ x, y })), blocked: ['building', 'water'].includes(kind), label: { x: points.reduce((n, p) => n + p[0], 0) / points.length, y: id === 'mainstage' ? 385 : points.reduce((n, p) => n + p[1], 0) / points.length }, labelSize: kind === 'stage' ? 26 : 20, labelAngle: 0 })
       fixture.bundles['realm-open-air'].festival.mapPlan.design.areas = [
@@ -466,12 +473,18 @@ try {
       await page.reload(); await page.getByRole('heading', { name: 'Übersicht · Realm Test Nord' }).waitFor(); await tab(page, 'Karte')
       await page.getByRole('button', { name: '3D-Vorschau', exact: true }).click()
       await page.getByRole('dialog').getByRole('slider', { name: 'Zoom', exact: true }).fill('1.2')
-      if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/admin-design-demo.png` })
+      if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/admin-design-${aerial.source}-demo.png` })
       await page.keyboard.press('Escape')
     }
+    const visitor = await page.context().newPage()
+    await visitor.goto(WEB + '/?f=realm-open-air')
+    await visitor.locator('nav').getByText('Map', { exact: true }).click()
+    await visitor.locator('.visitor-map-attribution').getByRole('link', { name: aerial.credit, exact: true }).waitFor()
+    assert.equal(await visitor.getByTestId('reference-image').count(), 0, 'visitor plan never loads aerial imagery')
+    await visitor.close()
     fixture.orthophotoFail = true
     await page.getByRole('button', { name: 'Karte vergrößern', exact: true }).click()
-    await page.getByRole('button', { name: 'Luftbild ČR laden', exact: true }).click()
+    await page.getByRole('button', { name: `Luftbild ${aerial.label} laden`, exact: true }).click()
     await page.getByText('Luftbild nicht erreichbar. Deine Flächen und Wege bleiben erhalten.', { exact: true }).waitFor()
     assert.equal(await page.locator('.map-area-list .list-item').count(), process.env.DESIGN_DEMO ? 7 : 2)
   }, true)
@@ -518,7 +531,7 @@ try {
     await page.addScriptTag({ path: 'node_modules/axe-core/axe.min.js' })
     assert.deepEqual(await page.evaluate(async () => (await axe.run()).violations.filter(v => ['serious', 'critical'].includes(v.impact)).map(v => v.id)), [])
   }, true)
-  await step('map workflow: locate, free camera, four corners, lasso close, names and persistence', async ({ page, fixture }) => {
+  for (const aerial of aerialCases) await step(`map workflow ${aerial.source}: locate, free camera, four corners, lasso close, names and persistence`, async ({ page, fixture }) => {
     await tab(page, 'Karte')
     const canvas = page.getByLabel('Karte bearbeiten', { exact: true })
     const at = async (x, y) => {
@@ -527,13 +540,20 @@ try {
     }
     const camera = () => canvas.getAttribute('viewBox')
     assert.equal(await hasUnloadWarning(page), false)
-    await page.getByLabel('Ungefähre Koordinaten oder vollständiger Kartenlink', { exact: true }).fill('50.55, 13.65')
+    await page.getByLabel('Ungefähre Koordinaten oder vollständiger Kartenlink', { exact: true }).fill(`${aerial.lat}, ${aerial.lng}`)
     await page.getByRole('button', { name: 'Standort mit Luftbild anzeigen', exact: true }).click()
     await page.getByTestId('reference-image').waitFor()
     assert.ok(fixture.orthophotoCalls.length > 0)
+    assert.equal(new URL(fixture.orthophotoCalls.at(-1)).hostname, aerial.host)
     assert.equal(fixture.satelliteCalls.length, 0)
     assert.equal(await page.getByRole('button', { name: 'Zeltplatz zeichnen', exact: true }).isDisabled(), true, 'first anchor must be committed before tracing')
     assert.equal(await hasUnloadWarning(page), false, 'location search only moves the camera')
+    await page.getByLabel('Luftbildquelle', { exact: true }).selectOption(aerial.source === 'tlbg' ? 'cuzk' : 'tlbg')
+    await page.getByText('Dieser Ausschnitt liegt außerhalb der gewählten Luftbildabdeckung. Eine andere Luftbildquelle wählen oder OpenStreetMap laden.', { exact: true }).waitFor()
+    assert.equal(await page.getByTestId('reference-image').count(), 0)
+    await page.getByLabel('Luftbildquelle', { exact: true }).selectOption('auto')
+    await page.getByTestId('reference-image').waitFor()
+    assert.equal(await hasUnloadWarning(page), false)
     const initialCamera = await camera()
     await canvas.scrollIntoViewIfNeeded(); let b = await canvas.boundingBox()
     await page.mouse.move(b.x + b.width * .5, b.y + b.height * .5)
@@ -574,8 +594,8 @@ try {
     await page.getByRole('button', { name: 'Karte speichern', exact: true }).click()
     await page.getByText('Karte gespeichert', { exact: true }).waitFor()
     const stored = structuredClone(fixture.bundles['realm-open-air'].festival.mapPlan)
-    assert.equal(stored.boundary.length, 4); assert.equal(stored.design.source, 'cuzk')
-    if (process.env.SHOTS) { await canvas.scrollIntoViewIfNeeded(); await page.locator('.map-editor-surface').screenshot({ path: `${process.env.SHOTS}/admin-map-workflow-desktop.png` }) }
+    assert.equal(stored.boundary.length, 4); assert.equal(stored.design.source, aerial.source)
+    if (process.env.SHOTS) { await canvas.scrollIntoViewIfNeeded(); await page.locator('.map-editor-surface').screenshot({ path: `${process.env.SHOTS}/admin-map-workflow-${aerial.source}-desktop.png` }) }
     assert.deepEqual(stored.design.areas.map(a => [a.name, a.kind, a.points.length]), [['Camping West', 'camping', 3], ['Parkplatz', 'zone', 4]])
     await page.reload(); await page.getByRole('heading', { name: 'Übersicht · Realm Test Nord' }).waitFor(); await tab(page, 'Karte')
     assert.equal(await page.getByRole('dialog').count(), 0, '2D remains default')
@@ -591,10 +611,10 @@ try {
     assert.deepEqual(fixture.bundles['realm-open-air'].festival.mapPlan.geo, stored.geo)
     await page.getByRole('button', { name: 'Ganzes Gelände', exact: true }).click()
     await page.setViewportSize({ width: 320, height: 740 })
-    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1))
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), JSON.stringify(await page.evaluate(() => [...document.querySelectorAll('body *')].filter(el => el.getBoundingClientRect().right > innerWidth + 1).map(el => [el.tagName, el.className, el.getBoundingClientRect().width, el.textContent?.slice(0, 100)]))))
     await page.addScriptTag({ path: 'node_modules/axe-core/axe.min.js' })
     assert.deepEqual(await page.evaluate(async () => (await axe.run()).violations.filter(v => ['serious', 'critical'].includes(v.impact)).map(v => v.id)), [])
-    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/admin-map-workflow-mobile.png`, fullPage: true })
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/admin-map-workflow-${aerial.source}-mobile.png`, fullPage: true })
   }, true)
   assert.deepEqual(errors, [], 'Browser errors')
   assert.deepEqual(unknown, [], 'Unmocked API calls')

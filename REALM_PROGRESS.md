@@ -1375,3 +1375,52 @@ Kein tatsächlicher Crew-Beitritt, Offline-/Fehlerpfad oder Erhalt von Profil/Fa
 - Nächster Schritt: Freigabenachtrag veröffentlichen, PR #68 zusammenführen,
   main-/Staging-Pipeline und öffentliche Auslieferung bestätigen. Danach kann
   Hannes unter Karte den Standort-/Gelände-/Lasso-Ablauf ausprobieren.
+
+
+## Thüringen-Luftbilder für den Karteneditor (03.12.2026, Codex)
+
+- Folgepaket auf `codex/realm-thueringen-aerial`, aus `origin/main` d135628 in
+  der getrennten Arbeitskopie realm-admin. Heidewitzka liegt auf der Langen Heide
+  bei Hildburghausen; es wurden keine echten Festivalorte oder Umrisse angelegt.
+- Automatische Luftbildwahl für Thüringen (GDI-Th/TLBG DOP20, Farblayer th_dop)
+  und Tschechien (ČÚZK), manuelle Quellenwahl und OSM-Fallback. Ungefähre
+  Dienst-Ausdehnungen dienen der Auswahl; keine Garantie für Bilddaten an
+  Landesrändern. Auswahl, Verschieben und Zoomen verändern keine Festivaldaten.
+- Dieselbe geografische Transformation für Bild und Geometrie, 250-ms-Nachladen
+  bei Kameraruhe, unveränderte Vierpunkt-Abgrenzung und Polygon-Lasso. 2D bleibt
+  Standard, 3D optional. Quellenwahl auf 320 px korrigiert und geprüft.
+- Quellenkennzeichnung own/cuzk/tlbg/cuzk-tlbg im bestehenden optionalen Design-
+  block, keine Migration. Offene Zeichnungen behalten ihre Quellen auch beim
+  Ausblenden bzw. Wechseln der Unterlage. Normale API-Speichervorgänge vereinigen
+  vorhandene und neue Quellen, damit ältere Editoren keine Herkunft entfernen.
+  Quellen-/Lizenzlinks und „bearbeitet“ bleiben in der bildlosen Besucherkarte
+  und 3D-Vorschau sichtbar; Bilder selbst werden nicht gespeichert oder offline
+  geladen. Zum Anzeigen neuer Quellen ist der aktualisierte Webclient nötig;
+  alte native Builds erhalten ihre neue Kartendarstellung erst per App-Update.
+- Reale öffentliche Providerprüfung: GetCapabilities HTTP 200, DOP20/Farblayer
+  th_dop mit EPSG:3857 und CC BY 4.0; einzelner GetMap-Abruf bei Hildburghausen
+  HTTP 200/image/jpeg, 241876 Bytes, visuell kontrolliert. AGNB vom 14.09.2026:
+  © GDI-Th / CC-BY 4.0 mit beiden Links. Kein Konto, API-Key oder Abo eingerichtet.
+- Karten-Unitprüfungen einschließlich Bild-Ecken/Innenpunkten nach Pan/Zoom,
+  Quellenkombinationen und geografischer Erhaltung bestanden. Web-/Worker-
+  Typprüfung und finaler Staging-Webbuild bestanden. 17 isolierte Admin-
+  Browserfälle mit System-Chrome bestanden, darunter beide Anbieter mit
+  Speichern/Neuladen, versteckter Quelle, Fehlersimulation, Besucher-/3D-Credit,
+  320-px-Layout und axe. UI-Bilder sind Test-Fixtures; der reale Providerabruf
+  ist gesonderte Evidenz, keine Bestätigung tatsächlicher Festivalgrenzen.
+- API-Gesamtlauf: 46 Tests sowie Migrationserhalt für 4 alte + 18 neue
+  Migrationen bestanden. Erster Lauf bestand die Kartentests, scheiterte später
+  an einer einzelnen 500-Antwort im unveränderten 300-Anmeldungen-Lasttest;
+  vollständiger frischer Wiederholungslauf erfolgreich. Kein Lasttest-Fix behauptet.
+- Selbstprüfung ohne Unteragenten gemäß Nebenunterhaltungsgrenze. Owner-Status
+  inhaltlich angepasst, Build-9-Einladungsevidenz und native Erinnerungen als
+  paralleler iPhone-Schritt erhalten; Gates unverändert 3/17. Owner-Build und
+  15 Owner-Tests bestanden; `git diff --check` ist ohne Befund.
+- Geänderte Bereiche: Provider/MapReference, MapEditor, Design-Credit/MapScreen,
+  Planparser/API-Quellenerhalt, Styles, Karten-/Admin-/API-Tests und Anleitung.
+  Veröffentlichung als separater Review-PR; kein Merge oder Live-Deploy in diesem
+  Arbeitsschritt. Kein Zugriff auf die iPhone-Arbeitskopie, kein nativer Build,
+  keine TestFlight-Verteilung und keine echten Festival-Schreibzugriffe.
+- Nächster Schritt: PR-CI abschließen und dieses Paket gezielt zur Übernahme
+  freigeben. Danach Heidewitzka im Adminportal anhand bestätigter Geländedaten
+  bearbeiten. Luftbildauflösung ersetzt keine Vermessung oder Vor-Ort-Wegeprüfung.
