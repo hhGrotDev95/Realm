@@ -1507,3 +1507,30 @@ Kein tatsächlicher Crew-Beitritt, Offline-/Fehlerpfad oder Erhalt von Profil/Fa
   dem Speichern; seine Upload-, Positions- und Persistenzprüfungen bleiben erhalten.
   Die vollständige Integration und PR-CI werden für diesen Testnachtrag erneut
   ausgeführt; Abschlussbelege folgen im PR und in der privaten Dokumentation.
+
+## Freigegebene Veröffentlichung des PC-Karteneditors (03.12.2026, Codex)
+
+- Hannes beauftragt ausdrücklich die Live-Übernahme von PR #70 ins bestehende
+  Adminportal, damit der neue Karteneditor am PC erprobt werden kann. Umsetzung
+  ausschließlich in realm-admin; native Arbeitskopie, Xcode, TestFlight und der
+  parallele Erinnerungs-PR #67 bleiben unberührt. Keine echte Festivalbearbeitung.
+- Geprüfter Quellstand d362ccc28b1871addfa8b88a7714bba760f42529: alle fünf
+  CI-Jobs (47198909388) und Owner-Prüfung (47198909295) bestanden. Vollständige
+  lokale Backend-Integration nach Anpassung des alten Bildplan-Tests bestanden.
+  Neuer Desktopablauf und bestehende Kartenfälle sind in Chromium, Firefox
+  und WebKit geprüft; der vorangehende Implementierungseintrag enthält Details.
+- Dieser Freigabenachtrag ändert nur Fortschritts- und Owner-Dokumentation.
+  Produktcode entspricht exakt dem geprüften Commit. Die Dokumentation wird mit
+  Owner-Build, 15 Owner-Tests und Diff-Prüfung validiert. Keine neue Migration;
+  die bestehende Pipeline prüft Migrationen im expliziten Staging-Environment.
+- Vorher/Nachher öffentliche Festivaldokumente vergleichen; App/Assets/API,
+  AASA GET/HEAD und native/Web-CORS nach der Auslieferung kontrollieren. Auf den
+  tatsächlich ausgelieferten Assets den geführten Desktopablauf mit isolierten
+  API-Fixtures einschließlich Speichern/Neuladen prüfen. Keine echten
+  Festival-Schreibanfragen. Erfolg erst bei übereinstimmender sauberer Buildinfo
+  und bestandenen Nachprüfungen melden; Abschlussbelege folgen im PR und privat.
+- Owner-Status auf die freigegebene Veröffentlichung und anschließende PC-
+  Erprobung ausgerichtet. Native Nachweise und 3/17 Release-Gates unverändert.
+  Nächster Schritt: Freigabenachtrag prüfen, PR #70 zusammenführen, main-/
+  Staging-Pipeline und öffentliche Auslieferung bestätigen. Danach kann Hannes
+  den neuen Ablauf am PC mit bestätigten Veranstalterdaten ausprobieren.
