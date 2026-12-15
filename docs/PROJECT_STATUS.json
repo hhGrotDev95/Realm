@@ -261,14 +261,14 @@
     },
     {
       "label": "Native Erinnerungen",
-      "url": "https://github.com/hhGrotDev95/Realm/blob/codex/realm-native-reminders/docs/NATIVE_REMINDERS.md",
+      "url": "https://github.com/hhGrotDev95/Realm/blob/main/docs/NATIVE_REMINDERS.md",
       "description": "Verhalten, technische Grenzen und noch ausstehender Geräteablauf.",
       "group": "Dokumentation"
     },
     {
       "label": "GitHub · Native Erinnerungen PR #67",
       "url": "https://github.com/hhGrotDev95/Realm/pull/67",
-      "description": "Glocke und 15/30 Minuten am iPhone geprüft. PR #67 ist in main enthalten.",
+      "description": "Nach grüner CI in main übernommen. Glocke und 15/30 Minuten am iPhone geprüft; automatische Zustellung noch offen.",
       "group": "Code"
     },
     {
@@ -297,8 +297,8 @@
     },
     {
       "date": "2026-12-15",
-      "title": "Build 12: Glocke und Vorlauf nach Neustart bestätigt",
-      "summary": "Die 30-Minuten-Auswahl und der Planstatus blieben bei Hannes erhalten. Der Erinnerungszweig enthält jetzt den PC-Karteneditor aus PR #70. Ein Browsertest prüft Änderungen in der Prager Festivalnacht."
+      "title": "Erinnerungen für Mein Plan in main übernommen",
+      "summary": "PR #67 enthält die Glocke und die Auswahl mit 15 oder 30 Minuten Vorlauf. Build 12 behält die Auswahl und den Planstatus nach dem Neustart. Die Verlegung über Mitternacht und die Absage wurden im Browser mit simulierter iPhone-Schnittstelle geprüft."
     },
     {
       "date": "2026-12-03",
@@ -382,7 +382,7 @@
   },
   "web": {
     "label": "Web-Stand separat nachprüfbar",
-    "summary": "PR #67 mit den Erinnerungen ist in main enthalten. Die Veröffentlichung der Kartenentwürfe und des Versionsschutzes ist freigegeben. Den tatsächlich ausgelieferten Stand zeigt /development. Web-Deploys aktualisieren die installierte iPhone-App nicht.",
+    "summary": "Seit 937a04c1 enthält main den PC-Karteneditor und die Erinnerungen für Mein Plan. Das Update für private Kartenentwürfe ist zur Veröffentlichung freigegeben. Die verlinkte Versionsseite zeigt den tatsächlich ausgelieferten Web-Stand. Im Web muss die App für Erinnerungen geöffnet bleiben. iPhone-Updates laufen separat über TestFlight.",
     "url": "https://realm-staging.heidlhannes95.workers.dev/development"
   },
   "gateOverrides": {
