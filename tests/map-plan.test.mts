@@ -1,4 +1,7 @@
 import assert from 'node:assert/strict'
+import { drawNetwork } from '../src/admin/mapNetwork.ts'
+import { freeSegment } from '../src/map/freeRouting.ts'
+import type { MapArea } from '../src/map/plan.ts'
 import { emptyPlan, parseMapPlan, mapIssues, walkingRoute, inside, segmentInside, fromGeo, toGeo, mercator, mergeMapSources, designSources } from '../src/map/plan.ts'
 const pois = [{ id: 'a', x: 100, y: 200 }, { id: 'b', x: 900, y: 200 }]
 const plan = emptyPlan()
@@ -170,3 +173,61 @@ const firstFrame = frameWorkspace({ ...oldLayout, plan: { ...oldLayout.plan, geo
 assert.deepEqual(firstFrame.stages, oldLayout.stages, 'initial georeferencing retains legacy normalized layout')
 assert.deepEqual(firstFrame.pois, oldLayout.pois)
 console.log('✓ Free/focal camera, bounded world tiles, four-corner frame and geographic object preservation')
+
+// Guided editor connections survive a normal version-1 save/reload.
+const network = { ...emptyPlan(), geo: plan.geo, boundary: plan.boundary }
+const gate = drawNetwork(network, { x: 500, y: 200 }, 15, { passage: true })
+const startPath = drawNetwork(gate.plan, pois[0], 15, { poi: 'a' })
+const endPath = drawNetwork(startPath.plan, pois[1], 15, { from: startPath.node, poi: 'b' })
+assert.match(startPath.node, /^w\d+$/, 'POI metadata cannot override a new network node identity')
+assert.deepEqual(Object.keys(endPath.plan.nodes.find(n => n.id === startPath.node)!).sort(), ['id', 'x', 'y'])
+assert.deepEqual(endPath.plan.edges.map(e => [e.from, e.to]), [[startPath.node, gate.node], [gate.node, endPath.node]], 'line snaps through the passage')
+assert.equal(walkingRoute({ ...parseMapPlan(endPath.plan), verified: true }, pois, 'a', 'b')?.meters, 800)
+const split = drawNetwork(endPath.plan, { x: 300, y: 205 }, 15, { passage: true })
+assert.equal(split.plan.nodes.find(n => n.id === split.node)?.y, 200, 'a new passage splits the nearby existing path')
+assert.equal(split.plan.edges.length, 3)
+const closedPath = structuredClone(startPath.plan)
+closedPath.barriers = [[{ x: 400, y: 0 }, { x: 400, y: 940 }]]
+const beforeRejected = JSON.stringify(closedPath)
+assert.throws(() => drawNetwork(closedPath, pois[1], 15, { from: startPath.node, poi: 'b' }), /Sperre/)
+assert.equal(JSON.stringify(closedPath), beforeRejected, 'rejected path leaves no partial writes')
+assert.throws(() => drawNetwork(network, { x: -1, y: 200 }, 15, { passage: true }), /innerhalb/)
+console.log('✓ Passage snapping, existing-path junctions, automatic stage access, round trips and atomic rejection')
+
+const meadow = (id: string, points: { x: number; y: number }[]): MapArea => ({ id, name: id, kind: 'camping', points, walkable: true, blocked: false, height: 0, color: '#84cc16', label: points[0], labelSize: 20, labelAngle: 0 })
+const rectangle = (x1: number, y1: number, x2: number, y2: number) => [{ x: x1, y: y1 }, { x: x2, y: y1 }, { x: x2, y: y2 }, { x: x1, y: y2 }]
+const free = { ...network, verified: true, design: { background: '#171b23', source: 'own' as const, areas: [meadow('meadow', rectangle(0, 0, 1000, 940))] } }
+assert.deepEqual(mapIssues(free, pois), [])
+assert.equal(walkingRoute(parseMapPlan(free), pois, 'a', 'b')?.meters, 800, 'open meadow needs no invented paths or access links')
+assert.equal(walkingRoute({ ...free, verified: false }, pois, 'a', 'b'), null, 'free areas still require review')
+const legacyFree = structuredClone(free); delete legacyFree.design.areas[0].walkable
+assert.equal(walkingRoute(legacyFree, pois, 'a', 'b'), null, 'old decorative camping areas never become routable implicitly')
+const fenced = structuredClone(free); fenced.barriers = [[{ x: 500, y: 0 }, { x: 500, y: 600 }]]
+const detour = walkingRoute(fenced, pois, 'a', 'b')
+assert.ok(detour && detour.meters > 1100, 'route goes around the fence end')
+assert.ok(detour.points.slice(1).every((p, i) => freeSegment(detour.points[i], p, fenced)))
+fenced.barriers[0][1].y = 940
+assert.equal(walkingRoute(fenced, pois, 'a', 'b'), null, 'closed fence cannot be crossed')
+fenced.nodes = [{ id: 'gate1', x: 500, y: 200 }]
+assert.equal(walkingRoute(fenced, pois, 'a', 'b'), null, 'a passage marker alone does not punch a hole in a fence')
+fenced.barriers = [[{ x: 500, y: 0 }, { x: 500, y: 150 }], [{ x: 500, y: 250 }, { x: 500, y: 940 }]]
+assert.equal(walkingRoute(fenced, pois, 'a', 'b')?.meters, 800, 'route passes through an actual open gate')
+const mixed = structuredClone(free)
+mixed.design.areas = [meadow('west', rectangle(0, 0, 300, 940)), meadow('east', rectangle(700, 0, 1000, 940))]
+assert.equal(walkingRoute(mixed, pois, 'a', 'b'), null, 'no shortcut over unmarked ground between two meadows')
+mixed.nodes = [{ id: 'gate1', x: 300, y: 700 }, { id: 'gate2', x: 700, y: 700 }]
+mixed.edges = [{ from: 'gate1', to: 'gate2', blocked: false }]
+const combined = walkingRoute(mixed, pois, 'a', 'b')
+assert.ok(combined && combined.points.some(p => p.x === 300 && p.y === 700) && combined.points.some(p => p.x === 700 && p.y === 700), 'meadow → road → entrance → meadow')
+mixed.edges[0].blocked = true
+assert.equal(walkingRoute(mixed, pois, 'a', 'b'), null)
+const lake = structuredClone(free); lake.design.areas.push({ ...meadow('lake', rectangle(400, 100, 600, 300)), kind: 'water', walkable: false, blocked: true })
+const aroundLake = walkingRoute(lake, pois, 'a', 'b')
+assert.ok(aroundLake && aroundLake.meters > 800)
+assert.ok(aroundLake.points.slice(1).every((p, i) => freeSegment(aroundLake.points[i], p, lake)))
+assert.equal(freeSegment({ x: 100, y: 100 }, { x: 900, y: 100 }, { ...free, design: { ...free.design, areas: [meadow('concave', concave)] } }), false)
+assert.throws(() => parseMapPlan({ ...free, design: { ...free.design, areas: [{ ...free.design.areas[0], blocked: true }] } }), /gesperrte/)
+console.log('✓ Free meadows, road/gate transitions, fence detours, closed gates, lakes, concave areas and legacy opt-in')
+
+const outsideSamePlace = [...pois, { id: 'outside1', x: 500, y: 400 }, { id: 'outside2', x: 500, y: 400 }]
+assert.equal(walkingRoute(mixed, outsideSamePlace, 'outside1', 'outside2'), null, 'coincident unconnected places outside free areas are not routable')

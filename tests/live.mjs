@@ -1108,6 +1108,7 @@ try {
     await visitor.keyboard.press('Escape')
     await org.getByRole('tab', { name: 'Karte' }).click()
     await org.getByLabel('Bühne Wiese – mit Pfeiltasten verschieben').waitFor() // stages are on the map from the start
+    await org.getByLabel('Alle Einstellungen anzeigen').check() // legacy image-plan editing uses the expanded controls
     await org.locator('input[type=file][accept^="image/png"]').last().setInputFiles({ name: 'plan.png', mimeType: 'image/png', buffer: png })
     await org.getByRole('button', { name: 'Plan entfernen' }).waitFor()
     await org.getByRole('button', { name: 'Ort setzen', exact: true }).click()
@@ -1132,6 +1133,7 @@ try {
     await visitor.getByRole('button', { name: /Schließfächer/ }).first().waitFor()
 
     // Vector plan persists through the real API and renders without the editor's aerial reference.
+    await org.getByLabel('Alle Einstellungen anzeigen').check() // saving reloads the editor with collapsed settings
     await org.getByLabel('Neue Fläche', { exact: true }).selectOption('stage')
     await org.getByRole('button', { name: 'Rechteck setzen', exact: true }).click()
     await org.getByLabel('Flächenname', { exact: true }).fill('Testwiese Stage')

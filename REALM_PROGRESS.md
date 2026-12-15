@@ -1499,3 +1499,107 @@ Build-10-Zustellbelege bleiben Build 10 zugeordnet. Auf Build 11 bleiben geplant
 **Vorheriger Prüflauf:** Die CI für `35a89fec` ist in allen fünf Jobs grün. Neuerer Lauf [47147250205](https://github.com/hhGrotDev95/Realm/actions/runs/47147250205): Web, API, Firefox und Live-Integration bestanden; WebKit scheiterte beim ersten Wartezustand nach Glockenklick im manuellen Ablehnungsfall. Drei gezielte lokale WebKit-Repros bestanden, damit ist keine Produktursache belegt. Ein Test-only-Fix wartet auf sichtbares Sheet im Viewport und ergänzt begrenzte passive Diagnose; Reviewer fand keine offenen Befunde. Die vollständige Reminder-Browsersuite nach diesem Fix besteht lokal in Chrome und WebKit, Chrome-Smoke und DE/EN-Screenshots bestanden bereits zuvor. Build 12 wurde aus `4c155ec8` archiviert/exportiert (53 saubere Webdateien, geprüfte Signatur/Distribution), aber wegen roter CI nicht hochgeladen. Dieser Kandidat blieb unveröffentlicht; der erfolgreiche Neubau und aktuelle Verteilstand folgen im Nachtrag.
 
 **Build 12 intern hochgeladen:** Build 12 aus dem sauberen Quellstand `51ce5aca` ist am 03.12.2026 um 17:41:04 Europe/Berlin als TestFlight Internal Only hochgeladen. Alle fünf [CI-Jobs 47150590232](https://github.com/hhGrotDev95/Realm/actions/runs/47150590232) bestehen, einschließlich WebKit und Live-Integration. Archiv und Distribution sind signiert und geprüft; 53 Webdateien stimmen bytegleich mit dem sauberen Quellstand überein, die Distribution enthält keine Debug-Berechtigung. Installation und Bedienprüfung von Build 12 sind noch offen. Lokale Reminder-Suiten in Chrome/WebKit, Chrome-Smoke, Typprüfung, Web-Build, 659 Übersetzungstexte, Owner-Build/15 Tests und unabhängiger Review bestehen. Screenshots zeigen die 40-px-Leiste ohne Überlauf in Deutsch/Englisch bei 320/390 px. Der vorherige Kandidat `4c155ec8` wurde nach WebKit-CI-Zeitüberschreitung nicht hochgeladen. Eine reine Testkorrektur wartet vor dem normalen Klick auf das Sheet im sichtbaren Bereich und ergänzt begrenzte passive Diagnosen; die damalige Ursache bleibt unbelegt. Build 11 ist laut Hannes installiert, Profil/Favoriten und Auswahl sind erhalten. Geplanter Act-Status nach Wechsel auf 30 Minuten und Erhalt nach vollständigem Neustart bleiben am iPhone offen. Die Zustellbelege A/B/C gelten weiterhin ausschließlich für Build 10. Kein neues Testfestival, PR #67 ungemergt, Main `1222366` erhalten, 3/17 Freigabepunkte unverändert; keine öffentliche Store-Einreichung. Nächster Schritt: Build 12 über TestFlight installieren, Datenerhalt und Glocken-Dialog prüfen, auf Echtzeit wechseln und 30-Minuten-Planstatus samt Erhalt nach vollständigem App-Neustart bestätigen.
+
+## Geführter PC-Karteneditor und frei begehbare Flächen (03.12.2026, Codex)
+
+- Hannes ersetzt die überladene Kartenbedienung durch einen geführten Ablauf:
+  Standort, Gelände, Stages, Durchgänge, Wege, Sperren, Stände und abschließendes
+  Prüfen/Speichern. Schwerpunkt ausdrücklich PC mit Maus/Tastatur. Umsetzung nur
+  in realm-admin auf codex/realm-guided-map ab main 1222366; native Arbeitskopie,
+  Xcode und TestFlight nicht angefasst. PR #67 bleibt das parallele iPhone-Paket.
+- Eine zentrale Symbolleiste wählt die Werkzeuge, die rechte Spalte zeigt
+  passende Einstellungen. Unterlage, Stageformen und weitere Optionen sind
+  zunächst eingeklappt. Bestehende Pläne öffnen mit direkt anwählbaren Schritten;
+  offene Lassos/Abgrenzungen müssen vor einem Schrittwechsel abgeschlossen werden.
+  3D bleibt optional. Zusätzliche Flächen/Parkplätze sind jederzeit ergänzbar.
+- Durchgänge sind version-1-kompatible gateN-Wegpunkte. Gezeichnete Wege rasten
+  an nahen Punkten ein; ein Durchgang auf einer vorhandenen offenen Kante teilt
+  sie. Ein Stage-/Ortsklick beim Wegezeichnen setzt den ausdrücklichen Zugang.
+  Ungültige Verbindungen werden atomar verworfen, ohne den gültigen Plan zu ändern.
+- Auf Nutzerkorrektur unterstützen explizit frei begehbare Flächen die Strecke
+  Campingwiese → Straße → Eingang → freie Fläche. Gesperrte Flächen, Zäune,
+  Geländegrenzen und Lücken bleiben wirksam. Ein Durchgangsmarker allein öffnet
+  keine Wand. Dekorationsflächen bestehender Pläne werden nicht automatisch frei.
+  Die API erhält fehlende Freiflächenflags bei älteren Editoren, respektiert aber
+  ausdrückliches Abschalten/Sperren und nimmt ungesicherte Freigaben zurück.
+- Tatsächlich geprüft: Karten-/Routing-Units, Web- und Worker-Typprüfung,
+  Staging-Build, Owner-Build/15 Owner-Tests, 624 übersetzte UI-Texte,
+  18 isolierte Chrome-Admin-Browserfälle,
+  46 API-Fälle sowie Migrationserhalt (4 alte + 18 neue). Der neue geführte Ablauf
+  wurde in der Desktopansicht einschließlich axe, Speichern und Weiterbearbeiten
+  geprüft; bestehende responsive Regressionen bleiben Teil der bisherigen Suite.
+  Browserprüfung nutzt ausschließlich API-/Luftbild-Fixtures. Desktopansicht
+  visuell geprüft. Eigene Implementierungsprüfung, keine Unteragenten in diesem
+  Seitengespräch und daher kein behaupteter unabhängiger Review.
+- Bei der Bedienprüfung wurden verdeckte Kartenbereiche, zu kleine anklickbare
+  Durchgangslabels und kurzzeitig kontrastarme aktivierte Buttons korrigiert.
+  Die alten Kartenprüfungen öffnen die nun eingeklappten Einstellungen bewusst.
+  Die abschließende komplette Browser-Suite bestand nach diesen Korrekturen.
+- Grenzen: kein GPS, Straßenroutinganbieter/-import, neuer Schlüssel oder
+  Bezahldienst; keine Migration und keine echten Festival-Schreibzugriffe.
+  Freiflächenrouting ist schematisch und auf 700 Sichtbarkeitspunkte begrenzt;
+  komplexe Pläne oder sehr enge Durchlässe können ohne Route bleiben. Keine
+  ungeprüfte Luftlinien-Ausweichroute. Neue native Berechnung braucht später
+  einen eigenen iPhone-Build. Reale Wegefreigabe bleibt Veranstalteraufgabe.
+- Geänderte Bereiche: MapEditor/MapWorkflow, AreaInspector, admin/mapNetwork,
+  gemeinsame Planprüfung/freeRouting, Besucher-Routentext/Übersetzung, Styles,
+  API-Altclient-Erhalt, Tests sowie Karten-/Owner-/Fortschrittsdokumentation.
+  Paket lokal geprüft; separater Review-PR #70 veröffentlicht. Kein
+  Merge oder Live-Deploy dieses neuen Pakets. Native Nachweise und 3/17 Gates
+  bleiben unverändert. Nächster Schritt: PR/CI prüfen, danach PC-Ablauf erproben.
+- Erste PR-CI: Web/Chromium, Firefox, WebKit, API und Owner-Prüfung bestanden.
+  Die Backend-Integration wartete im alten Bildplan-Szenario auf nun eingeklappte
+  Einstellungen. Der Test öffnet sie jetzt ausdrücklich beim Einstieg sowie nach
+  dem Speichern; seine Upload-, Positions- und Persistenzprüfungen bleiben erhalten.
+  Die vollständige Integration und PR-CI werden für diesen Testnachtrag erneut
+  ausgeführt; Abschlussbelege folgen im PR und in der privaten Dokumentation.
+
+## Freigegebene Veröffentlichung des PC-Karteneditors (03.12.2026, Codex)
+
+- Hannes beauftragt ausdrücklich die Live-Übernahme von PR #70 ins bestehende
+  Adminportal, damit der neue Karteneditor am PC erprobt werden kann. Umsetzung
+  ausschließlich in realm-admin; native Arbeitskopie, Xcode, TestFlight und der
+  parallele Erinnerungs-PR #67 bleiben unberührt. Keine echte Festivalbearbeitung.
+- Geprüfter Quellstand d362ccc28b1871addfa8b88a7714bba760f42529: alle fünf
+  CI-Jobs (47198909388) und Owner-Prüfung (47198909295) bestanden. Vollständige
+  lokale Backend-Integration nach Anpassung des alten Bildplan-Tests bestanden.
+  Neuer Desktopablauf und bestehende Kartenfälle sind in Chromium, Firefox
+  und WebKit geprüft; der vorangehende Implementierungseintrag enthält Details.
+- Dieser Freigabenachtrag ändert nur Fortschritts- und Owner-Dokumentation.
+  Produktcode entspricht exakt dem geprüften Commit. Die Dokumentation wird mit
+  Owner-Build, 15 Owner-Tests und Diff-Prüfung validiert. Keine neue Migration;
+  die bestehende Pipeline prüft Migrationen im expliziten Staging-Environment.
+- Vorher/Nachher öffentliche Festivaldokumente vergleichen; App/Assets/API,
+  AASA GET/HEAD und native/Web-CORS nach der Auslieferung kontrollieren. Auf den
+  tatsächlich ausgelieferten Assets den geführten Desktopablauf mit isolierten
+  API-Fixtures einschließlich Speichern/Neuladen prüfen. Keine echten
+  Festival-Schreibanfragen. Erfolg erst bei übereinstimmender sauberer Buildinfo
+  und bestandenen Nachprüfungen melden; Abschlussbelege folgen im PR und privat.
+- Owner-Status auf die freigegebene Veröffentlichung und anschließende PC-
+  Erprobung ausgerichtet. Native Nachweise und 3/17 Release-Gates unverändert.
+  Nächster Schritt: Freigabenachtrag prüfen, PR #70 zusammenführen, main-/
+  Staging-Pipeline und öffentliche Auslieferung bestätigen. Danach kann Hannes
+  den neuen Ablauf am PC mit bestätigten Veranstalterdaten ausprobieren.
+
+## Glocke und PC-Karteneditor gemeinsam geprüft (15.12.2026, Codex)
+
+- Auf `codex/realm-native-reminders` den Stand von `origin/main` (`6be954c7`,
+  einschließlich PR #70) lokal zusammengeführt. Konflikte in `src/styles.css`,
+  dieser Übergabe und `docs/PROJECT_STATUS.json` aufgelöst. Die Staging-Buildinfo
+  bestätigt genau diesen sauberen main-Stand. Die fünf grünen Jobs in Lauf
+  47153733631 gehören zum bisherigen PR #67 (`109b13e0`), nicht zur lokalen Integration.
+- `tests/reminder-browser.mjs` prüft die einzeilige Leiste bei 320 und 390 px
+  auf Deutsch und Englisch, das Öffnen und Schließen der Glocke ohne dauerhafte
+  Auswahl im Plan sowie beide Vorlaufzeiten nach dem Wechsel aus dem Demomodus.
+  Web-Build, Importtests, native Swift-Erinnerungstests und WebKit-Erinnerungstest
+  bestanden. Chrome meldete Erfolg für Erinnerungen und Admin-Karteneditor;
+  unter Node 26 und 22 hing anschließend die Prozessbereinigung. Beide Chrome-
+  Läufe nach den Erfolgsmeldungen manuell beendet, kein regulärer Exit belegt.
+  WebKit unter Node 22 mit Exit 0. Unabhängige Prüfung ohne Befund.
+  `docs/WINTER_RELEASE_PLAN.md` und Owner-Status aktualisiert; Owner-Build,
+  alle 15 Owner-Tests und Diff-Prüfung bestanden.
+- Lokale Integration noch ohne Merge-Commit oder Push; keine Veröffentlichung.
+  Build 12 bleibt der interne Upload vom 03.12. aus `51ce5aca`. Am iPhone
+  Profil/Favoriten und Glocke prüfen, ggf. „Echtzeit verwenden“, 15 → 30 Minuten
+  wählen und bei einem Favoriten mit ausreichend Vorlauf nach Neustart den
+  Planstatus prüfen. Danach PR #67 aktualisieren und neue CI abwarten. 3/17.

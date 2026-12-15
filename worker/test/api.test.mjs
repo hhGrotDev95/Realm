@@ -734,6 +734,17 @@ try {
     assert.deepEqual((await doc()).festival.mapPlan.design, mixedDesign, 'older design editor cannot drop Thüringen attribution')
     assert.equal((await put({ mapPlan: { ...plan, verified: false, design: { ...design, source: 'unknown' } }, stages, pois })).status, 400)
     assert.deepEqual((await doc()).festival.mapPlan.design, mixedDesign, 'invalid provenance write is atomic')
+    const meadow = { ...design.areas[0], id: 'meadow', name: 'Camping', kind: 'camping', points: plan.boundary, blocked: false, walkable: true, height: 0 }
+    const freePlan = { ...plan, barriers: [], nodes: [], edges: [], access: [], design: { ...mixedDesign, areas: [meadow] } }
+    assert.equal((await put({ mapPlan: freePlan, stages, pois })).status, 200, 'reviewed free meadow needs no invented paths')
+    assert.equal((await doc()).festival.mapPlan.design.areas[0].walkable, true)
+    const { walkable, ...legacyArea } = meadow
+    assert.equal((await put({ mapPlan: { ...freePlan, verified: false, design: { ...mixedDesign, areas: [legacyArea] } }, stages, pois })).status, 200)
+    assert.equal((await doc()).festival.mapPlan.design.areas[0].walkable, true, 'legacy edits preserve free-area flag')
+    assert.equal((await doc()).festival.mapPlan.verified, false)
+    assert.equal((await put({ mapPlan: { ...freePlan, verified: false, design: { ...mixedDesign, areas: [{ ...meadow, walkable: false }] } }, stages, pois })).status, 200)
+    assert.equal((await doc()).festival.mapPlan.design.areas[0].walkable, false, 'explicit opt-out is respected')
+    assert.equal((await put({ mapPlan: { ...freePlan, design: { ...mixedDesign, areas: [{ ...meadow, blocked: true }] } }, stages, pois })).status, 400, 'blocked area cannot also be freely walkable')
     assert.equal((await put({ mapPlan: null, stages, pois: before.pois.filter(p => p.cat !== 'stage') })).status, 200)
     assert.equal((await doc()).festival.mapPlan, null)
   })

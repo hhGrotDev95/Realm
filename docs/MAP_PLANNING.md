@@ -6,49 +6,51 @@ freigegeben. Der tatsächliche Auslieferungsstand ist unter /development
 nachprüfbar; PR-/Build-Prüfungen allein belegen keine Veröffentlichung.
 Die bestehende iPhone-Arbeitskopie und TestFlight-Verteilung bleiben unabhängig.
 
-## Bedienung
+## Geführter PC-Editor
 
-1. Im Adminportal das Festival und **Karte** auswählen. Unter **Standort finden**
-   ungefähre Koordinaten oder einen vollständigen Kartenlink mit Koordinaten
-   eintragen und **Standort mit Luftbild anzeigen** wählen. `@lat,lng` und
-   `map=zoom/lat/lng` werden lokal ausgelesen; Kurzlinks und Adresssuche werden
-   nicht aufgelöst. In Thüringen lädt die GDI-Th-Luftbildunterlage, in Tschechien
-   ČÚZK, andernorts OSM. Unter **Luftbildquelle** lässt sich die automatische
-   Auswahl bei Bedarf auf Thüringen oder Tschechien umstellen.
-   Diese Suche bewegt nur die Kamera und ändert keine gespeicherten Orte.
-2. Mit Mausrad/Trackpad frei zoomen; **Karte verschieben** und Ziehen bewegen die
-   Karte auch außerhalb des bisherigen Arbeitsbereichs. Plus/Minus und
-   Richtungstasten bleiben verfügbar. **Vier Geländepunkte setzen** wählen und
-   vier Eckpunkte der Reihe nach um das Gelände anklicken. Punkte können vor dem
-   Übernehmen entfernt oder verworfen werden. **Gelände übernehmen** richtet den
-   Arbeitsbereich ein und setzt die geschlossene Außengrenze. **Ganzes Gelände**
-   bringt die Kamera zurück. Die manuelle Standort-/Maßstabsanpassung bleibt für
-   bestehende Pläne verfügbar; sie verändert bewusst deren geografische Lage.
-3. **Festivalgelände zeichnen**, **Zeltplatz zeichnen**, **See zeichnen** oder
-   **Parkplatz zeichnen** startet ein Polygon-Lasso mit passender Farbe. Eckpunkte
-   anklicken, am ersten Punkt oder mit Enter schließen. Name und Farbe lassen
-   sich sofort oder später ändern; vorläufige Namen sind speicherbar. Backspace
-   entfernt den letzten Punkt, Escape verwirft die offene Zeichnung (bei Fokus
-   im Kartenfeld). Zum Verschieben während des Zeichnens die mittlere Maustaste
-   oder das Handwerkzeug verwenden, danach das Zeichenwerkzeug erneut wählen.
-   **Gelände umranden** bleibt für detaillierte Außenlinien verfügbar.
-   **Wand / Sperre zeichnen** setzt offene Linien für Wände und Zäune;
-   **Neue Linie beginnen** trennt mehrere Sperren.
-4. **Wegpunkte verbinden** zeichnet ausdrücklich begehbare Verbindungen.
-   Vorhandene Punkte lassen sich verbinden, Verbindungen sperren oder entfernen.
-   Ein zeichnerisches Kreuzen zweier Linien erzeugt keine neue Verbindung.
-5. Orte und Stände setzen, verschieben und mit Symbol/Farbe kennzeichnen.
-   Jeder erreichbare Ort braucht einen ausdrücklich gewählten **Zugang über
-   Wegpunkt**. Auch diese gelbe Verbindung muss frei begehbar sein.
-6. Start und Ziel wählen und den Testweg ansehen. Erst nach tatsächlicher
-   Geländekontrolle bzw. Prüfung anhand eines freigegebenen Plans die Wegefreigabe
-   bestätigen und **Karte speichern**. Unvollständige Geometrie kann als Entwurf
-   gespeichert werden. Es werden keine echten Festivaldaten erfunden.
+Der Editor ist für die Arbeit am PC mit Maus und Tastatur ausgelegt. Eine
+Werkzeugleiste direkt an der Karte wählt Auswahl, Verschieben, Gelände, Stages,
+Durchgänge, Wege, Sperren, Orte und Flächen. Rechts stehen die Einstellungen zum
+aktiven Schritt oder ausgewählten Objekt. Kartenunterlagen, Stageformen und
+weitere Einstellungen sind zunächst eingeklappt. **Alle Einstellungen anzeigen**
+öffnet bei Bedarf die vollständigen bisherigen Bearbeitungsmöglichkeiten.
+
+1. **Standort:** Koordinaten oder einen vollständigen Kartenlink eintragen und
+   **Standort mit Luftbild anzeigen** wählen. Thüringen nutzt GDI-Th, Tschechien
+   ČÚZK, andere Orte OSM. Die Suche verändert keine bestehenden Ortspositionen.
+2. **Gelände:** Vier Punkte setzen und **Gelände übernehmen**. Zoomen und Ziehen
+   bleiben möglich. Zusätzliche Camping-, Festival-, See- oder Parkplatzflächen
+   lassen sich mit dem Polygon-Lasso zeichnen und nach dem Schließen benennen.
+3. **Stages:** Vorhandene Stage-Symbole an ihren Platz ziehen. Formvorlagen,
+   Größe und Drehung stehen rechts bereit; neue Line-up-Stages werden weiterhin
+   unter **Bühnen** angelegt. Formen und Line-up-Stages bleiben getrennte Objekte.
+4. **Durchgänge:** Tore und Übergänge anklicken. Ein Durchgang auf einem vorhandenen
+   Weg teilt diesen und bleibt verbunden. Ein Marker allein öffnet keine Wand.
+5. **Wege:** Start-Stage anklicken, Wegpunkte setzen, Ziel-Stage anklicken. Die
+   Ortszugänge werden dabei mitgespeichert. Bestehende Punkte/Durchgänge innerhalb
+   von 14 Bildschirm-Pixeln rasten ein; Punkte nahe der gezeichneten Linie werden
+   eingebunden. Ein Klick nahe einer bestehenden offenen Kante setzt einen
+   verbundenen Abzweig. Bloßes Kreuzen zweier Linien ohne Verbindungspunkt verbindet
+   sie nicht. Unzulässige Verbindungen werden ohne Teiländerung zurückgewiesen.
+6. **Sperren:** Wände und Zäune als Linien zeichnen. **Neue Linie beginnen** trennt
+   Sperren. An Durchgängen eine tatsächliche Lücke lassen; eine durchgehende Wand
+   verhindert die Route auch bei vorhandenem Durchgangsmarker.
+7. **Stände:** Standtyp auswählen, auf die Karte klicken und Name, Symbol/Farbe
+   oder Details rechts bearbeiten. Weitere Parkplätze und Flächen bleiben über
+   **Weitere Flächen** jederzeit ergänzbar.
+8. **Prüfen & speichern:** Start/Ziel testen, tatsächliche Begehbarkeit prüfen und
+   speichern. Unvollständige Pläne dürfen als Entwurf gespeichert werden. Nach
+   erneutem Öffnen eines verankerten Plans sind alle Schritte direkt erreichbar.
+
+Beim Anlegen führen **Zurück** und **Weiter** durch die Schritte; spätere Werkzeuge
+werden erst im Verlauf freigeschaltet. Eine offene Lasso-/Geländezeichnung zuerst
+abschließen oder verwerfen. Ein Speichern zwischendurch ist möglich. Der Schritt
+selbst ist keine veröffentlichte Festivalinformation und keine Wegefreigabe.
 
 Auswahl/Positionierung funktioniert per Maus, numerischen X/Y-Feldern und
-Pfeiltasten (Umschalt: größerer Schritt). Zoom, Verschieben des Ausschnitts,
-Ortssuche sowie bis zu 30 Schritte Rückgängig/Wiederholen unterstützen die Pflege.
-Ungespeicherte Eingaben bleiben bei API-Fehlern erhalten. Es gibt weiterhin keine
+Pfeiltasten (Umschalt: größerer Schritt). Zoom, Verschieben und bis zu 30 Schritte
+Rückgängig/Wiederholen unterstützen die Pflege. Fehler lassen Eingaben erhalten.
+3D ist ausschließlich eine ausdrücklich geöffnete Vorschau. Es gibt keine lokale
 persistente Entwurfssicherung oder Versionskonfliktauflösung zwischen mehreren
 Admins; parallele Änderungen müssen organisatorisch abgestimmt werden.
 
@@ -71,21 +73,46 @@ blockieren Speichern sowie Undo/Redo, bis sie übernommen oder verworfen wurden.
 Nach der ersten Standortsuche muss der Geländeanker bestätigt werden, bevor neue
 Flächen auf der Unterlage gezeichnet werden können.
 
-## Wegprüfung und Grenzen
+## Freie Flächen und feste Wege
 
-Die gemeinsame Prüfung kontrolliert den Geländeumriss, alle offenen Wegsegmente
-und ausdrücklich zugeordneten Ortszugänge. Segmente außerhalb auch konkaver
-Umrisse oder mit Berührung/Kreuzung einer Sperre verhindern die Freigabe.
-Dijkstra findet Wege nur im eingetragenen Netz; gesperrte Kanten werden ausgelassen.
-Nicht angeschlossene Orte und getrennte Teilnetze erzeugen keine Route.
+**Frei begehbare Fläche** ist eine ausdrückliche Eigenschaft der Kartenfläche.
+Neue Camping-, Bereichs- und Grünflächen erhalten sie zunächst; bestehende
+Dekorationsflächen werden nicht automatisch freigeschaltet. Gesperrte Flächen
+können nicht gleichzeitig frei begehbar sein. Ein Wechsel zu Gebäude, Stage,
+Wasser oder Sperrfläche schaltet freie Begehbarkeit aus und setzt die Wegefreigabe
+zurück. Auch sonstige Geometrieänderungen benötigen eine erneute Prüfung.
 
-Die Besucherkarten-Anbindung zeichnet nur gültige freigegebene Wege und ersetzt
-fehlende Strecken durch einen Hinweis auf die Beschilderung. Es gibt keine
-automatische Luftlinienverbindung. Keine GPS-Ortung, Turn-by-turn-Navigation,
-Erkennung unbekannter Mauern, Ebenen-/Indoor-Modellierung oder Garantie für reale
-Begehbarkeit. Alle Sperren und Zugänge müssen vor Ort gepflegt werden; diese Karte
-ist kein Evakuierungs- oder Rettungsleitsystem. Andere vorhandene Planungsansichten
-können weiterhin grobe Gehzeitschätzungen anzeigen; sie sind keine Wegfreigabe.
+Innerhalb freigegebener Freiflächen berechnet die Karte sichtbare, freie
+Verbindungen und Umwege um eingetragene Hindernisse. Explizite Wege verbinden
+getrennte Flächen. Dadurch ist **Campingwiese → Straße → Eingang → freie
+Festivalfläche** möglich, ohne ein künstliches Wegenetz durch die ganze Wiese zu
+zeichnen. Orte innerhalb einer solchen Fläche brauchen keinen separaten
+Zugangs-Wegpunkt; außerhalb brauchen sie weiterhin einen ausdrücklichen Zugang.
+Die Linienprüfung berücksichtigt die gesamte Strecke, auch konkave Grenzen,
+Lücken zwischen Flächen, Seen, Gebäude und Zäune. Gesperrte Wegkanten sind für
+freie Verbindungen ebenfalls Hindernisse. Eine fehlende Route wird niemals durch
+eine ungeprüfte Luftlinie ersetzt.
+
+Die Berechnung nutzt einen begrenzten Sichtbarkeitsgraphen (höchstens 700 Punkte),
+mit kleinen Versätzen um Hindernisecken. Sehr komplexe Pläne oder schmale Spalten
+können deshalb ohne Route bleiben; kein Anspruch auf den mathematisch kürzesten
+oder barrierefreien Weg. Der Plan ist schematisch und muss anhand freigegebener
+Veranstalterdaten bzw. vor Ort geprüft werden. Dies ist kein Rettungsleitsystem.
+
+Das optionale `walkable`-Feld ergänzt das bestehende Version-1-Dokument, ohne
+Datenbankmigration. Durchgänge sind gewöhnliche Knoten mit `gateN`-Kennung.
+Ältere Editoren dürfen Begehbarkeitsangaben gleichnamiger Flächen nicht still
+löschen; die API erhält sie bei fehlendem Feld und nimmt die Freigabe zurück.
+Explizites `false` oder eine Sperrung wird respektiert. Alte native App-Builds
+berechnen diese neue Freiflächenroute noch nicht; ein Web-Deploy aktualisiert
+keinen installierten iPhone-Build.
+
+GPS liefert nur die Position. Straßenrouting benötigt zusätzlich die Wege- und
+Zugangsdaten des Anbieters; temporäre Zäune und Festivaldurchgänge sind damit nicht
+als bekannt vorauszusetzen. Auch Google nennt mögliche Lücken bei Fußwegen in
+seiner [Routes-Dokumentation](https://developers.google.com/maps/documentation/routes/route-opt).
+Dieses Paket fügt keinen GPS-Zugriff, Straßenimport, Routinganbieter, API-Key oder
+Bezahldienst hinzu. Außerhalb des gepflegten Plans gibt es keine neue Navigation.
 
 ## Kartenanbieter und Datenfluss
 

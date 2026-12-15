@@ -1,7 +1,7 @@
 {
   "projectName": "Realm · Winter 2027",
-  "reviewedAt": "2026-12-03",
-  "reviewedHandoff": "## Kompakte Erinnerungen über Glocken-Icon (03.12.2026, Codex)",
+  "reviewedAt": "2026-12-15",
+  "reviewedHandoff": "## Glocke und PC-Karteneditor gemeinsam geprüft (15.12.2026, Codex)",
   "releaseDate": "2027-01-22",
   "reviewedGateStates": {
     "A1": false,
@@ -37,13 +37,13 @@
     },
     {
       "title": "Releasegrenzen",
-      "text": "Sitzung auf Build 5, Text-/Link-Teilen auf Build 6 und Kalendereditor einschließlich Offline-Speichern und Plan-Datei auf Build 8 geprüft. Build 9 bestätigt den Kernpfad der Universal Links: nach einmaliger Auswahl „In Realm öffnen“ öffnen normale Notizen-Tipps die richtige Festival-Einladung im laufenden und kalten App-Start, einschließlich Festivalwechsel. „Beitreten“ wurde nicht angetippt. Build 10 bestätigt einzelne native Erinnerungen nach App-Ende sowie den Offline-/Ausschaltpfad mit automatischer Uhr; diese Zustellbelege werden nicht auf Build 11 übertragen. Build 11 zeigt die automatische Mein-Plan-Auswahl Aus/15/30. Der geplante Act-Status nach Wechsel auf 30 Minuten und der Erhalt nach Neustart sind für Build 11 noch zu prüfen. Vollständige Geräte-/Store-Abnahme bleibt offen."
+      "text": "Sitzung auf Build 5, Text-/Link-Teilen auf Build 6 und Kalendereditor einschließlich Offline-Speichern und Plan-Datei auf Build 8 geprüft. Build 9 bestätigt den Kernpfad der Universal Links: nach einmaliger Auswahl „In Realm öffnen“ öffnen normale Notizen-Tipps die richtige Festival-Einladung im laufenden und kalten App-Start, einschließlich Festivalwechsel. „Beitreten“ wurde nicht angetippt. Build 10 bestätigt einzelne native Erinnerungen nach App-Ende sowie den Offline-/Ausschaltpfad mit automatischer Uhr; diese Zustellbelege werden nicht auf Build 11 übertragen. Build 11 zeigt die automatische Mein-Plan-Auswahl Aus/15/30. Die Geräteprüfung für Build 12 und die Store-Abnahme stehen aus."
     }
   ],
   "nextActions": [
     {
       "title": "Glocken-Dialog in Build 12 am iPhone prüfen",
-      "text": "Die permanente Erinnerungskarte entfällt. Eine Glocke in der Line-up-Leiste öffnet den bestehenden Dialog mit Fokusführung; Erklärungen sind eingeklappt, Status und nötige Aktionen bleiben sichtbar. Die grauen Optionen in Build 11 kamen vom gespeicherten Realm-Demo-Uhrmodus. „Echtzeit verwenden“ wechselt direkt in Echtzeit, ohne allein dadurch Mitteilungsberechtigung anzufordern; danach sind 15/30 Minuten wählbar. Build 12 aus dem sauberen Quellstand 51ce5aca ist am 03.12.2026 um 17:41:04 Europe/Berlin als TestFlight Internal Only hochgeladen. Alle fünf CI-Jobs 47150590232 bestehen, einschließlich WebKit und Live-Integration. Archiv und Distribution sind signiert und geprüft; 53 Webdateien stimmen bytegleich mit dem sauberen Quellstand überein, die Distribution enthält keine Debug-Berechtigung. Installation und Bedienprüfung von Build 12 sind noch offen. Nächster Schritt: Build 12 über TestFlight installieren, Datenerhalt und Glocken-Dialog prüfen, auf Echtzeit wechseln und 30-Minuten-Planstatus samt Erhalt nach vollständigem App-Neustart bestätigen. Build 11 ist laut Hannes installiert, Profil/Favoriten und Auswahl sind erhalten. Geplanter Act-Status nach Wechsel auf 30 Minuten und Erhalt nach vollständigem Neustart bleiben am iPhone offen. Die Zustellbelege A/B/C gelten weiterhin ausschließlich für Build 10. Kein neues Testfestival, PR #67 ungemergt, Main 1222366 erhalten, 3/17 Freigabepunkte unverändert; keine öffentliche Store-Einreichung.",
+      "text": "Build 12 über TestFlight installieren und Profil und Favoriten prüfen. Im Line-up die Glocke öffnen, bei Demo-Uhr „Echtzeit verwenden“ wählen und von 15 auf 30 Minuten wechseln. Bei einem Favoriten mit mehr als 30 Minuten Vorlauf den Planstatus prüfen. Realm vollständig beenden und nach dem Neustart Auswahl und Status kontrollieren.",
       "owner": "Hannes + Entwicklung"
     },
     {
@@ -52,8 +52,8 @@
       "owner": "Hannes + Entwicklung"
     },
     {
-      "title": "Thüringen-Luftbildablauf für Heidewitzka im Adminportal erproben",
-      "text": "Hannes hat die Veröffentlichung des vollständig geprüften PR #69 beauftragt. Nach bestätigter Auslieferung unter Karte ungefähre Koordinaten anzeigen; Thüringen wird automatisch erkannt. Vier Geländepunkte übernehmen und Bereiche mit dem Lasso zeichnen. Stageformen bleiben skalierbar und 3D optional. Reale Geländezuordnung und aktuelle Wege anhand bestätigter Veranstalterdaten kontrollieren; Luftbildauflösung ersetzt keine Vermessung.",
+      "title": "Geführten PC-Karteneditor erproben",
+      "text": "Staging liefert den Karteneditor aus PR #70 aus. Am PC den Ablauf von Standort und Gelände über Stages, Durchgänge und Wege bis zum Speichern mit freigegebenen Veranstalterdaten erproben.",
       "owner": "Hannes + Entwicklung"
     },
     {
@@ -243,8 +243,8 @@
     },
     {
       "label": "Festivalposition und Wegeplanung",
-      "url": "https://github.com/hhGrotDev95/Realm/blob/codex/realm-thueringen-aerial/docs/MAP_PLANNING.md",
-      "description": "Kartenablauf, Thüringen-/ČR-Luftbilder, Koordinatenkontrolle und Grenzen. Auslieferungsstand separat unter /development prüfen.",
+      "url": "https://github.com/hhGrotDev95/Realm/blob/main/docs/MAP_PLANNING.md",
+      "description": "Geführter PC-Editor, frei begehbare Flächen, feste Wege, Durchgänge und Routinggrenzen. Auf Staging mit PR #70 verfügbar.",
       "group": "Dokumentation"
     },
     {
@@ -276,13 +276,29 @@
       "url": "https://github.com/hhGrotDev95/Realm/pull/69",
       "description": "Geprüftes, zur Veröffentlichung freigegebenes Luftbildpaket mit abschließenden CI- und Auslieferungsbelegen.",
       "group": "Code"
+    },
+    {
+      "label": "PC-Karteneditor · Veröffentlichung",
+      "url": "https://github.com/hhGrotDev95/Realm/pull/70",
+      "description": "Geprüftes, zur Veröffentlichung freigegebenes PC-Kartenpaket mit abschließenden CI- und Auslieferungsbelegen.",
+      "group": "Code"
     }
   ],
   "recent": [
     {
+      "date": "2026-12-15",
+      "title": "Glocke und Karteneditor lokal zusammengeführt",
+      "summary": "Alle fünf CI-Jobs für 109b13e0 bestanden vor dem lokalen Abgleich mit PR #70. Der gemeinsame Stand ist noch nicht veröffentlicht. Die Geräteprüfung bleibt offen."
+    },
+    {
       "date": "2026-12-03",
       "title": "Kompakte Glocken-UI in Build 12 intern verteilt",
-      "summary": "Build 12 aus dem sauberen Quellstand 51ce5aca ist am 03.12.2026 um 17:41:04 Europe/Berlin als TestFlight Internal Only hochgeladen. Alle fünf CI-Jobs 47150590232 bestehen, einschließlich WebKit und Live-Integration. Archiv und Distribution sind signiert und geprüft; 53 Webdateien stimmen bytegleich mit dem sauberen Quellstand überein, die Distribution enthält keine Debug-Berechtigung. Installation und Bedienprüfung von Build 12 sind noch offen. Die permanente Erinnerungskarte entfällt. Eine Glocke in der Line-up-Leiste öffnet den bestehenden Dialog mit Fokusführung; Erklärungen sind eingeklappt, Status und nötige Aktionen bleiben sichtbar. Die grauen Optionen in Build 11 kamen vom gespeicherten Realm-Demo-Uhrmodus. „Echtzeit verwenden“ wechselt direkt in Echtzeit, ohne allein dadurch Mitteilungsberechtigung anzufordern; danach sind 15/30 Minuten wählbar. Build 11 ist laut Hannes installiert, Profil/Favoriten und Auswahl sind erhalten. Geplanter Act-Status nach Wechsel auf 30 Minuten und Erhalt nach vollständigem Neustart bleiben am iPhone offen. Die Zustellbelege A/B/C gelten weiterhin ausschließlich für Build 10. Kein neues Testfestival, PR #67 ungemergt, Main 1222366 erhalten, 3/17 Freigabepunkte unverändert; keine öffentliche Store-Einreichung."
+      "summary": "Build 12 wurde am 03.12. aus 51ce5aca intern zu TestFlight hochgeladen. Die kompakte Glocke ersetzt die große Karte. Installation, 30-Minuten-Status und Neustart sind am iPhone noch offen. Zuletzt bestätigt ist Build 11 mit erhaltenem Profil und Favoriten. Zustellung, Offline-Öffnen und Ausschalten wurden auf Build 10 geprüft."
+    },
+    {
+      "date": "2026-12-03",
+      "title": "PC-Karteneditor zur Veröffentlichung freigegeben",
+      "summary": "Hannes beauftragt die Live-Übernahme von PR #70. Alle fünf CI-Jobs und die Owner-Prüfung für d362ccc sind bestanden. Die neue Werkzeugleiste, der geführte Ablauf und frei begehbare Flächen werden über die reguläre main-/Staging-Pipeline ausgeliefert; Abschlussbelege im PR und unter /development. Kein neuer iPhone-Build und keine Bearbeitung realer Festivalinhalte."
     },
     {
       "date": "2026-12-03",
@@ -352,11 +368,11 @@
   ],
   "device": {
     "label": "Build 12 intern hochgeladen · Geräteprüfung offen",
-    "summary": "Build 12 aus dem sauberen Quellstand 51ce5aca ist am 03.12.2026 um 17:41:04 Europe/Berlin als TestFlight Internal Only hochgeladen. Alle fünf CI-Jobs 47150590232 bestehen, einschließlich WebKit und Live-Integration. Archiv und Distribution sind signiert und geprüft; 53 Webdateien stimmen bytegleich mit dem sauberen Quellstand überein, die Distribution enthält keine Debug-Berechtigung. Installation und Bedienprüfung von Build 12 sind noch offen. Build 11 ist laut Hannes installiert, Profil/Favoriten und Auswahl sind erhalten. Geplanter Act-Status nach Wechsel auf 30 Minuten und Erhalt nach vollständigem Neustart bleiben am iPhone offen. Die Zustellbelege A/B/C gelten weiterhin ausschließlich für Build 10. Kein neues Testfestival, PR #67 ungemergt, Main 1222366 erhalten, 3/17 Freigabepunkte unverändert; keine öffentliche Store-Einreichung."
+    "summary": "Build 12 wurde am 03.12. aus 51ce5aca intern zu TestFlight hochgeladen. Die kompakte Glocke ersetzt die große Karte. Installation, 30-Minuten-Status und Neustart sind am iPhone noch offen. Zuletzt bestätigt ist Build 11 mit erhaltenem Profil und Favoriten. Zustellung, Offline-Öffnen und Ausschalten wurden auf Build 10 geprüft."
   },
   "web": {
     "label": "Web-Stand separat nachprüfbar",
-    "summary": "Der Erinnerungsbranch enthält Main 1222366 einschließlich Kartenpaketen PR #68/#69. Der letzte hier separat bestätigte öffentliche /build-info.json-Stand war d135628 (03.12.2026 12:54:49 UTC); aktuelle Web-Auslieferung separat unter /development prüfen. PR #63 wurde mit CI, Staging und Owner-Portal bestätigt. PR #67 ist ungemergt; Build 11 aus 4fe85aca ist als installiert bestätigt; Build 12 aus 51ce5aca ist intern hochgeladen, Installation noch offen. Native App- und Web-Veröffentlichungen sind getrennt.",
+    "summary": "Staging meldete am 15.12. den sauberen Main-Stand 6be954c mit dem PC-Karteneditor aus PR #70. Die Erinnerungen aus PR #67 sind nur lokal damit zusammengeführt. Web-Veröffentlichungen aktualisieren keine installierte iPhone-App.",
     "url": "https://realm-staging.heidlhannes95.workers.dev/development"
   },
   "gateOverrides": {
@@ -368,7 +384,7 @@
     "A2b": {
       "state": "in-progress",
       "owner": "Entwicklung",
-      "note": "Build 9 bestätigt normale Universal-Link-Tipps bei laufender/beendeter App zum richtigen Festival mit Einladung, ohne tatsächlichen Beitritt. Build 12 aus dem sauberen Quellstand 51ce5aca ist am 03.12.2026 um 17:41:04 Europe/Berlin als TestFlight Internal Only hochgeladen. Alle fünf CI-Jobs 47150590232 bestehen, einschließlich WebKit und Live-Integration. Archiv und Distribution sind signiert und geprüft; 53 Webdateien stimmen bytegleich mit dem sauberen Quellstand überein, die Distribution enthält keine Debug-Berechtigung. Installation und Bedienprüfung von Build 12 sind noch offen. Build 11 ist laut Hannes installiert, Profil/Favoriten und Auswahl sind erhalten. Geplanter Act-Status nach Wechsel auf 30 Minuten und Erhalt nach vollständigem Neustart bleiben am iPhone offen. Die Zustellbelege A/B/C gelten weiterhin ausschließlich für Build 10. Kein neues Testfestival, PR #67 ungemergt, Main 1222366 erhalten, 3/17 Freigabepunkte unverändert; keine öffentliche Store-Einreichung. Weitere Geräte-/Fehlerfälle bleiben offen; das Gate bleibt in Bearbeitung."
+      "note": "Build 9: Einladungen im Kalt- und Warmstart geöffnet, kein Beitritt. Build 12 wurde am 03.12. aus 51ce5aca intern zu TestFlight hochgeladen. Die kompakte Glocke ersetzt die große Karte. Installation, 30-Minuten-Status und Neustart sind am iPhone noch offen. Zuletzt bestätigt ist Build 11 mit erhaltenem Profil und Favoriten. Zustellung, Offline-Öffnen und Ausschalten wurden auf Build 10 geprüft."
     },
     "A3": {
       "state": "blocked",

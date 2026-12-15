@@ -636,6 +636,7 @@ try {
       await page.waitForFunction(() => JSON.parse(localStorage.getItem('realm.v2:realm-open-air'))?.clockMode === 'real')
       await page.waitForFunction(() => !document.querySelector('#plan-reminder-choice option[value="15"]')?.disabled)
       assert.equal(await choice.locator('option[value="15"]').isDisabled(), false)
+      assert.equal(await choice.locator('option[value="30"]').isDisabled(), false)
       assert.equal((await nativeCalls(page)).filter(call => call.method === 'requestPermission').length, 0, 'switching to real time is not notification consent')
       assert.equal(await page.evaluate(() => window.__realmReminder.scheduled.length), 0)
 
@@ -739,17 +740,31 @@ try {
     } finally { await context.close() }
   }
 
-  // Optional compact dialog screenshots for visual review at phone widths in German and English.
-  if (process.env.REMINDER_SCREENSHOT_DIR) {
-    await mkdir(process.env.REMINDER_SCREENSHOT_DIR, { recursive: true })
+  {
+    const screenshots = process.env.REMINDER_SCREENSHOT_DIR
+    if (screenshots) await mkdir(screenshots, { recursive: true })
     for (const locale of ['de-DE', 'en-US']) for (const width of [320, 390]) {
-      const { context, page } = await open({ locale, viewport: { width, height: 844 } })
+      const { context, page, errors } = await open({ locale, viewport: { width, height: 844 }, stateOverrides: { plan: ['1-maduk'] } })
       try {
+        const english = locale.startsWith('en')
+        const toolbar = page.locator('.lineup-toolbar')
+        await toolbar.getByText(english ? 'My plan' : 'Mein Plan', { exact: true }).click()
+        await actCard(page, '1-maduk').waitFor()
+        await page.evaluate(() => document.fonts.ready.then(() => true))
+        const compact = await toolbar.evaluate(bar => {
+          const buttons = [...bar.querySelectorAll('button')].map(button => button.getBoundingClientRect())
+          return buttons.length > 0 && buttons.every(b => b.left >= 0 && b.right <= innerWidth + 1 &&
+            b.top < buttons[0].bottom && b.bottom > buttons[0].top)
+        })
+        assert.ok(compact, `${locale} ${width}px: all toolbar buttons fit on one row`)
+        assert.equal(await page.locator('#plan-reminder-choice').count(), 0, 'no permanent settings above the plan')
         await openPlanSettings(page)
-        await reminderDialog(page, locale.startsWith('en')).screenshot({
-          path: join(process.env.REMINDER_SCREENSHOT_DIR, `reminders-${locale.startsWith('en') ? 'en' : 'de'}-${width}.png`),
+        if (screenshots) await reminderDialog(page, english).screenshot({
+          path: join(screenshots, `reminders-${english ? 'en' : 'de'}-${width}.png`),
           animations: 'disabled',
         })
+        await closePlanSettings(page)
+        assert.deepEqual(errors, [])
       } finally { await context.close() }
     }
   }
