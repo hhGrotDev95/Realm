@@ -1,6 +1,6 @@
 # Native Erinnerungen
 
-**Aktuell · Kompakte Erinnerungen über Glocken-Icon · 03.12.2026:** Build 12 aus dem sauberen Quellstand `51ce5aca` ist am 03.12.2026 um 17:41:04 Europe/Berlin als TestFlight Internal Only hochgeladen. Alle fünf [CI-Jobs 47150590232](https://github.com/hhGrotDev95/Realm/actions/runs/47150590232) bestehen, einschließlich WebKit und Live-Integration. Archiv und Distribution sind signiert und geprüft; 53 Webdateien stimmen bytegleich mit dem sauberen Quellstand überein, die Distribution enthält keine Debug-Berechtigung. Installation und Bedienprüfung von Build 12 sind noch offen. Die permanente Erinnerungskarte entfällt. Eine Glocke in der Line-up-Leiste öffnet den bestehenden Dialog mit Fokusführung; Erklärungen sind eingeklappt, Status und nötige Aktionen bleiben sichtbar. Die grauen Optionen in Build 11 kamen vom gespeicherten Realm-Demo-Uhrmodus. „Echtzeit verwenden“ wechselt direkt in Echtzeit, ohne allein dadurch Mitteilungsberechtigung anzufordern; danach sind 15/30 Minuten wählbar. Build 11 ist laut Hannes installiert, Profil/Favoriten und Auswahl sind erhalten. Geplanter Act-Status nach Wechsel auf 30 Minuten und Erhalt nach vollständigem Neustart bleiben am iPhone offen. Die Zustellbelege A/B/C gelten weiterhin ausschließlich für Build 10. Kein neues Testfestival, PR #67 ungemergt, Main `1222366` erhalten, 3/17 Freigabepunkte unverändert; keine öffentliche Store-Einreichung. Nächster Schritt: Build 12 über TestFlight installieren, Datenerhalt und Glocken-Dialog prüfen, auf Echtzeit wechseln und 30-Minuten-Planstatus samt Erhalt nach vollständigem App-Neustart bestätigen.
+**Build 12 · Geräteprüfung 15.12.2026:** Hannes bestätigt das TestFlight-Update mit erhaltenem Profil und Favoriten. Über die Glocke unter „Mein Plan“ ließ sich der Vorlauf von 15 auf 30 Minuten ändern. Nach vollständigem Neustart waren 30 Minuten und „Auf dem iPhone geplant“ für einen Favoriten mit ausreichend Vorlauf weiterhin sichtbar. Der tatsächliche Empfang dieser automatischen Mitteilung ist noch offen.
 
 **Build 10 · bestätigter Zustellnachweis · 03.12.2026:** PR #63 wurde am historischen Stand `9ea7bd3` integriert; der Erinnerungsbranch enthält Main `1222366` einschließlich PR #68/#69; der letzte separat bestätigte öffentliche Staging-Stand war `d135628`. Build 10 (`78ff4faa`) wurde intern über TestFlight installiert; Profil/Favoriten blieben erhalten. Hannes bestätigt A mit unveränderter Uhr um 14:00 einschließlich Öffnung des richtigen Acts nach vollständigem Beenden und Sperren. B/C liefen mit automatischer Uhr: B wurde im Flugmodus zugestellt und öffnete den richtigen Act; C war deaktiviert und blieb ohne Mitteilung. Die frühere manuelle Uhrprobe wird nicht gewertet. Alle Test-Glocken sind ausgeschaltet, das übliche Festival mit erhaltenen Profil-/Favoritendaten ist wieder aktiv. Sechs eigene synthetische Zeilen wurden aus dem Testfestival entfernt; der Endpunkt lieferte anschließend 404. Weitere Berechtigungs-/Settings- und Neuplanungsfälle bleiben offen.
 
@@ -15,8 +15,8 @@ Garantie. Die Website behält ihre bisherigen Timer bei geöffneter App.
 - Die Auswahl Aus/15/30 Minuten liegt beim Mein-Plan-Tab hinter einem
   Glocken-Icon in der Line-up-Leiste. Es öffnet denselben barrierefreien
   Einstellungsdialog; eine große dauerhafte Karte gibt es dort nicht. Hilfetext
-  ist eingeklappt, Fehler und benötigte Aktionen bleiben sichtbar. Ein Hinweis
-  führt direkt zur Echtzeit-Einstellung des Profils.
+  ist eingeklappt, Fehler und benötigte Aktionen bleiben sichtbar.
+  „Echtzeit verwenden“ wechselt direkt im Dialog von der Demo-Uhr in Echtzeit.
 - Wenn 15/30 in der App grau erscheinen, prüfe Realm → Profil → Uhrzeit &
   Festivalphase → Echtzeit. Gespeicherter Demo-Modus sperrt die Auswahl; dies
   betrifft nicht die tatsächliche iPhone-Uhr und ist kein Berechtigungsfehler.
@@ -88,7 +88,10 @@ Hintergrund-/Standortberechtigung hinzu.
 - `npm run test:native:reminders`: Swift-Kern und native Ablaufsteuerung mit
   kontrollierten Abhängigkeiten; benötigt Swift/CryptoKit auf macOS.
 - `npm run test:reminders`: Browser mit nachgebildeter Capacitor-Schnittstelle;
-  Berechtigung, Fehler, Entfernen und Öffnen des Act-Details.
+  Berechtigung, Fehler, Entfernen und Öffnen des Act-Details. Ein simulierter
+  Prager Winterfahrplan mit Gerätezeitzone New York prüft die aktive Aktualisierung:
+  Verschiebung auf 00:10 am 24.01., Alarm am 23.01. um 23:40, Absage und
+  Rücknahme ohne Duplikate. Ein zweiter Favorit behält seinen Termin.
 - `npm run ios:sync` und Xcode-SDK-Build prüfen das wirkliche iOS-Ziel.
 
 **Geräteversuch auf Build 10 (03.12.2026):** In Staging wurde ein isoliertes,
@@ -119,7 +122,7 @@ Entfernen, neue Zeit/Absage und weitere Kalt-/Warmstarts zum richtigen
 Act/Festival. Profil-/Favoritenerhalt nach TestFlight-Update ist bestätigt.
 Uhrzeit nicht verändern; keine echten Festivaltermine für Tests umschreiben.
 
-Build 12 aus dem sauberen Quellstand `51ce5aca` ist am 03.12.2026 um 17:41:04 Europe/Berlin als TestFlight Internal Only hochgeladen. Alle fünf [CI-Jobs 47150590232](https://github.com/hhGrotDev95/Realm/actions/runs/47150590232) bestehen, einschließlich WebKit und Live-Integration. Archiv und Distribution sind signiert und geprüft; 53 Webdateien stimmen bytegleich mit dem sauberen Quellstand überein, die Distribution enthält keine Debug-Berechtigung. Installation und Bedienprüfung von Build 12 sind noch offen. Lokale Reminder-Suiten in Chrome/WebKit, Chrome-Smoke, Typprüfung, Web-Build, 659 Übersetzungstexte, Owner-Build/15 Tests und unabhängiger Review bestehen. Screenshots zeigen die 40-px-Leiste ohne Überlauf in Deutsch/Englisch bei 320/390 px. Der vorherige Kandidat `4c155ec8` wurde nach WebKit-CI-Zeitüberschreitung nicht hochgeladen. Eine reine Testkorrektur wartet vor dem normalen Klick auf das Sheet im sichtbaren Bereich und ergänzt begrenzte passive Diagnosen; die damalige Ursache bleibt unbelegt. Build 11 ist laut Hannes installiert, Profil/Favoriten und Auswahl sind erhalten. Geplanter Act-Status nach Wechsel auf 30 Minuten und Erhalt nach vollständigem Neustart bleiben am iPhone offen. Die Zustellbelege A/B/C gelten weiterhin ausschließlich für Build 10. Kein neues Testfestival, PR #67 ungemergt, Main `1222366` erhalten, 3/17 Freigabepunkte unverändert; keine öffentliche Store-Einreichung. Nächster Schritt: Build 12 über TestFlight installieren, Datenerhalt und Glocken-Dialog prüfen, auf Echtzeit wechseln und 30-Minuten-Planstatus samt Erhalt nach vollständigem App-Neustart bestätigen.
+Build 12 aus dem sauberen Quellstand `51ce5aca` ist am 03.12.2026 um 17:41:04 Europe/Berlin als TestFlight Internal Only hochgeladen. Alle fünf [CI-Jobs 47150590232](https://github.com/hhGrotDev95/Realm/actions/runs/47150590232) bestehen, einschließlich WebKit und Live-Integration. Archiv und Distribution sind signiert und geprüft; 53 Webdateien stimmen bytegleich mit dem sauberen Quellstand überein, die Distribution enthält keine Debug-Berechtigung. Die aktuelle iPhone-Beobachtung ist oben dokumentiert.
 
 ## Primärquellen
 

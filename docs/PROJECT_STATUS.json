@@ -1,7 +1,7 @@
 {
   "projectName": "Realm · Winter 2027",
   "reviewedAt": "2026-12-15",
-  "reviewedHandoff": "## Glocke und PC-Karteneditor gemeinsam geprüft (15.12.2026, Codex)",
+  "reviewedHandoff": "## Build 12 am iPhone bestätigt und Nachtprogramm geprüft (15.12.2026, Codex)",
   "releaseDate": "2027-01-22",
   "reviewedGateStates": {
     "A1": false,
@@ -37,13 +37,13 @@
     },
     {
       "title": "Releasegrenzen",
-      "text": "Sitzung auf Build 5, Text-/Link-Teilen auf Build 6 und Kalendereditor einschließlich Offline-Speichern und Plan-Datei auf Build 8 geprüft. Build 9 bestätigt den Kernpfad der Universal Links: nach einmaliger Auswahl „In Realm öffnen“ öffnen normale Notizen-Tipps die richtige Festival-Einladung im laufenden und kalten App-Start, einschließlich Festivalwechsel. „Beitreten“ wurde nicht angetippt. Build 10 bestätigt einzelne native Erinnerungen nach App-Ende sowie den Offline-/Ausschaltpfad mit automatischer Uhr; diese Zustellbelege werden nicht auf Build 11 übertragen. Build 11 zeigt die automatische Mein-Plan-Auswahl Aus/15/30. Die Geräteprüfung für Build 12 und die Store-Abnahme stehen aus."
+      "text": "Sitzung auf Build 5, Text-/Link-Teilen auf Build 6 und Kalendereditor einschließlich Offline-Speichern und Plan-Datei auf Build 8 geprüft. Build 9 bestätigt den Kernpfad der Universal Links: nach einmaliger Auswahl „In Realm öffnen“ öffnen normale Notizen-Tipps die richtige Festival-Einladung im laufenden und kalten App-Start, einschließlich Festivalwechsel. „Beitreten“ wurde nicht angetippt. Build 10 bestätigt einzelne native Erinnerungen nach App-Ende sowie den Offline-/Ausschaltpfad mit automatischer Uhr. Build 12 bestätigt die Glocke und 30 Minuten Vorlauf nach Neustart. Automatische Zustellung und Store-Abnahme stehen aus."
     }
   ],
   "nextActions": [
     {
-      "title": "Glocken-Dialog in Build 12 am iPhone prüfen",
-      "text": "Build 12 über TestFlight installieren und Profil und Favoriten prüfen. Im Line-up die Glocke öffnen, bei Demo-Uhr „Echtzeit verwenden“ wählen und von 15 auf 30 Minuten wechseln. Bei einem Favoriten mit mehr als 30 Minuten Vorlauf den Planstatus prüfen. Realm vollständig beenden und nach dem Neustart Auswahl und Status kontrollieren.",
+      "title": "Automatische Erinnerungen am iPhone prüfen",
+      "text": "In einem getrennten Testplan mit automatischer Uhr den tatsächlichen Empfang nach einem Favoritenwechsel prüfen. Danach Verlegung, Absage und Widerruf der Mitteilungsberechtigung kontrollieren.",
       "owner": "Hannes + Entwicklung"
     },
     {
@@ -268,7 +268,7 @@
     {
       "label": "GitHub · Native Erinnerungen PR #67",
       "url": "https://github.com/hhGrotDev95/Realm/pull/67",
-      "description": "Native Planung und Act-Einstieg mit unabhängiger Prüfung; noch nicht übernommen.",
+      "description": "Glocke und 15/30 Minuten am iPhone geprüft. PR mit dem Karteneditor abgeglichen; noch nicht übernommen.",
       "group": "Code"
     },
     {
@@ -287,13 +287,13 @@
   "recent": [
     {
       "date": "2026-12-15",
-      "title": "Glocke und Karteneditor lokal zusammengeführt",
-      "summary": "Alle fünf CI-Jobs für 109b13e0 bestanden vor dem lokalen Abgleich mit PR #70. Der gemeinsame Stand ist noch nicht veröffentlicht. Die Geräteprüfung bleibt offen."
+      "title": "Build 12: Glocke und Vorlauf nach Neustart bestätigt",
+      "summary": "Die 30-Minuten-Auswahl und der Planstatus blieben bei Hannes erhalten. Der Erinnerungszweig enthält jetzt den PC-Karteneditor aus PR #70. Ein Browsertest prüft Änderungen in der Prager Festivalnacht."
     },
     {
       "date": "2026-12-03",
       "title": "Kompakte Glocken-UI in Build 12 intern verteilt",
-      "summary": "Build 12 wurde am 03.12. aus 51ce5aca intern zu TestFlight hochgeladen. Die kompakte Glocke ersetzt die große Karte. Installation, 30-Minuten-Status und Neustart sind am iPhone noch offen. Zuletzt bestätigt ist Build 11 mit erhaltenem Profil und Favoriten. Zustellung, Offline-Öffnen und Ausschalten wurden auf Build 10 geprüft."
+      "summary": "Build 12 aus 51ce5aca als internes TestFlight-Update hochgeladen. Die Glocke ersetzt die große Karte. Zustellung, Offline-Öffnen und Ausschalten wurden auf Build 10 geprüft."
     },
     {
       "date": "2026-12-03",
@@ -367,12 +367,12 @@
     }
   ],
   "device": {
-    "label": "Build 12 intern hochgeladen · Geräteprüfung offen",
-    "summary": "Build 12 wurde am 03.12. aus 51ce5aca intern zu TestFlight hochgeladen. Die kompakte Glocke ersetzt die große Karte. Installation, 30-Minuten-Status und Neustart sind am iPhone noch offen. Zuletzt bestätigt ist Build 11 mit erhaltenem Profil und Favoriten. Zustellung, Offline-Öffnen und Ausschalten wurden auf Build 10 geprüft."
+    "label": "Build 12 · Glocke und Neustart bestätigt",
+    "summary": "Hannes bestätigt das TestFlight-Update mit erhaltenem Profil und Favoriten. Über die Glocke unter „Mein Plan“ ließ sich der Vorlauf von 15 auf 30 Minuten ändern. Nach vollständigem Neustart waren 30 Minuten und „Auf dem iPhone geplant“ für einen Favoriten mit ausreichend Vorlauf weiterhin sichtbar. Der tatsächliche Empfang dieser automatischen Mitteilung ist noch offen."
   },
   "web": {
     "label": "Web-Stand separat nachprüfbar",
-    "summary": "Staging meldete am 15.12. den sauberen Main-Stand 6be954c mit dem PC-Karteneditor aus PR #70. Die Erinnerungen aus PR #67 sind nur lokal damit zusammengeführt. Web-Veröffentlichungen aktualisieren keine installierte iPhone-App.",
+    "summary": "Staging meldete am 15.12. den sauberen Main-Stand 6be954c mit dem PC-Karteneditor aus PR #70. PR #67 ist damit abgeglichen, aber noch nicht in main. Web-Veröffentlichungen aktualisieren keine installierte iPhone-App.",
     "url": "https://realm-staging.heidlhannes95.workers.dev/development"
   },
   "gateOverrides": {
@@ -384,7 +384,7 @@
     "A2b": {
       "state": "in-progress",
       "owner": "Entwicklung",
-      "note": "Build 9: Einladungen im Kalt- und Warmstart geöffnet, kein Beitritt. Build 12 wurde am 03.12. aus 51ce5aca intern zu TestFlight hochgeladen. Die kompakte Glocke ersetzt die große Karte. Installation, 30-Minuten-Status und Neustart sind am iPhone noch offen. Zuletzt bestätigt ist Build 11 mit erhaltenem Profil und Favoriten. Zustellung, Offline-Öffnen und Ausschalten wurden auf Build 10 geprüft."
+      "note": "Build 9: Einladungen im Kalt- und Warmstart geöffnet, kein Beitritt. Build 10: Einzelhinweis, Offline-Öffnen und Ausschalten geprüft. Build 12: Glocke, 15 → 30 Minuten und Planstatus nach Neustart bestätigt. Automatische Zustellung und geänderte Termine am Gerät bleiben offen."
     },
     "A3": {
       "state": "blocked",
@@ -399,7 +399,7 @@
     "B5": {
       "state": "blocked",
       "owner": "Hannes + Entwicklung",
-      "note": "Interner Build 8 erfolgreich über App Store Connect/TestFlight verteilt und laut Hannes installiert. Vollständige Zielgeräte-/Web-Abnahme und Unterlagen für externe Beta fehlen; November-Ziele verstrichen."
+      "note": "Interne Verteilung bis Build 12 über TestFlight und Installation bestätigt. Vollständige Zielgeräte-/Web-Abnahme und Unterlagen für externe Beta fehlen; November-Ziele verstrichen."
     },
     "C0": {
       "state": "blocked",

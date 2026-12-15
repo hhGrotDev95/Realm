@@ -1603,3 +1603,31 @@ Build-10-Zustellbelege bleiben Build 10 zugeordnet. Auf Build 11 bleiben geplant
   Profil/Favoriten und Glocke prüfen, ggf. „Echtzeit verwenden“, 15 → 30 Minuten
   wählen und bei einem Favoriten mit ausreichend Vorlauf nach Neustart den
   Planstatus prüfen. Danach PR #67 aktualisieren und neue CI abwarten. 3/17.
+
+## Build 12 am iPhone bestätigt und Nachtprogramm geprüft (15.12.2026, Codex)
+
+- Hannes bestätigt auf dem iPhone die Installation des internen Build 12
+  (`51ce5aca`), Erhalt von Profil und Favoriten, Glocke und Wechsel 15 → 30
+  Minuten. Nach vollständigem Neustart sind 30 Minuten und „Auf dem iPhone
+  geplant“ für einen Favoriten mit genügend Vorlauf weiterhin sichtbar. Das
+  belegt noch keine automatische Zustellung. Die Einzeltests bleiben Build 10
+  zugeordnet; A2b/B4 und die externe Beta bleiben offen, 3/17 Freigabepunkte.
+- Der Abgleich mit `main` (`6be954c7`, PR #70) ist auf
+  `codex/realm-native-reminders` als `cc4defc8` in PR #67. Die Git-Bäume des
+  lokalen und veröffentlichten Abgleichs sind identisch. GitHub meldete den
+  PR als konfliktfrei. Keine Übernahme in main, kein Deployment oder neuer
+  TestFlight-Upload und keine Änderung echter Festivaldaten.
+- `tests/reminder-browser.mjs`: simulierter Prager Winterplan, Gerät in New
+  York. Die reguläre Minutenabfrage verlegt im laufenden Betrieb einen Act
+  auf 00:10 am 24.01.; Alarm um 23:40 am 23.01., passender Mitteilungstext,
+  Absage und Rücknahme ohne Duplikate geprüft. Der zweite Favorit bleibt
+  unverändert. Browser mit simulierter nativer Schnittstelle, kein Gerätebeleg.
+  WebKit und Chromium sowie der Chromium-Karteneditor liefen unter Node 22 mit
+  den passenden Playwright-Browsern erfolgreich bis zum regulären Prozessende.
+- Geräteprotokoll, Erinnerungsdokumentation, Winterplan und Projektstatus
+  aktualisiert. Owner-Build, 15/15 Owner-Tests und Diff-Prüfung bestanden;
+  unabhängige Prüfung ohne wesentlichen Befund. Der Nachtrag für PR #67
+  ändert nur Nachweise und Tests. CI
+  jeweils am neuen PR-Stand prüfen. Nächster Gerätenachweis: echte automatische
+  Zustellung und Entfernen eines Favoriten, anschließend Verlegung/Absage mit
+  getrennten Testdaten und automatischer Uhr.

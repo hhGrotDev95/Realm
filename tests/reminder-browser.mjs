@@ -25,7 +25,7 @@ const bundleFor = (slug, name, suffix) => JSON.parse(JSON.stringify({
   acts: ACTS.map(({ change, ...act }) => ({ ...act, artist: `${act.artist}${suffix ? ` ${suffix}` : ''}` })), pois: POIS,
   legal: { imprint: null, privacy: null, minAge: 16, platform: { imprint: null, privacy: null } },
 }))
-const bundles = {
+const defaultBundles = {
   [FESTIVAL]: bundleFor(FESTIVAL, 'Realm Open Air', ''),
   [OTHER_FESTIVAL]: bundleFor(OTHER_FESTIVAL, 'Moonrise Gardens', 'Moonrise'),
 }
@@ -46,7 +46,11 @@ const initialState = (clockMode = 'real', overrides = {}) => ({
   ...overrides,
 })
 
-async function open({ authorization = 'notDetermined', permissionResult = 'authorized', action = null, clockMode = 'real', stateOverrides = {}, festival = FESTIVAL, navigate = true, locale = 'de-DE', viewport = { width: 390, height: 844 } } = {}) {
+async function open({
+  authorization = 'notDetermined', permissionResult = 'authorized', action = null, clockMode = 'real', stateOverrides = {},
+  festival = FESTIVAL, navigate = true, locale = 'de-DE', viewport = { width: 390, height: 844 },
+  bundles = defaultBundles, now = '2027-06-01T12:00:00Z',
+} = {}) {
   const context = await browser.newContext({ viewport, locale, timezoneId: 'America/New_York' })
   await context.addInitScript(promiseScrollIntoView)
   await context.route(`${API}/api/**`, async route => {
@@ -145,7 +149,7 @@ async function open({ authorization = 'notDetermined', permissionResult = 'autho
   const page = await context.newPage()
   const errors = []
   page.on('pageerror', e => errors.push(e.message))
-  await page.clock.install({ time: new Date('2027-06-01T12:00:00Z') })
+  await page.clock.install({ time: new Date(now) })
   await page.goto(`${WEB}/?f=${encodeURIComponent(festival)}`)
   if (!action && navigate) {
     await page.locator('nav').getByText('Line-up', { exact: true }).click()
@@ -453,6 +457,45 @@ try {
       await reminderButton(manualPlanSheet).click()
       scheduled = await waitForPlanSchedule(page, ['1-maduk'], 'manual bell after automatic mode')
       assert.deepEqual(scheduled, [{ actId: '1-maduk', fireAt: expectedFireAt('1-maduk', 15) }])
+      assert.deepEqual(errors, [])
+    } finally { await context.close() }
+  }
+
+  // The phone is in New York. The Saturday programme in Prague continues into Sunday.
+  {
+    const bundles = structuredClone(defaultBundles)
+    const winter = bundles[FESTIVAL]
+    winter.festival.timezone = 'Europe/Prague'
+    winter.days.forEach((day, i) => { day.date = `2027-01-${22 + i}` })
+    const actId = '1-maduk'
+    const other = '1-somna'
+    const plan = [actId, other]
+    const { context, page, errors } = await open({
+      bundles, now: '2027-01-23T12:00:00Z', authorization: 'authorized',
+      stateOverrides: { plan, reminderPreferences: { automatic: true, minutes: 30 } },
+    })
+    try {
+      await openPlanSettings(page)
+      const unchanged = { [other]: Date.parse('2027-01-23T22:00:00+01:00') }
+      const original = { ...unchanged, [actId]: Date.parse('2027-01-23T19:50:00+01:00') }
+      await waitForPlanSchedule(page, plan, 'original winter timetable', 2, original)
+
+      let changes = [{ actId, start: 24 * 60 + 10, end: 25 * 60, stage: null, cancelled: false, note: null }]
+      await page.route(`${API}/api/timetable/changes*`, route => route.fulfill({ json: changes }))
+      // Exercise the real one-minute timetable refresh, without reloading or touching the bell.
+      await page.clock.fastForward(61_000)
+      await waitForPlanSchedule(page, plan, '00:10 set, reminder on the preceding evening', 2, {
+        ...unchanged, [actId]: Date.parse('2027-01-23T23:40:00+01:00'),
+      })
+      assert.match(await page.evaluate(id => window.__realmReminder.scheduled.find(r => r.actId === id).body, actId), /00:10/)
+
+      changes = [{ ...changes[0], cancelled: true }]
+      await page.clock.fastForward(61_000)
+      await waitForPlanSchedule(page, [other], 'cancelled set only', 1, unchanged)
+      changes = []
+      await page.clock.fastForward(61_000)
+      await waitForPlanSchedule(page, plan, 'published timetable restored without duplicates', 2, original)
+      assert.equal((await nativeCalls(page)).some(call => call.method === 'requestPermission'), false)
       assert.deepEqual(errors, [])
     } finally { await context.close() }
   }
