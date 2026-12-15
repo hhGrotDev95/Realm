@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict'
-import { drawNetwork } from '../src/admin/mapNetwork.ts'
+import { drawNetwork, firstObstruction, nearbyPlace } from '../src/admin/mapNetwork.ts'
+import { alignPosition, moveFootprint } from '../src/admin/mapPlacement.ts'
 import { freeSegment } from '../src/map/freeRouting.ts'
 import type { MapArea } from '../src/map/plan.ts'
 import { emptyPlan, parseMapPlan, mapIssues, walkingRoute, inside, segmentInside, fromGeo, toGeo, mercator, mergeMapSources, designSources } from '../src/map/plan.ts'
@@ -179,6 +180,10 @@ const network = { ...emptyPlan(), geo: plan.geo, boundary: plan.boundary }
 const gate = drawNetwork(network, { x: 500, y: 200 }, 15, { passage: true })
 const startPath = drawNetwork(gate.plan, pois[0], 15, { poi: 'a' })
 const endPath = drawNetwork(startPath.plan, pois[1], 15, { from: startPath.node, poi: 'b' })
+assert.deepEqual(endPath.trace.map(p => p.x), [100, 500, 900], 'the preview follows the actual passage chain')
+assert.equal(nearbyPlace(pois, { x: 889, y: 200 }, 12)?.id, 'b')
+assert.equal(nearbyPlace(pois, { x: 889, y: 200 }, 10), undefined)
+assert.equal(nearbyPlace(pois, { x: 500, y: 200 }, 400)?.id, 'a', 'tie keeps the first visible pin')
 assert.match(startPath.node, /^w\d+$/, 'POI metadata cannot override a new network node identity')
 assert.deepEqual(Object.keys(endPath.plan.nodes.find(n => n.id === startPath.node)!).sort(), ['id', 'x', 'y'])
 assert.deepEqual(endPath.plan.edges.map(e => [e.from, e.to]), [[startPath.node, gate.node], [gate.node, endPath.node]], 'line snaps through the passage')
@@ -189,6 +194,10 @@ assert.equal(split.plan.edges.length, 3)
 const closedPath = structuredClone(startPath.plan)
 closedPath.barriers = [[{ x: 400, y: 0 }, { x: 400, y: 940 }]]
 const beforeRejected = JSON.stringify(closedPath)
+const hit = firstObstruction(pois[0], pois[1], closedPath)
+assert.ok(Math.abs(hit.x - 400) < .05 && hit.y === 200, 'mark the fence, not the midpoint of the entire blocked path')
+const hitBack = firstObstruction(pois[1], pois[0], closedPath)
+assert.ok(Math.abs(hitBack.x - 400) < .05, 'locate a fence in either direction')
 assert.throws(() => drawNetwork(closedPath, pois[1], 15, { from: startPath.node, poi: 'b' }), /Sperre/)
 assert.equal(JSON.stringify(closedPath), beforeRejected, 'rejected path leaves no partial writes')
 assert.throws(() => drawNetwork(network, { x: -1, y: 200 }, 15, { passage: true }), /innerhalb/)
@@ -197,6 +206,14 @@ console.log('✓ Passage snapping, existing-path junctions, automatic stage acce
 const meadow = (id: string, points: { x: number; y: number }[]): MapArea => ({ id, name: id, kind: 'camping', points, walkable: true, blocked: false, height: 0, color: '#84cc16', label: points[0], labelSize: 20, labelAngle: 0 })
 const rectangle = (x1: number, y1: number, x2: number, y2: number) => [{ x: x1, y: y1 }, { x: x2, y: y1 }, { x: x2, y: y2 }, { x: x1, y: y2 }]
 const free = { ...network, verified: true, design: { background: '#171b23', source: 'own' as const, areas: [meadow('meadow', rectangle(0, 0, 1000, 940))] } }
+const plot = meadow('plot', rectangle(210, 250, 380, 420))
+plot.label = { x: 331, y: 300 }
+const moved = moveFootprint(plot, { x: 998, y: 5 })
+assert.deepEqual(moved.points, rectangle(830, 0, 1000, 170))
+assert.deepEqual(moved.label, { x: 951, y: 50 })
+assert.deepEqual(plot.points, rectangle(210, 250, 380, 420))
+assert.deepEqual(alignPosition({ x: 212, y: 423 }, plot.points, 2), { point: { x: 210, y: 423 }, guides: { x: 210 } })
+console.log('✓ Editor placement, independent guides, clamped footprints and fence markers')
 assert.deepEqual(mapIssues(free, pois), [])
 assert.equal(walkingRoute(parseMapPlan(free), pois, 'a', 'b')?.meters, 800, 'open meadow needs no invented paths or access links')
 assert.equal(walkingRoute({ ...free, verified: false }, pois, 'a', 'b'), null, 'free areas still require review')

@@ -1,9 +1,8 @@
 # Festivalposition und Wegeplanung
 
-Das Kartenpaket baut auf dem getrennten Admin-Bedienpaket (PR #64) auf. Umsetzung
-auf `codex/realm-admin-map`. Hannes hat die Online-Übernahme am 03.12.2026
-freigegeben. Der tatsächliche Auslieferungsstand ist unter /development
-nachprüfbar; PR-/Build-Prüfungen allein belegen keine Veröffentlichung.
+Die Festivalverwaltung gehört zum Web-Build. Der tatsächliche Auslieferungsstand
+ist unter [Entwicklungsstand](https://realm-staging.heidlhannes95.workers.dev/development)
+nachprüfbar. Die lokale Arbeit an der Kartenbedienung kann diesem Stand voraus sein.
 Die bestehende iPhone-Arbeitskopie und TestFlight-Verteilung bleiben unabhängig.
 
 ## Geführter PC-Editor
@@ -13,7 +12,7 @@ Rückgängig/Wiederholen wirken auf die offenen Punkte, danach auf die Karte
 (Strg+Z, Strg+Y, ⌘Z, ⇧⌘Z). [Persönliche Zwischenstände](ADMIN_EDITING.md)
 werden getrennt von der Festivalkarte gesichert.
 
-Das Folgepaket erfordert vor dem Worker-Update die additive D1-Migration
+Die privaten Zwischenstände erfordern vor dem Worker-Update die additive D1-Migration
 `0023_map_drafts.sql`. Die normale Besucherantwort bleibt gleich. Die Konsole
 liest `?editor=map` mit `festival.mapRevision` und schickt sie als `baseRevision`
 beim Karten-PUT mit. Fehlende Version: 428; Konflikt: 409. Das D1-Batch prüft
@@ -64,9 +63,32 @@ selbst ist keine veröffentlichte Festivalinformation und keine Wegefreigabe.
 Auswahl/Positionierung funktioniert per Maus, numerischen X/Y-Feldern und
 Pfeiltasten (Umschalt: größerer Schritt). Zoom, Verschieben und bis zu 30 Schritte
 Rückgängig/Wiederholen unterstützen die Pflege. Fehler lassen Eingaben erhalten.
-3D ist ausschließlich eine ausdrücklich geöffnete Vorschau. Es gibt keine lokale
-persistente Entwurfssicherung oder Versionskonfliktauflösung zwischen mehreren
-Admins; parallele Änderungen müssen organisatorisch abgestimmt werden.
+3D ist eine optionale Vorschau. Persönliche Zwischenstände liegen auf dem
+Server. Bei konkurrierenden Änderungen verhindert die Versionsprüfung das
+Überschreiben. Eine automatische Zusammenführung ist weiterhin offen.
+
+### Objekte platzieren und Wege prüfen
+
+- **Auswahl zeigen** holt einen ausgewählten Stand, eine Bühne oder eine
+  Fläche in die Ansicht. Zum Verschieben das Objekt direkt ziehen oder
+  **Auf Karte platzieren** wählen und die neue Position anklicken. Eine
+  Fläche behält ihre Form und ihren Beschriftungsabstand. Am Rand stoppt
+  die gesamte Form. Mit der Escape-Taste lässt sich die Platzierung abbrechen.
+- **An Hilfslinien einrasten** richtet neue Stände und verschobene Objekte
+  an den Symbolen und Beschriftungspunkten anderer sichtbarer Flächen aus.
+  Die beiden Achsen rasten unabhängig ein. Mit gedrückter Alt-Taste lässt
+  sich ein Punkt frei platzieren. Die Hilfslinien ändern keine Wegverbindungen.
+- Beim Zeichnen eines Wegs oder einer Wand zeigt eine gestrichelte Linie
+  den nächsten Abschnitt. Die Meterangabe setzt einen eingestellten Maßstab
+  voraus. Die Wegvorschau berücksichtigt nahe Durchgänge und bestehende
+  Kreuzungen. Ein Klick bestätigt den Abschnitt.
+- **Route testen** öffnet die Auswahl von A und B direkt auf der Karte.
+  Die gelbe Linie zeigt den berechneten Gehweg. **Ganzen Weg zeigen** passt
+  den Ausschnitt an. Bei einer Bearbeitung bleibt die Strecke zur Kontrolle
+  sichtbar und wird neu berechnet. Rot gestrichelte Linien zeigen ungültige
+  Verbindungen oder Zugänge. **Problemstelle zeigen** springt zur ersten
+  Unterbrechung der gewählten Verbindung. Der Routentest erteilt keine
+  Wegefreigabe. Prüfe das Gelände vor der Freigabe anhand des aktuellen Aufbaus.
 
 ### Bestehende Pläne neu abgrenzen
 
@@ -163,8 +185,11 @@ kostenpflichtiger Dienst eingerichtet.
 - Veröffentlichung erst nach Review: Migration, kompatiblen Worker und Frontend
   gemeinsam übernehmen. Alte iOS-Builds ignorieren neue Felder; die neue
   Wegdarstellung erfordert später einen eigenen App-Build und Geräteprüfung.
-- Die freigegebene Übernahme erfolgt über PR #64/#65 und die main-Pipeline. Gemeinsame
-  Statusdokumente bei Integration mit den parallelen Nachträgen #62/#63 abgleichen.
+- Nach erfolgter Übernahme in `main` prüft die CI den gemeinsamen Stand. Bei
+  erfolgreicher Prüfung liefert die Staging-Pipeline den aktuellen Hauptstand aus.
+- PR #72 ergänzt die Migration `0023_map_drafts.sql`. Private Skizzen werden bei
+  persönlicher Anmeldung automatisch gesichert. Nur **Karte speichern** ändert die
+  gemeinsame Festivalkarte.
 
 ## Prüfungen
 

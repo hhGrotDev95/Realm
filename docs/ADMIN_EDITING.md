@@ -75,7 +75,9 @@ Die Datenprüfungen ersetzen weder Veranstalterfreigabe noch rechtliche Prüfung
 ## Prüfungen
 
 `npm run test:admin` verwendet ausschließlich simulierte API-Antworten auf einem
-eigenen lokalen Port. Zehn Szenarien prüfen Teilfehler der Übersicht, mobile
+eigenen lokalen Port. 22 Szenarien prüfen unter anderem die Platzierung per
+Maus, Hilfslinien, blockierte Wegvorschauen, die Wiederaufnahme einer Skizze,
+konkurrierende Zwischenstände, den geführten Editor, Teilfehler der Übersicht, die
 320-px-Ansicht und axe, Verwerfen/Abbrechen, Festival-/Datensatzwechsel, gesperrte
 laufende Vorgänge, Fehler/Wiederholung, Sitzungsablauf, entfernte Meldungen,
 getrennte Rechtstexte und Importprüfung. Die Suite läuft in der vorhandenen
