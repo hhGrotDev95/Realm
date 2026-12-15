@@ -1,3 +1,4 @@
+import { PlanReminderSettings } from './PlanReminderSettings'
 import { ReportAbuse, ModerationInbox } from './Moderation'
 import { AnimatePresence, m as motion } from 'framer-motion'
 import { Trash2, Crown, UserMinus, Bell, BellRing, Check, ChevronRight, Copy, KeyRound, MessageCircle, Navigation, Plus, Send, ShieldCheck, Swords, TriangleAlert, Users, WifiOff, RotateCcw, CalendarPlus, Sparkles } from 'lucide-react'
@@ -7,7 +8,7 @@ import { dropOtherBundles, usage, type StorageUsage } from './persist'
 const FaqSheet = lazy(() => import('./FaqSheet').then((m) => ({ default: m.FaqSheet })))
 const FestivalChat = lazy(() => import('./FestivalChat').then((m) => ({ default: m.FestivalChat })))
 import { api } from './api'
-import { on, FESTIVAL, ACTS, actById, DAYS, fmt, PHASES, POIS, stageById, walkMinutes, type FestivalUpdate, type UpdateSource } from './data'
+import { on, FESTIVAL, ACTS, actById, actTime, DAYS, fmt, PHASES, POIS, stageById, walkMinutes, type FestivalUpdate, type UpdateSource } from './data'
 import { poiIcon } from './screens/mapIcons'
 import { walkingRoute } from './map/plan'
 import { useCalendarExport } from './calendar/useCalendarExport'
@@ -17,6 +18,7 @@ import { useApp, type SheetState } from './store'
 import { poiForUpdate } from './updatePoi'
 import { useChatKeyboard } from './useChatKeyboard'
 import { useSharing } from './useSharing'
+import { isNativeApp } from './platform'
 import { status, untilLabel } from './time'
 import { t, num, setLang, LANGS, lang } from './i18n'
 import { Avatar, AvatarStack, Segmented, Sheet, SourceTag, StageDot, ago, spring, LazyBoundary, Switch } from './ui'
@@ -41,6 +43,7 @@ export function Sheets() {
           {s?.kind === 'meetup' && <MeetupSheet id={s.id} />}
           {s?.kind === 'newMeetup' && <NewMeetup {...s} />}
           {s?.kind === 'profile' && <Profile />}
+          {s?.kind === 'planReminders' && <PlanReminderSettings />}
           {s?.kind === 'identity' && <Identity reason={s.reason} />}
           {s?.kind === 'updates' && <Updates />}
           {s?.kind === 'report' && <Report poi={s.poi} />}
@@ -84,6 +87,8 @@ function sheetLabel(s: SheetState): string {
       return t('Meetup')
     case 'newMeetup':
       return t('Neues Meetup')
+    case 'planReminders':
+      return t('Erinnerungen für Mein Plan')
     case 'profile':
       return t('Profil & Einstellungen')
     case 'identity':
@@ -254,7 +259,7 @@ function ActSheet({ id }: { id: string }) {
           <Navigation size={17} /> {walk === null ? t('Richtung zeigen') : t('ca. {n} Min.', { n: walk })}
         </button>
         {st !== 'past' && (
-          <button className={`icon-btn filled ${reminders[id] ? 'active' : ''}`} style={{ width: 44, height: 44 }} aria-label={t('Erinnerung')} aria-pressed={!!reminders[id]} onClick={() => toggleReminder(id)}>
+          <button className={`icon-btn filled ${reminders[id] ? 'active' : ''}`} style={{ width: 44, height: 44 }} aria-label={t('Erinnerung')} aria-pressed={!!reminders[id]} disabled={isNativeApp && app.nativeReminders.busy} onClick={() => toggleReminder(id)}>
             {reminders[id] ? <BellRing size={19} /> : <Bell size={19} />}
           </button>
         )}
@@ -264,6 +269,26 @@ function ActSheet({ id }: { id: string }) {
           </button>
         )}
       </div>
+
+      {app.reminderPreferences.automatic && <p className="small muted">{plan.includes(id)
+        ? t('Dieser Act gehört zu deinem Plan. Mit der Glocke kannst du ihn von automatischen Erinnerungen ausnehmen.')
+        : t('Füge diesen Act deinem Plan hinzu, um ihn automatisch erinnern zu lassen.')}</p>}
+      {isNativeApp && <div data-testid="native-reminder-status" className="small muted" style={{ marginBottom: 20 }}>
+        <p role="status">{app.nativeReminders.busy ? t('Erinnerungen werden aktualisiert …')
+          : app.nativeReminders.error ? app.nativeReminders.error
+          : app.clockMode !== 'real' ? t('Im Demo-Modus werden keine iPhone-Erinnerungen geplant.')
+          : app.nativeReminders.status?.authorization === 'denied'
+            ? t('Mitteilungen sind ausgeschaltet. Du kannst sie in den iPhone-Einstellungen erlauben.')
+          : reminders[id] && app.nativeReminders.status?.scheduled.some(r => r.actId === id && r.fireAt === actTime(a.day, a.start - app.reminderPreferences.minutes))
+            ? t('Auf dem iPhone geplant · {minutes} Min. vorher', { minutes: app.reminderPreferences.minutes })
+          : reminders[id] ? t('Für diesen Auftritt ist keine Erinnerung geplant.')
+          : t('Mit der Glocke {minutes} Minuten vor Beginn erinnern lassen.', { minutes: app.reminderPreferences.minutes })}</p>
+        {app.nativeReminders.status?.alerts === false && ['authorized', 'provisional', 'ephemeral'].includes(app.nativeReminders.status.authorization) && <p>{t('Deine iPhone-Einstellungen schränken sichtbare Hinweise ein. Prüfe die Mitteilungseinstellungen.')}</p>}
+        <p>{t('Geplante Erinnerungen funktionieren auch bei geschlossener App und ohne Netz. Fokus und Mitteilungsübersicht können Hinweise verzögern. Zeitänderungen werden übernommen, sobald Realm neue Festivaldaten lädt.')}</p>
+        {app.nativeReminders.permissionNeeded && <button className="btn secondary" disabled={app.nativeReminders.busy} onClick={() => void app.nativeReminders.allow()}>{t('Mitteilungen erlauben')}</button>}
+        {(app.nativeReminders.status?.authorization === 'denied' || app.nativeReminders.status?.alerts === false && app.nativeReminders.status?.authorization !== 'notDetermined') && <button className="btn secondary" onClick={app.nativeReminders.openSettings}>{t('Mitteilungseinstellungen öffnen')}</button>}
+        {app.nativeReminders.error && !app.nativeReminders.permissionNeeded && <button className="btn secondary" disabled={app.nativeReminders.busy} onClick={app.nativeReminders.retry}>{t('Erneut versuchen')}</button>}
+      </div>}
 
       {st !== 'past' && !a.change?.cancelled && calendarEditor.available && (
         <div style={{ marginBottom: 20 }}>

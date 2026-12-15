@@ -121,6 +121,10 @@ async function contextFor({ seed, secureItem = null, failRead = false, delayRead
   const api = fixtureApi(profiles, apiOptions)
   await context.route(`${API}/api/**`, api.handler)
   await context.exposeBinding('__realmNativeCall', async (_source, plugin, method, options) => {
+    if (plugin === 'RealmReminders') {
+      assert.ok(['cancel', 'replace', 'getStatus'].includes(method))
+      return { authorization: 'notDetermined', alerts: false, sounds: false, scheduled: [], total: 0, limit: 50 }
+    }
     assert.equal(plugin, 'RealmSecureSession')
     if (method === 'read') {
       native.reads++
@@ -142,7 +146,10 @@ async function contextFor({ seed, secureItem = null, failRead = false, delayRead
   await context.addInitScript((state) => {
     window.webkit = { messageHandlers: { bridge: {} } }
     window.Capacitor = {
-      PluginHeaders: [{ name: 'RealmSecureSession', methods: [{ name: 'read', rtype: 'promise' }, { name: 'write', rtype: 'promise' }] }],
+      PluginHeaders: [
+        { name: 'RealmSecureSession', methods: [{ name: 'read', rtype: 'promise' }, { name: 'write', rtype: 'promise' }] },
+        { name: 'RealmReminders', methods: ['cancel', 'replace', 'getStatus'].map(name => ({ name, rtype: 'promise' })) },
+      ],
       nativePromise: (plugin, method, options) => window.__realmNativeCall(plugin, method, options),
     }
     if (state) for (const [key, value] of Object.entries(state)) localStorage.setItem(key, value)

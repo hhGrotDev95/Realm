@@ -1,7 +1,7 @@
 // Runs with TZ=America/New_York: the phone is not in the festival's time zone.
 import assert from 'node:assert/strict'
 import { instant } from '../src/festivalTime.ts'
-import { reminderPlan } from '../src/reminders.ts'
+import { effectiveReminderSelection, normalizeReminderPreferences, reminderPlan } from '../src/reminders.ts'
 
 const days = ['2027-07-15', '2027-07-16', '2027-07-17']
 const at = (day: number, min: number) => instant(days[day], min, 'Europe/Berlin')
@@ -22,6 +22,27 @@ assert.equal(new Date(plan[1].when).toISOString(), '2027-07-16T23:15:00.000Z', '
 // a set that moved (live change) is planned at its new time
 acts.today.start = 22 * 60 + 30
 assert.equal(reminderPlan(['today'], (id) => acts[id], at, now)[0].delay, 45 * 60_000)
+assert.equal(reminderPlan(['today'], (id) => acts[id], at, now, 30)[0].delay, 30 * 60_000, '30-minute preference shifts the reminder earlier')
 // within the last 15 minutes: nothing to arm
 assert.deepEqual(reminderPlan(['today'], (id) => acts[id], at, now + 46 * 60_000), [])
-console.log('✓ Erinnerungen: alle Festivaltage, Festival-Zeitzone, Absagen und Verschiebungen – 5 Prüfungen')
+
+const windowAct = { id: 'window', artist: 'Window', day: 0, start: 60 }
+const minuteAt = (_day: number, minute: number) => minute
+assert.equal(reminderPlan(['window'], () => windowAct, minuteAt, 40, 15)[0].delay, 5, '15-minute reminder remains future')
+assert.deepEqual(reminderPlan(['window'], () => windowAct, minuteAt, 40, 30), [], '30-minute reminder is already past')
+
+const firstPreference = { automatic: true, minutes: 30 as const }
+assert.deepEqual(normalizeReminderPreferences(firstPreference), firstPreference)
+for (const invalid of [undefined, null, [], {}, { automatic: true }, { automatic: 1, minutes: 30 }, { automatic: true, minutes: 20 }, { automatic: true, minutes: 15, extra: true }]) {
+  assert.deepEqual(normalizeReminderPreferences(invalid), { automatic: false, minutes: 15 }, 'missing or malformed preference uses legacy-safe defaults')
+}
+const favorites = ['a', 'b', 'a']
+assert.deepEqual(effectiveReminderSelection(favorites, {}, true), { a: true, b: true }, 'automatic mode covers unique planned acts')
+assert.deepEqual(effectiveReminderSelection(favorites, { b: false }, true), { a: true }, 'per-act opt-out removes a planned act')
+assert.deepEqual(effectiveReminderSelection(['b'], { a: true, b: false }, true), {}, 'removing an act from the plan removes its automatic reminder')
+assert.deepEqual(effectiveReminderSelection(['a'], { b: true }, true), { a: true }, 'automatic mode never adds acts outside the plan')
+const legacyPreferences = normalizeReminderPreferences(undefined)
+assert.deepEqual(effectiveReminderSelection(['a'], { b: true, a: false }, legacyPreferences.automatic), { b: true }, 'legacy preference state keeps explicitly selected manual reminders')
+console.log('✓ Reminder preferences and browser plans')
+
+assert.deepEqual(Object.keys(effectiveReminderSelection(['__proto__', 'constructor'], {}, true)), ['__proto__', 'constructor'], 'valid act IDs are data keys, not object prototype setters')

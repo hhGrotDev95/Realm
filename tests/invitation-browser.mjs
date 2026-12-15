@@ -191,10 +191,6 @@ const baseSeed = (selected = FESTIVALS[0], overrides = {}) => ({
 })
 const openCrew = (page) => page.getByRole('navigation', { name: 'Hauptnavigation' }).getByRole('button', { name: 'Crew' }).click()
 const joinCalls = (api) => api.calls.filter((call) => call.method === 'POST' && call.path === '/api/crews/join')
-const waitForFestival = async (page, slug) => page.waitForFunction((expected) => {
-  const state = JSON.parse(localStorage.getItem(`realm.v2:${expected}`) ?? 'null')
-  return state !== null
-}, slug)
 const emitLink = async (page, native, url) => {
   native.urls.push(url)
   await page.evaluate(() => window.__realmLinkCallback?.({}))
@@ -240,8 +236,12 @@ try {
     await page.getByRole('navigation', { name: 'Hauptnavigation' }).waitFor()
     await openCrew(page)
     await emitLink(page, native, inviteUrl(FESTIVALS[1], CODES[2]))
+    // Both festivals are already seeded and both Crew pages share their heading.
+    // Wait for this navigation and the new invitation, not the still-visible source page.
+    await page.waitForURL(url => url.searchParams.get('f') === FESTIVALS[1])
     await page.getByRole('heading', { name: 'Wo sind meine Leute?' }).waitFor()
-    await waitForFestival(page, FESTIVALS[1])
+    await page.waitForFunction(({ key, code }) => JSON.parse(localStorage.getItem(key) ?? 'null')?.pendingJoin === code,
+      { key: stateKey(FESTIVALS[1]), code: CODES[2] })
     assert.equal(new URL(page.url()).searchParams.get('f'), FESTIVALS[1])
     assert.equal(joinCalls(api).length, 0)
     const sourceSaved = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)), stateKey(FESTIVALS[0]))

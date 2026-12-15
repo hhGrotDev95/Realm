@@ -18,7 +18,7 @@
     "build:ios": "tsc -b && node scripts/build-ios.mjs",
     "ios:sync": "npm run build:ios && cap sync ios",
     "ios:open": "cap open ios",
-    "test:native": "node --experimental-strip-types --no-warnings tests/native.test.mts && node --experimental-strip-types --no-warnings tests/sharing.test.mts && node --experimental-strip-types --no-warnings tests/calendar-export.test.mts && node --experimental-strip-types --no-warnings tests/calendar-editor.test.mts && node --experimental-strip-types --no-warnings tests/invitations.test.mts",
+    "test:native": "node --experimental-strip-types --no-warnings tests/native.test.mts && node --experimental-strip-types --no-warnings tests/sharing.test.mts && node --experimental-strip-types --no-warnings tests/calendar-export.test.mts && node --experimental-strip-types --no-warnings tests/calendar-editor.test.mts && node --experimental-strip-types --no-warnings tests/invitations.test.mts && TZ=America/New_York node --experimental-strip-types --no-warnings tests/native-reminders.test.mts",
     "test:chat-keyboard": "node tests/chat-keyboard.mjs",
     "build:owner": "node owner-portal/build.mjs",
     "test:owner": "node --test owner-portal/test/*.test.mjs",
@@ -32,7 +32,9 @@
     "test:native:links": "node scripts/test-native-links.mjs",
     "check:app-links": "node scripts/check-app-links.mjs",
     "test:admin": "node --experimental-strip-types --no-warnings tests/admin-editing-browser.mjs",
-    "test:map": "node --experimental-strip-types --no-warnings tests/map-plan.test.mts"
+    "test:map": "node --experimental-strip-types --no-warnings tests/map-plan.test.mts",
+    "test:reminders": "node --experimental-strip-types --no-warnings tests/reminder-browser.mjs",
+    "test:native:reminders": "node scripts/test-native-reminders.mjs"
   },
   "dependencies": {
     "@capacitor/core": "8.5.3",

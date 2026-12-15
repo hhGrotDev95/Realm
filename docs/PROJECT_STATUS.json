@@ -1,7 +1,7 @@
 {
   "projectName": "Realm · Winter 2027",
-  "reviewedAt": "2026-12-03",
-  "reviewedHandoff": "## Freigegebene Veröffentlichung des PC-Karteneditors (03.12.2026, Codex)",
+  "reviewedAt": "2026-12-15",
+  "reviewedHandoff": "## Build 12 am iPhone bestätigt und Nachtprogramm geprüft (15.12.2026, Codex)",
   "releaseDate": "2027-01-22",
   "reviewedGateStates": {
     "A1": false,
@@ -37,14 +37,14 @@
     },
     {
       "title": "Releasegrenzen",
-      "text": "Sitzung auf Build 5, Text-/Link-Teilen auf Build 6 und Kalendereditor einschließlich Offline-Speichern und Plan-Datei auf Build 8 geprüft. Build 9 bestätigt den Kernpfad der Universal Links: nach einmaliger Auswahl „In Realm öffnen“ öffnen normale Notizen-Tipps die richtige Festival-Einladung im laufenden und kalten App-Start, einschließlich Festivalwechsel. „Beitreten“ wurde nicht angetippt. Native Erinnerungen, Offline-/Fehlerpfade und vollständige Geräte-/Store-Abnahme bleiben offen."
+      "text": "Sitzung auf Build 5, Text-/Link-Teilen auf Build 6 und Kalendereditor einschließlich Offline-Speichern und Plan-Datei auf Build 8 geprüft. Build 9 bestätigt den Kernpfad der Universal Links: nach einmaliger Auswahl „In Realm öffnen“ öffnen normale Notizen-Tipps die richtige Festival-Einladung im laufenden und kalten App-Start, einschließlich Festivalwechsel. „Beitreten“ wurde nicht angetippt. Build 10 bestätigt einzelne native Erinnerungen nach App-Ende sowie den Offline-/Ausschaltpfad mit automatischer Uhr. Build 12 bestätigt die Glocke und 30 Minuten Vorlauf nach Neustart. Automatische Zustellung und Store-Abnahme stehen aus."
     }
   ],
   "nextActions": [
     {
-      "title": "Native Erinnerungen ergänzen",
-      "text": "Native Erinnerungen sind das nächste iPhone-Arbeitspaket. Build 9 belegt weder Alarmzustellung noch Offline-/Fehlerpfade. Simulator-UI und iOS-16.4-Laufzeit bleiben eigene offene Nachweise.",
-      "owner": "Entwicklung"
+      "title": "Automatische Erinnerungen am iPhone prüfen",
+      "text": "In einem getrennten Testplan mit automatischer Uhr den tatsächlichen Empfang nach einem Favoritenwechsel prüfen. Danach Verlegung, Absage und Widerruf der Mitteilungsberechtigung kontrollieren.",
+      "owner": "Hannes + Entwicklung"
     },
     {
       "title": "Bestätigte Winterdaten beschaffen",
@@ -52,8 +52,8 @@
       "owner": "Hannes + Entwicklung"
     },
     {
-      "title": "Geführten PC-Karteneditor veröffentlichen und erproben",
-      "text": "PR #70 ist vollständig geprüft und von Hannes zur Veröffentlichung freigegeben. Der Ablauf führt von Standort und Gelände über Stages, Durchgänge, Wege, Sperren und Stände zum Speichern. Frei begehbare Wiesen verbinden sich mit festen Wegen und Eingängen. Nach bestätigter Auslieferung unter /development am PC mit freigegebenen Veranstalterdaten erproben. Die getrennte iPhone-Entwicklung bleibt unberührt.",
+      "title": "Geführten PC-Karteneditor erproben",
+      "text": "Staging liefert den Karteneditor aus PR #70 aus. Am PC den Ablauf von Standort und Gelände über Stages, Durchgänge und Wege bis zum Speichern mit freigegebenen Veranstalterdaten erproben.",
       "owner": "Hannes + Entwicklung"
     },
     {
@@ -244,7 +244,7 @@
     {
       "label": "Festivalposition und Wegeplanung",
       "url": "https://github.com/hhGrotDev95/Realm/blob/main/docs/MAP_PLANNING.md",
-      "description": "Geführter PC-Editor, frei begehbare Flächen, feste Wege, Durchgänge und Routinggrenzen. Veröffentlichung von PR #70 freigegeben; tatsächlichen Web-Stand unter /development prüfen.",
+      "description": "Geführter PC-Editor, frei begehbare Flächen, feste Wege, Durchgänge und Routinggrenzen. Auf Staging mit PR #70 verfügbar.",
       "group": "Dokumentation"
     },
     {
@@ -257,6 +257,18 @@
       "label": "Freier Kartenworkflow · Veröffentlichung",
       "url": "https://github.com/hhGrotDev95/Realm/pull/68",
       "description": "Geprüftes, zur Veröffentlichung freigegebenes Kartenpaket mit abschließenden CI- und Auslieferungsbelegen.",
+      "group": "Code"
+    },
+    {
+      "label": "Native Erinnerungen",
+      "url": "https://github.com/hhGrotDev95/Realm/blob/codex/realm-native-reminders/docs/NATIVE_REMINDERS.md",
+      "description": "Verhalten, technische Grenzen und noch ausstehender Geräteablauf.",
+      "group": "Dokumentation"
+    },
+    {
+      "label": "GitHub · Native Erinnerungen PR #67",
+      "url": "https://github.com/hhGrotDev95/Realm/pull/67",
+      "description": "Glocke und 15/30 Minuten am iPhone geprüft. PR mit dem Karteneditor abgeglichen; noch nicht übernommen.",
       "group": "Code"
     },
     {
@@ -273,6 +285,16 @@
     }
   ],
   "recent": [
+    {
+      "date": "2026-12-15",
+      "title": "Build 12: Glocke und Vorlauf nach Neustart bestätigt",
+      "summary": "Die 30-Minuten-Auswahl und der Planstatus blieben bei Hannes erhalten. Der Erinnerungszweig enthält jetzt den PC-Karteneditor aus PR #70. Ein Browsertest prüft Änderungen in der Prager Festivalnacht."
+    },
+    {
+      "date": "2026-12-03",
+      "title": "Kompakte Glocken-UI in Build 12 intern verteilt",
+      "summary": "Build 12 aus 51ce5aca als internes TestFlight-Update hochgeladen. Die Glocke ersetzt die große Karte. Zustellung, Offline-Öffnen und Ausschalten wurden auf Build 10 geprüft."
+    },
     {
       "date": "2026-12-03",
       "title": "PC-Karteneditor zur Veröffentlichung freigegeben",
@@ -345,12 +367,12 @@
     }
   ],
   "device": {
-    "label": "Build 9 · Einladungslinks im Gerät bestätigt",
-    "summary": "Nach einmaliger Auswahl „In Realm öffnen“ in Notizen öffnen normale Link-Tipps die richtige Festival-Einladung ohne Browser: der Realm-Open-Air-Link bei laufender App öffnet Realm Open Air, der Nordlicht-Link nach vollständigem Schließen Nordlicht Sessions. „Beitreten“ wurde nicht angetippt. Keine neuen Build-/Installationsaktionen; Profil-/Favoritenerhalt sowie Offline-/Fehlerpfade sind nicht belegt. Native Erinnerungen folgen; vollständige A2b-/B4-Abnahme bleibt offen."
+    "label": "Build 12 · Glocke und Neustart bestätigt",
+    "summary": "Hannes bestätigt das TestFlight-Update mit erhaltenem Profil und Favoriten. Über die Glocke unter „Mein Plan“ ließ sich der Vorlauf von 15 auf 30 Minuten ändern. Nach vollständigem Neustart waren 30 Minuten und „Auf dem iPhone geplant“ für einen Favoriten mit ausreichend Vorlauf weiterhin sichtbar. Der tatsächliche Empfang dieser automatischen Mitteilung ist noch offen."
   },
   "web": {
     "label": "Web-Stand separat nachprüfbar",
-    "summary": "Der geführte PC-Karteneditor aus PR #70 ist in Chromium, Firefox, WebKit und gegen die lokale Backend-API geprüft und zur Veröffentlichung freigegeben. Der tatsächlich ausgelieferte Commit wird unter /development und /build-info.json überprüft; dieser Freigabetext allein belegt noch keine neue Auslieferung. Web-Deploys aktualisieren die installierte iPhone-App nicht.",
+    "summary": "Staging meldete am 15.12. den sauberen Main-Stand 6be954c mit dem PC-Karteneditor aus PR #70. PR #67 ist damit abgeglichen, aber noch nicht in main. Web-Veröffentlichungen aktualisieren keine installierte iPhone-App.",
     "url": "https://realm-staging.heidlhannes95.workers.dev/development"
   },
   "gateOverrides": {
@@ -362,7 +384,7 @@
     "A2b": {
       "state": "in-progress",
       "owner": "Entwicklung",
-      "note": "Build 9 bestätigt nach einmaliger Auswahl „In Realm öffnen“ den Universal-Link-Kernpfad: normale Notizen-Tipps öffnen im laufenden und kalten App-Start das richtige Festival mit Einladung, einschließlich Festivalwechsel, ohne Browser. „Beitreten“ wurde nicht angetippt. Offline-/Fehlerpfade, tatsächlicher Crew-Beitritt, Profil-/Favoritenerhalt auf Build 9 und weitere B4-Fälle bleiben offen; native Erinnerungen folgen. Gate bleibt in Bearbeitung."
+      "note": "Build 9: Einladungen im Kalt- und Warmstart geöffnet, kein Beitritt. Build 10: Einzelhinweis, Offline-Öffnen und Ausschalten geprüft. Build 12: Glocke, 15 → 30 Minuten und Planstatus nach Neustart bestätigt. Automatische Zustellung und geänderte Termine am Gerät bleiben offen."
     },
     "A3": {
       "state": "blocked",
@@ -377,7 +399,7 @@
     "B5": {
       "state": "blocked",
       "owner": "Hannes + Entwicklung",
-      "note": "Interner Build 8 erfolgreich über App Store Connect/TestFlight verteilt und laut Hannes installiert. Vollständige Zielgeräte-/Web-Abnahme und Unterlagen für externe Beta fehlen; November-Ziele verstrichen."
+      "note": "Interne Verteilung bis Build 12 über TestFlight und Installation bestätigt. Vollständige Zielgeräte-/Web-Abnahme und Unterlagen für externe Beta fehlen; November-Ziele verstrichen."
     },
     "C0": {
       "state": "blocked",

@@ -537,3 +537,19 @@ Der vollständige lokale Live-Lauf einschließlich Konsolen-Reload und die
 Einladungsfälle in Chromium, Firefox und WebKit bestehen; Browser-Bridge-Tests
 ersetzen keine weiteren Gerätepfade. Native Erinnerungen folgen als nächster
 iPhone-Schritt. A2b/B4 bleiben offen, weiterhin 3/17.
+
+## Lokale Erinnerungen · iPhone-Nachweise bis 15.12.2026
+
+- **Build 10:** Hannes bestätigt eine einzelne lokale Erinnerung nach App-Ende,
+  den Offline-Einstieg in den richtigen Act und das Ausbleiben des wieder
+  ausgeschalteten Hinweises. Gewertet wurden die Versuche mit automatischer Uhr.
+- **Build 11:** Profil und Favoriten blieben erhalten. Die gespeicherte Demo-Uhr
+  sperrte die Vorlaufzeiten. Build 12 bietet im Glocken-Dialog „Echtzeit verwenden“.
+- **Build 12** (interner TestFlight-Upload aus `51ce5aca`): Hannes bestätigt am
+  15.12. das Update einschließlich Profil und Favoriten, den Wechsel von 15 auf
+  30 Minuten über die Glocke und nach vollständigem Neustart sowohl 30 Minuten
+  als auch „Auf dem iPhone geplant“ für einen Favoriten mit ausreichend Vorlauf.
+
+Die Bestätigung betrifft den Planstatus. Der tatsächliche Empfang einer
+automatischen Erinnerung, Änderungen am Zeitplan und der Berechtigungswechsel
+stehen am Gerät noch aus. [Prüfbereich und Grenzen](NATIVE_REMINDERS.md).

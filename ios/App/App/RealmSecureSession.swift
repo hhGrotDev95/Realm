@@ -9,6 +9,7 @@ class RealmBridgeViewController: CAPBridgeViewController {
         bridge?.registerPluginInstance(RealmAppLinksPlugin())
         bridge?.registerPluginInstance(RealmSecureSessionPlugin())
         bridge?.registerPluginInstance(RealmCalendarExportPlugin())
+        bridge?.registerPluginInstance(RealmRemindersPlugin())
         #if DEBUG
         // Opt-in local device evidence, containing counts only. No profile identifiers,
         // chat text, credentials, hashes or complete storage dumps cross the console.

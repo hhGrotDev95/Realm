@@ -1,10 +1,17 @@
 import UIKit
 import Capacitor
+import UserNotifications
 
 class SceneDelegate: UIResponder, UIWindowSceneDelegate {
     var window: UIWindow?
 
     func scene(_ scene: UIScene, willConnectTo session: UISceneSession, options connectionOptions: UIScene.ConnectionOptions) {
+        if let response = connectionOptions.notificationResponse {
+            let request = response.notification.request
+            if response.actionIdentifier == UNNotificationDefaultActionIdentifier {
+                RealmReminderActionInbox.receive(identifier: request.identifier, date: response.notification.date, userInfo: request.content.userInfo)
+            }
+        }
         for userActivity in connectionOptions.userActivities where userActivity.activityType == NSUserActivityTypeBrowsingWeb {
             if let url = userActivity.webpageURL {
                 RealmAppLinkInbox.receive(url)
