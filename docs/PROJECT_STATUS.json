@@ -1,7 +1,7 @@
 {
   "projectName": "Realm · Winter 2027",
   "reviewedAt": "2026-12-15",
-  "reviewedHandoff": "## PR #67 mit automatischen Erinnerungen übernommen (15.12.2026, Codex)",
+  "reviewedHandoff": "## Kartenpaket zur Veröffentlichung auf Staging freigegeben (15.12.2026, Codex)",
   "releaseDate": "2027-01-22",
   "reviewedGateStates": {
     "A1": false,
@@ -52,13 +52,13 @@
       "owner": "Hannes + Entwicklung"
     },
     {
-      "title": "Geführten PC-Karteneditor erproben",
-      "text": "Staging liefert den Karteneditor aus PR #70 aus. Am PC den Ablauf von Standort und Gelände über Stages, Durchgänge und Wege bis zum Speichern mit freigegebenen Veranstalterdaten erproben.",
+      "title": "Kartenentwürfe im Adminportal erproben",
+      "text": "Nach bestätigter Auslieferung mit einem persönlichen Konto drei Geländepunkte setzen, auf die Sicherungsbestätigung warten und nach dem Neuladen weiterzeichnen. Erst „Karte speichern“ übernimmt die Änderungen in die gemeinsame Karte.",
       "owner": "Hannes + Entwicklung"
     },
     {
-      "title": "Bearbeitung durch mehrere Admins absichern",
-      "text": "Entwurfsschutz und Fehlererhalt sind enthalten. Dauerhaft gespeicherte Entwürfe und Versionskonflikte zwischen mehreren Admins bleiben ein späteres Paket.",
+      "title": "Kartenbearbeitung am PC vereinfachen",
+      "text": "Als Nächstes: Positionierung von Flächen, Bühnen und Ständen und eine besser erkennbare Routenkontrolle. Andere Adminformulare haben noch keinen eigenen Versionsschutz.",
       "owner": "Entwicklung"
     }
   ],
@@ -287,6 +287,16 @@
   "recent": [
     {
       "date": "2026-12-15",
+      "title": "Private Kartenentwürfe und Schutz vor Überschreiben",
+      "summary": "Das zur Veröffentlichung freigegebene Paket sichert offene Zeichnungen pro persönlichem Konto und Festival. Geänderte Karten und Zwischenstände in anderen Tabs werden erkannt. Für Besucher zählt nur die bewusst gespeicherte Karte."
+    },
+    {
+      "date": "2026-12-15",
+      "title": "Kartenpunkte einzeln korrigieren",
+      "summary": "Lokal getestet: Beim Zeichnen von Gelände und Flächen verschiebt Ziehen die Karte, ein Klick setzt einen Punkt. Rückgängig und Wiederholen funktionieren per Taste und Schaltfläche."
+    },
+    {
+      "date": "2026-12-15",
       "title": "Erinnerungen für Mein Plan in main übernommen",
       "summary": "PR #67 enthält die Glocke und die Auswahl mit 15 oder 30 Minuten Vorlauf. Build 12 behält die Auswahl und den Planstatus nach dem Neustart. Die Verlegung über Mitternacht und die Absage wurden im Browser mit simulierter iPhone-Schnittstelle geprüft."
     },
@@ -372,7 +382,7 @@
   },
   "web": {
     "label": "Web-Stand separat nachprüfbar",
-    "summary": "Seit 937a04c1 enthält main den PC-Karteneditor und die Erinnerungen für Mein Plan. Die verlinkte Versionsseite zeigt den tatsächlich ausgelieferten Web-Stand. Im Web muss die App für Erinnerungen geöffnet bleiben. iPhone-Updates laufen separat über TestFlight.",
+    "summary": "Seit 937a04c1 enthält main den PC-Karteneditor und die Erinnerungen für Mein Plan. Das Update für private Kartenentwürfe ist zur Veröffentlichung freigegeben. Die verlinkte Versionsseite zeigt den tatsächlich ausgelieferten Web-Stand. Im Web muss die App für Erinnerungen geöffnet bleiben. iPhone-Updates laufen separat über TestFlight.",
     "url": "https://realm-staging.heidlhannes95.workers.dev/development"
   },
   "gateOverrides": {

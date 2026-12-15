@@ -1,6 +1,6 @@
 # Realm – Fortschritt
 
-Letzter dokumentierter Stand: 03.12.2026. Aktuelle Übergaben stehen am Ende; ältere Abschnitte beschreiben den damaligen Stand.
+Letzter dokumentierter Stand: 15.12.2026. Aktuelle Übergaben stehen am Ende; ältere Abschnitte beschreiben den damaligen Stand.
 
 **Aktuelle Entscheidung (31.10.2026): Realm bleibt die Basis; seine iPhone-Integration und Geräteprüfung werden fortgesetzt. Nur das separate V2 bleibt pausiert. Vorhandene Änderungen erhalten. Maßgeblicher Ablauf: [Realm-iPhone-Integration](docs/IPHONE_INTEGRATION.md); Basisentscheidung: [Architekturvergleich](docs/ARCHITECTURE_OPTIONS.md).**
 
@@ -1651,3 +1651,55 @@ Build-10-Zustellbelege bleiben Build 10 zugeordnet. Auf Build 11 bleiben geplant
   nach Neustart. Nächster Schritt: tatsächliche automatische Zustellung nach
   Favoritenwechsel, Verlegung und Absage mit getrennten Testdaten prüfen.
   Zielgeräteprüfung und externe Beta bleiben offen, weiterhin 3/17.
+
+## Punkte korrigieren und Karte beim Zeichnen verschieben (15.12.2026, Codex)
+
+- PR #70 ist auf Staging. Lokale Folgearbeit in `realm-admin` auf `codex/realm-guided-map` (Ausgangsbaum identisch mit abgerufenem `origin/main`): `src/admin/MapEditor.tsx`, `tests/admin-editing-browser.mjs`, `docs/PROJECT_STATUS.json` und dieses Protokoll. Kein Commit oder Deploy, keine Änderung am iPhone-Checkout oder an Festivaldaten.
+- Klick setzt eine Ecke, Ziehen verschiebt die Ansicht. Offene Gelände- und Flächenzeichnungen haben einen eigenen Punktverlauf mit Rückgängig/Wiederholen. Neue Punkte ersetzen den verworfenen Verlauf. Eingabefelder behalten ihre Tastenkürzel.
+- TypeScript und die vollständige Chrome-Adminreihe mit lokaler Fixture-API bestanden, einschließlich Speichern und Neuladen. Keine neue Geräteabnahme, 3/17 Gates unverändert. Nächster Schritt: Wiederaufnahme unterbrochener Skizzen mit Festival- und Versionsprüfung. Dauerhafte Entwürfe und Bearbeitungskonflikte bleiben offen.
+
+## Persönliche Kartenentwürfe und Versionsschutz (15.12.2026, Codex)
+
+- Lokal in der getrennten Arbeitskopie `realm-admin` auf `codex/realm-guided-map`.
+  Abgerufenes `origin/main` und öffentliche Staging-Buildinfo: `6be954c` (PR #70).
+  Keine neue Veröffentlichung, kein Commit, keine Remote-Migration, kein Eingriff in
+  das separate iPhone-Projekt oder in echte Festivaldaten. 3/17 Gates unverändert.
+- Karteneditor und neue Module `MapDraftStatus`, `useMapDraft`, `mapSketch`,
+  Übersicht, Styles, API und Festivalmodell: Nach kurzer Pause oder „Jetzt sichern“
+  entsteht pro persönlichem Konto und Festival ein privater Zwischenstand.
+  Offene Gelände- und Flächenzeichnungen lassen sich wieder aufnehmen. Schlägt
+  die Sicherung fehl, bleibt der Verlassensschutz aktiv. Bei einer neueren
+  Karte gibt es eine JSON-Kopie statt eines automatischen Überschreibens.
+- Worker, Fehlerstatus und additive Migration `0023_map_drafts.sql`: 30 Tage
+  Aufbewahrung, Versionsprüfung für Entwurf und Karte, getrennte private Daten,
+  bedingte D1-Schreibvorgänge für Plan, Bild, Bühnen und Orte im selben Batch.
+  Vor einer späteren Auslieferung Migration anwenden und Backend/Web gemeinsam
+  aktualisieren. Ältere Kartenclients müssen neu laden. Keine neue Speicherung in
+  localStorage. Details in `docs/ADMIN_EDITING.md`, `docs/MAP_PLANNING.md`,
+  `docs/DATA_RETENTION.md` und `docs/PROJECT_STATUS.json`.
+- Tests: Worker- und Web-Typprüfung, Web-Build, acht Kartengruppen, App-Links,
+  47 API-Tests und Migration über alle 23 SQL-Dateien bestanden. Ein früher
+  500-Fehler im vorhandenen Meldungstest trat in zwei weiteren Läufen nicht
+  mehr auf; Ursache offen. Alle 30 lokalen Chrome-Integrationsabläufe mit
+  Test-D1 bestanden, einschließlich privater Wiederaufnahme und Besucheransicht.
+  Zusätzlicher Zwei-Tab-Test in der simulierten Admin-API bestanden; der
+  fokussierte Lauf musste nach der Erfolgsmeldung bei der Nachbereitung
+  beendet werden. Der anschließende vollständige Chrome-Adminlauf bestand
+  alle 21 Fälle und endete regulär (Exit 0). Owner-Build, 15 Owner-Tests und
+  Diff-Prüfung bestanden. Kein erneuter Firefox-, WebKit- oder Gerätetest.
+  Testdateien: `tests/admin-editing-browser.mjs`, `tests/live.mjs`,
+  `worker/test/api.test.mjs`, `worker/test/migration.test.mjs`.
+- Offen: keine Zusammenführung konkurrierender Skizzen und kein Import der
+  Sicherungsdatei. Versionsschutz betrifft den Karteneditor. Nächster Schritt:
+  am PC Flächen, Bühnen und Stände leichter ausrichten und Wege visuell prüfen.
+
+## Kartenpaket zur Veröffentlichung auf Staging freigegeben (15.12.2026, Codex)
+
+- Auftrag: Mausbedienung, private Zwischenstände und Versionsschutz gemeinsam
+  auf Staging ausliefern. Branch `codex/realm-map-drafts` baut auf dem neueren
+  Hauptstand `7138da0` mit PR #67 und #71 auf. Die Ergebnisse für Build 12 bleiben
+  erhalten. Keine Änderung an der separaten iPhone-Arbeitskopie.
+- Vor dem Merge PR-Prüfungen abwarten. Die Pipeline wendet Migration 0023 vor
+  dem Worker-Update an. Danach Buildinfo, Besucherantworten und Kartenablauf
+  prüfen. Dieser Eintrag dokumentiert die Freigabe, nicht den Abschluss der
+  Pipeline. Kein neuer iPhone-Build, Freigabestand weiterhin 3/17.

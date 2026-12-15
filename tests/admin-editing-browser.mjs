@@ -27,14 +27,14 @@ const aerialCases = [
 const deferred = () => { let resolve; const promise = new Promise(r => { resolve = r }); return { promise, resolve } }
 const errors = []
 const unknown = []
-const makeBundle = (slug, name) => structuredClone({ festival: { ...FESTIVAL, slug, name, status: 'published', modules: { ...FESTIVAL.modules }, updatedAt: 1 }, days: DAYS, stages: STAGES, acts: ACTS.map(({ change, ...act }) => act), pois: POIS, legal: { imprint: 'Festival Impressum', privacy: 'Festival Datenschutz', minAge: 16, platform: { imprint: 'Plattform Impressum', privacy: 'Plattform Datenschutz' } } })
+const makeBundle = (slug, name) => structuredClone({ festival: { ...FESTIVAL, slug, name, status: 'published', modules: { ...FESTIVAL.modules }, mapRevision: 0, updatedAt: 1 }, days: DAYS, stages: STAGES, acts: ACTS.map(({ change, ...act }) => act), pois: POIS, legal: { imprint: 'Festival Impressum', privacy: 'Festival Datenschutz', minAge: 16, platform: { imprint: 'Plattform Impressum', privacy: 'Plattform Datenschutz' } } })
 async function open(map = false) {
   const context = await browser.newContext({ viewport: { width: 1200, height: 900 }, locale: 'de-DE' })
   context.setDefaultTimeout(10000)
   await context.addInitScript(promiseScrollIntoView)
   await context.addInitScript(() => sessionStorage.setItem('realm.admin', 'fixture-admin'))
   const fixture = {
-    calls: [], mode: 'ok', gate: null, readinessFailed: false,
+    calls: [], mode: 'ok', gate: null, readinessFailed: false, drafts: {}, draftSeq: 0,
     bundles: { 'realm-open-air': makeBundle('realm-open-air', 'Realm Test Nord'), nordlicht: makeBundle('nordlicht', 'Realm Test Süd') },
     faq: [{ id: 'one', question: 'Wo ist Wasser?', answer: 'Am Eingang.', category: 'Service', keywords: '', source: '', status: 'published', sort: 0, updatedAt: 1 }, { id: 'two', question: 'Wann ist Einlass?', answer: 'Ab 16 Uhr.', category: 'Service', keywords: '', source: '', status: 'published', sort: 1, updatedAt: 1 }], changes: [], announcements: [],
   }
@@ -84,7 +84,25 @@ async function open(map = false) {
     if (path.endsWith('/legal')) { Object.assign(fixture.bundles[slug].legal, body); return send(body) }
     if (path.endsWith('/faq') && method === 'GET') return send(fixture.faq)
     if (path.includes('/faq/') && method === 'PUT') { fixture.faq = fixture.faq.map(f => f.id === body.id ? body : f); return send(body) }
-    if (path.endsWith('/map')) { const b = fixture.bundles[slug]; b.festival.mapPlan = body.mapPlan; if (body.siteMap !== undefined) b.festival.siteMap = body.siteMap; b.pois = [...body.pois, ...b.pois.filter(p => p.cat === 'stage')]; return send({ stages: body.stages.length, pois: body.pois.length }) }
+    if (path.endsWith('/map-draft')) {
+      const current = fixture.drafts[slug]
+      if (method === 'GET') return send({ enabled: true, draft: current ?? null })
+      if (body.revision !== (current?.revision ?? null)) return send({ error: 'Entwurf geändert' }, 409)
+      if (method === 'DELETE') { delete fixture.drafts[slug]; return route.fulfill({ status: 204 }) }
+      const result = { revision: 'v' + ++fixture.draftSeq, updatedAt: Date.now() }
+      fixture.drafts[slug] = { ...body, ...result }
+      return send(result)
+    }
+    if (path.endsWith('/map')) {
+      const b = fixture.bundles[slug]
+      if (body.baseRevision !== b.festival.mapRevision) return send({ error: 'Kartenversion veraltet' }, 409)
+      if (body.draftRevision === fixture.drafts[slug]?.revision) delete fixture.drafts[slug]
+      b.festival.mapRevision++
+      b.festival.mapPlan = body.mapPlan
+      if (body.siteMap !== undefined) b.festival.siteMap = body.siteMap
+      b.pois = [...body.pois, ...b.pois.filter(p => p.cat === 'stage')]
+      return send({ mapRevision: b.festival.mapRevision, stages: body.stages.length, pois: body.pois.length })
+    }
     if (path.endsWith('/import')) return send({ dryRun: body.dryRun, mode: body.mode, written: !body.dryRun, summary: { rows: body.rows.length, created: 1, updated: 0, unchanged: 0, removed: 0, stagesCreated: 0 }, errors: [], warnings: [] })
     if (path.startsWith('/api/admin/timetable/')) { const actId = path.split('/').pop(); fixture.changes = [{ ...body, actId, start: body.start ?? null, end: body.end ?? null, stage: body.stage ?? null }]; return send(fixture.changes[0]) }
     unknown.push(`${method} ${path}`)
@@ -113,6 +131,105 @@ const step = async (label, run, map = false) => {
   try { await run(env); console.log('✓', label) } catch (error) { if (process.env.SHOTS) await env.page.screenshot({ path: `${process.env.SHOTS}/failure.png`, fullPage: true }).catch(() => {}); console.error(error); throw error } finally { await env.context.close() }
 }
 try {
+  await step('map recovery: resume an unfinished frame and a campsite, then publish once', async ({ page, fixture }) => {
+    const button = name => page.getByRole('button', { name, exact: true })
+    const map = () => page.getByRole('tab', { name: 'Karte', exact: true }).click()
+    const canvas = page.getByLabel('Karte bearbeiten', { exact: true })
+    const click = async (x, y) => {
+      await canvas.scrollIntoViewIfNeeded()
+      const box = await canvas.boundingBox()
+      await page.mouse.click(box.x + x * box.width, box.y + y * box.height)
+    }
+    const resume = async () => {
+      await page.getByText(/Privater Zwischenstand gesichert/).waitFor()
+      assert.equal(await hasUnloadWarning(page), false)
+      assert.equal(fixture.bundles['realm-open-air'].festival.mapPlan, null)
+      await page.reload()
+      await map()
+      await button('Weiterzeichnen').click()
+    }
+    await map()
+    await page.getByLabel('Ungefähre Koordinaten oder vollständiger Kartenlink').fill('50.4464, 10.7353')
+    await button('Standort mit Luftbild anzeigen').click()
+    await click(.1, .1); await click(.9, .1); await click(.9, .9)
+    await resume()
+    await page.getByText('3 / 4 Eckpunkte', { exact: true }).waitFor()
+    assert.equal(fixture.drafts['realm-open-air'].content.draftSource, 'tlbg')
+    await click(.1, .9); await button('Gelände übernehmen').click()
+    await button('Weitere Flächen').click(); await button('Zeltplatz zeichnen').click()
+    await click(.25, .3); await click(.45, .3); await click(.4, .5)
+    await button('Jetzt sichern').click()
+    await resume()
+    await button('Fläche abschließen').click()
+    assert.equal(await page.getByLabel('Flächenname', { exact: true }).inputValue(), 'Zeltplatz')
+    await button('Karte speichern').click()
+    await page.getByText('Karte gespeichert', { exact: true }).waitFor()
+    assert.equal(fixture.drafts['realm-open-air'], undefined)
+    assert.equal(fixture.bundles['realm-open-air'].festival.mapPlan.design.areas[0].walkable, true)
+    assert.equal(fixture.calls.filter(c => c.path.endsWith('/map') && c.method === 'PUT').length, 1)
+  }, 'guided')
+  await step('map recovery: failed backup, stale festival and explicit discard', async ({ page, fixture }) => {
+    const button = name => page.getByRole('button', { name, exact: true })
+    await tab(page, 'Karte')
+    await page.locator('.map-place-list').getByRole('button', { name: /Alpha/ }).click()
+    const name = page.getByLabel('Name', { exact: true })
+    fixture.mode = 'failed'
+    await name.fill('Neuer Name')
+    await button('Jetzt sichern').click()
+    await page.getByText(/Nicht gesichert: Speichern fehlgeschlagen/).waitFor()
+    assert.equal(await hasUnloadWarning(page), true)
+    fixture.mode = 'ok'
+    await button('Jetzt sichern').click()
+    await page.getByText(/Privater Zwischenstand gesichert/).waitFor()
+    fixture.bundles['realm-open-air'].festival.mapRevision++
+    await button('Karte speichern').click()
+    await page.getByText('Die Festivalkarte hat einen neueren Stand.').waitFor()
+    assert.equal(await name.inputValue(), 'Neuer Name')
+    assert.equal(await button('Karte speichern').isDisabled(), true)
+    assert.equal(fixture.bundles['realm-open-air'].pois[0].name, 'Alpha')
+    const download = page.waitForEvent('download')
+    await button('Kopie herunterladen').click()
+    assert.match((await download).suggestedFilename(), /kartenentwurf.json$/)
+    await page.reload()
+    await page.getByRole('tab', { name: 'Karte', exact: true }).click()
+    await page.getByText(/Die Festivalkarte wurde inzwischen geändert/).waitFor()
+    assert.equal(await button('Weiterzeichnen').count(), 0)
+    page.once('dialog', d => d.dismiss())
+    await button('Zwischenstand löschen').click()
+    assert.ok(fixture.drafts['realm-open-air'])
+    page.once('dialog', d => d.accept())
+    await button('Zwischenstand löschen').click()
+    await page.getByText(/Automatische Sicherung aktiv/).waitFor()
+    assert.equal(fixture.drafts['realm-open-air'], undefined)
+  }, true)
+  await step('map recovery: pending backup cannot publish over a second tab or lose a later edit', async ({ page, fixture }) => {
+    const button = name => page.getByRole('button', { name, exact: true })
+    await tab(page, 'Karte')
+    await page.locator('.map-place-list').getByRole('button', { name: /Alpha/ }).click()
+    const name = page.getByLabel('Name', { exact: true })
+    const gate = { started: deferred(), release: deferred() }
+    fixture.gate = gate
+    await name.fill('Zwischenstand A')
+    await button('Jetzt sichern').click()
+    await gate.started.promise
+    await name.fill('Zwischenstand B')
+    gate.release.resolve()
+    await page.getByText(/Privater Zwischenstand gesichert/).waitFor()
+    assert.equal(fixture.drafts['realm-open-air'].content.data.pois[0].name, 'Zwischenstand B')
+    fixture.drafts['realm-open-air'].revision = 'other-tab'
+    const pending = { started: deferred(), release: deferred() }
+    fixture.gate = pending
+    await name.fill('Neue Eingabe')
+    await button('Jetzt sichern').click()
+    await pending.started.promise
+    await button('Karte speichern').click()
+    pending.release.resolve()
+    await page.getByText('Dein Zwischenstand wurde in einem anderen Tab geändert.').waitFor()
+    assert.equal(await name.inputValue(), 'Neue Eingabe')
+    assert.equal(fixture.drafts['realm-open-air'].revision, 'other-tab')
+    assert.equal(fixture.calls.filter(c => c.method === 'PUT' && c.path.endsWith('/map')).length, 0)
+    assert.equal(await hasUnloadWarning(page), true)
+  }, true)
   await step('guided map: seven steps, stage access, passages, free areas and editable reload', async ({ page, fixture }) => {
     await page.getByRole('tab', { name: 'Karte', exact: true }).click()
     const toolbar = page.getByRole('toolbar', { name: 'Kartenwerkzeuge' })
@@ -130,8 +247,25 @@ try {
     await page.getByRole('button', { name: 'Standort mit Luftbild anzeigen', exact: true }).click()
     assert.equal(await nav.getByRole('button', { name: '2 Gelände', exact: true }).getAttribute('aria-current'), 'step')
     await at(100, 100)
+    const undoPoint = page.getByRole('button', { name: 'Rückgängig', exact: true })
+    const redoPoint = page.getByRole('button', { name: 'Wiederholen', exact: true })
+    await page.keyboard.press('Control+z')
+    assert.equal(await undoPoint.isDisabled(), true)
+    await page.keyboard.press('Control+y')
+    await page.getByText('1 / 4 Eckpunkte', { exact: true }).waitFor()
+    const view = await canvas.getAttribute('viewBox')
+    const box = await canvas.boundingBox()
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
+    await page.mouse.down()
+    await page.mouse.move(box.x + box.width / 2 + 22, box.y + box.height / 2, { steps: 4 })
+    await page.mouse.up()
+    assert.notEqual(await canvas.getAttribute('viewBox'), view)
+    await page.getByText('1 / 4 Eckpunkte', { exact: true }).waitFor()
     assert.equal(await page.getByRole('button', { name: 'Weiter: Stages', exact: true }).isDisabled(), true)
     await at(900, 100); await at(900, 840); await at(100, 840)
+    await undoPoint.click()
+    assert.equal(await page.getByRole('button', { name: 'Gelände übernehmen', exact: true }).isDisabled(), true)
+    await redoPoint.click()
     await page.getByRole('button', { name: 'Gelände übernehmen', exact: true }).click()
     await page.getByRole('button', { name: 'Weiter: Stages', exact: true }).click()
     const stages = fixture.bundles['realm-open-air'].stages
@@ -151,6 +285,12 @@ try {
     await page.getByRole('button', { name: 'Weitere Flächen', exact: true }).click()
     await page.getByRole('button', { name: 'Zeltplatz zeichnen', exact: true }).click()
     await at(100, 300); await at(400, 300); await at(400, 700); await at(100, 700)
+    await page.keyboard.press('Backspace')
+    await page.keyboard.press('Meta+z')
+    assert.equal(await page.getByRole('button', { name: 'Fläche abschließen', exact: true }).isDisabled(), true)
+    await page.keyboard.press('Meta+Shift+z')
+    await at(100, 690)
+    assert.equal(await redoPoint.isDisabled(), true)
     await page.getByRole('button', { name: 'Fläche abschließen', exact: true }).click()
     assert.equal(await page.getByLabel('Frei begehbare Fläche', { exact: true }).isChecked(), true)
     await page.getByLabel('Flächenname', { exact: true }).fill('Campingwiese')
@@ -166,6 +306,7 @@ try {
     assert.equal(stored.edges.length, 2)
     assert.equal(stored.access.length, 2)
     assert.equal(stored.design.areas[0].walkable, true)
+    assert.equal(stored.design.areas[0].points.length, 4)
     assert.equal(fixture.bundles['realm-open-air'].pois[0].name, 'Trinkwasser Süd')
     await page.reload(); await page.getByRole('heading', { name: 'Übersicht · Realm Test Nord' }).waitFor()
     await page.getByRole('tab', { name: 'Karte', exact: true }).click()

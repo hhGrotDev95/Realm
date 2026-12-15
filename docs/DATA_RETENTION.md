@@ -20,6 +20,7 @@ Stand Welle 6b. Die Fristen stehen als `RETENTION` in `worker/src/index.ts`; der
 | FAQ-Bot-Statistik | fehlende Antworten finden | 365 Tage | Cron |
 | Offizielle Meldungen | Information | 1 Tag nach Ablauf | Cron |
 | Import-Snapshots | Rückgängig machen | 180 Tage | Cron |
+| Persönlicher Kartenentwurf je Admin und Festival | Unterbrochene Kartenarbeit fortsetzen | 30 Tage seit letzter Sicherung | Danach nicht mehr abrufbar, Löschung per Cron; vorher durch manuelles Löschen oder passende Kartenübernahme |
 | Änderungsprotokoll der Konsole | Nachvollziehbarkeit | 2 Jahre | Cron |
 | Meldegründe für Inhalte | Moderationsprüfung | mit dem gemeldeten Inhalt | Fremdschlüssel-Kaskade |
 | Moderationsentscheidungen im Gastprofil | Begründung für betroffene Autoren | 60 Tage; bei Profillöschung sofort | Cron / Kaskade; Entscheidungsbegründung im Konsolenprotokoll bleibt gemäß dessen Frist |

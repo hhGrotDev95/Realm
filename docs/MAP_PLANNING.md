@@ -8,6 +8,20 @@ Die bestehende iPhone-Arbeitskopie und TestFlight-Verteilung bleiben unabhängig
 
 ## Geführter PC-Editor
 
+Im Zeichenmodus setzt ein Klick einen Eckpunkt, Ziehen verschiebt die Karte.
+Rückgängig/Wiederholen wirken auf die offenen Punkte, danach auf die Karte
+(Strg+Z, Strg+Y, ⌘Z, ⇧⌘Z). [Persönliche Zwischenstände](ADMIN_EDITING.md)
+werden getrennt von der Festivalkarte gesichert.
+
+Das Folgepaket erfordert vor dem Worker-Update die additive D1-Migration
+`0023_map_drafts.sql`. Die normale Besucherantwort bleibt gleich. Die Konsole
+liest `?editor=map` mit `festival.mapRevision` und schickt sie als `baseRevision`
+beim Karten-PUT mit. Fehlende Version: 428; Konflikt: 409. Das D1-Batch prüft
+die Version für jede Änderung und erhöht sie zuletzt. Auch Bühnenpflege,
+Import und Snapshot-Wiederherstellung erhöhen sie. Das persönliche
+`map-draft` nutzt eine eigene Revisionskennung, sodass eine veraltete
+Tab-Kopie keinen anderen Entwurf ändern oder löschen kann.
+
 Der Editor ist für die Arbeit am PC mit Maus und Tastatur ausgelegt. Eine
 Werkzeugleiste direkt an der Karte wählt Auswahl, Verschieben, Gelände, Stages,
 Durchgänge, Wege, Sperren, Orte und Flächen. Rechts stehen die Einstellungen zum

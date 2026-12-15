@@ -30,7 +30,7 @@ function base64url(b: Uint8Array) {
 
 export class HttpError extends Error {
   constructor(
-    public status: 400 | 401 | 403 | 404 | 409 | 429,
+    public status: 400 | 401 | 403 | 404 | 409 | 413 | 428 | 429,
     message: string,
     /** extra fields for the error body, e.g. a sign-up challenge */
     public data?: Record<string, unknown>,

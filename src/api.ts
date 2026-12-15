@@ -308,6 +308,7 @@ export const authApi = {
 }
 
 /** Organizer endpoints; the admin token is passed explicitly and never stored with the guest session. */
+export type MapDraft = { revision: string; updatedAt: number; baseRevision: number; content: unknown }
 export const adminApi = (adminToken: string) => {
   const req = async <T,>(method: string, path: string, body?: unknown): Promise<T> => {
     if (!API_URL) throw new ApiError(0, 'Kein Server konfiguriert')
@@ -340,7 +341,7 @@ export const adminApi = (adminToken: string) => {
     removeAccess: (id: string, festival: string) => req<void>('DELETE', `/api/admin/accounts/${id}/festivals/${festival}`),
     audit: (festival: string) => req<{ by: string; festival: string | null; action: string; status: number; reason: string | null; at: number }[]>('GET', `/api/admin/audit?festival=${encodeURIComponent(festival)}`),
     festivals: () => req<{ slug: string; name: string; status: string }[]>('GET', '/api/admin/festivals'),
-    bundle: (slug: string) => req<FestivalBundle>('GET', `/api/festivals/${encodeURIComponent(slug)}`),
+    bundle: (slug: string) => req<FestivalBundle>('GET', `/api/festivals/${encodeURIComponent(slug)}?editor=map`),
     // reads go through the admin token too, so drafts work
     announcements: () => req<Announcement[]>('GET', '/api/announcements'),
     timetableChanges: () => req<TimetableChange[]>('GET', '/api/timetable/changes'),
@@ -356,7 +357,10 @@ export const adminApi = (adminToken: string) => {
     deleteFaq: (slug: string, id: string) => req<void>('DELETE', `/api/admin/festivals/${slug}/faq/${id}`),
     setModules: (slug: string, modules: Record<string, boolean>) => req<Record<string, boolean>>('PUT', `/api/admin/festivals/${slug}/modules`, modules),
     setTheme: (slug: string, theme: { brand?: string; font?: string; logo?: string }) => req<Record<string, string>>('PUT', `/api/admin/festivals/${slug}/theme`, theme),
-    saveMap: (slug: string, m: { siteMap?: string | null; mapPlan?: MapPlan | null; stages?: { id: string; x: number; y: number }[]; pois?: Poi[] }) => req<{ stages: number; pois: number }>('PUT', `/api/admin/festivals/${slug}/map`, m),
+    mapDraft: (slug: string) => req<{ enabled: boolean; draft: MapDraft | null }>('GET', `/api/admin/festivals/${slug}/map-draft`),
+    saveMapDraft: (slug: string, m: { baseRevision: number; revision: string | null; content: unknown }) => req<Pick<MapDraft, 'revision' | 'updatedAt'>>('PUT', `/api/admin/festivals/${slug}/map-draft`, m),
+    deleteMapDraft: (slug: string, revision: string) => req<void>('DELETE', `/api/admin/festivals/${slug}/map-draft`, { revision }),
+    saveMap: (slug: string, m: { baseRevision: number; draftRevision?: string; siteMap?: string | null; mapPlan?: MapPlan | null; stages?: { id: string; x: number; y: number }[]; pois?: Poi[] }) => req<{ mapRevision: number; stages: number; pois: number }>('PUT', `/api/admin/festivals/${slug}/map`, m),
     chat: (slug: string, kind: 'festival' | 'crew' = 'festival') => req<{ id: string; kind: 'festival' | 'crew'; reasons: ModerationFlag[]; name: string; text: string; at: number; flags: number; hidden: boolean; restored: boolean }[]>('GET', `/api/admin/festivals/${slug}/chat?kind=${kind}`),
     deleteChat: (slug: string, id: string, reason: string, kind: 'festival' | 'crew' = 'festival') => req<void>('DELETE', `/api/admin/festivals/${slug}/chat/${id}?kind=${kind}`, { reason }),
     restoreChat: (slug: string, id: string, reason: string, kind: 'festival' | 'crew' = 'festival') => req<void>('POST', `/api/admin/festivals/${slug}/chat/${id}/restore?kind=${kind}`, { reason }),
