@@ -1,8 +1,11 @@
 #!/usr/bin/env node
 
 import { randomUUID } from 'node:crypto'
+import { setTimeout as delay } from 'node:timers/promises'
+import { pathToFileURL } from 'node:url'
 
 const TIMEOUT_MS = 10_000
+const RETRY_MS = [2_000, 4_000, 8_000, 16_000]
 
 function fail(message) {
   throw new Error(message)
@@ -53,13 +56,56 @@ async function expectJson(response, label) {
   }
 }
 
+async function readBuild(origin) {
+  const buildInfo = await expectJson(await get(origin, '/build-info.json'), 'GET /build-info.json')
+  if (buildInfo?.environment !== 'staging') fail('GET /build-info.json: expected environment "staging"')
+  if (typeof buildInfo.commit !== 'string' || !/^[0-9a-f]{40}$/i.test(buildInfo.commit)) fail('GET /build-info.json: expected a full 40-character commit hash')
+  if (typeof buildInfo.dirty !== 'boolean') fail('GET /build-info.json: expected dirty to be a boolean')
+  if (typeof buildInfo.builtAt !== 'string' || !Number.isFinite(Date.parse(buildInfo.builtAt))) fail('GET /build-info.json: expected a parseable builtAt timestamp')
+  return buildInfo
+}
+
+async function readStatusCommit(origin) {
+  const status = await get(origin, '/development')
+  if (!status.ok) fail(`GET /development: expected HTTP 200, got ${status.status}`)
+  if (!contentType(status).includes('text/html')) fail(`GET /development: expected HTML, got ${contentType(status) || 'no content-type'}`)
+  const statusHtml = await status.text()
+  const previewTitle = '<title>Entwicklungsvorschau · realm-festival</title>'
+  if (!statusHtml.includes(previewTitle)) fail('GET /development: expected preview title is missing')
+  const link = statusHtml.match(/<a href="https:\/\/github\.com\/hhGrotDev95\/Realm\/commit\/([0-9a-f]{40})">\1<\/a>/i)
+  if (!link) fail('GET /development: expected a valid build commit link')
+  return link[1]
+}
+
+// Edge locations can briefly serve different releases. Retry only valid, clean
+// version mismatches, never an HTTP, schema, environment or application failure.
+export async function verifyStagingVersion(origin, expectedCommit, { wait = delay, log = console.warn } = {}) {
+  if (expectedCommit !== undefined && !/^[0-9a-f]{40}$/i.test(expectedCommit)) fail('Expected commit must be a full 40-character hexadecimal hash')
+  for (let attempt = 0; ; attempt++) {
+    const info = await readBuild(origin)
+    if (expectedCommit && info.dirty) fail('Build is marked dirty; an expected commit requires a clean build')
+    const pageCommit = await readStatusCommit(origin)
+    const mismatch = expectedCommit && info.commit.toLowerCase() !== expectedCommit.toLowerCase()
+      ? `Build commit mismatch: expected ${expectedCommit}, got ${info.commit}`
+      : pageCommit.toLowerCase() !== info.commit.toLowerCase()
+        ? `GET /development: build commit ${pageCommit} does not match build-info.json (${info.commit})`
+        : null
+    if (!mismatch) return info
+    if (!expectedCommit || attempt === RETRY_MS.length) fail(mismatch)
+    log(`${mismatch}. Retrying version check in ${RETRY_MS[attempt] / 1000}s.`)
+    await wait(RETRY_MS[attempt])
+  }
+}
+
 async function main() {
   const arg = process.argv[2]
   const expectedCommit = process.argv[3]
   if (!arg || process.argv.length < 3 || process.argv.length > 4) fail('Usage: node scripts/check-staging.mjs <https://staging-origin> [expected-commit]')
-  if (expectedCommit && !/^[0-9a-f]{40}$/i.test(expectedCommit)) fail('Expected commit must be a full 40-character hexadecimal hash')
   const origin = parseOrigin(arg)
   const passed = []
+  const buildInfo = await verifyStagingVersion(origin, expectedCommit)
+  passed.push(`staging build provenance (${buildInfo.commit}${buildInfo.dirty ? ', dirty' : ''})`)
+  passed.push('development status page')
 
   const shell = await get(origin, '/')
   if (!shell.ok) fail(`GET /: expected HTTP 200, got ${shell.status}`)
@@ -67,24 +113,6 @@ async function main() {
   const html = await shell.text()
   if (!html.includes('id="root"') || !html.includes('Realm')) fail('GET /: response does not look like the Realm app shell')
   passed.push('app shell')
-
-  const buildInfo = await expectJson(await get(origin, '/build-info.json'), 'GET /build-info.json')
-  if (buildInfo.environment !== 'staging') fail('GET /build-info.json: expected environment "staging"')
-  if (typeof buildInfo.commit !== 'string' || !/^[0-9a-f]{40}$/i.test(buildInfo.commit)) fail('GET /build-info.json: expected a full 40-character commit hash')
-  if (typeof buildInfo.dirty !== 'boolean') fail('GET /build-info.json: expected dirty to be a boolean')
-  if (typeof buildInfo.builtAt !== 'string' || !Number.isFinite(Date.parse(buildInfo.builtAt))) fail('GET /build-info.json: expected a parseable builtAt timestamp')
-  if (expectedCommit && buildInfo.commit.toLowerCase() !== expectedCommit.toLowerCase()) fail(`Build commit mismatch: expected ${expectedCommit}, got ${buildInfo.commit}`)
-  if (expectedCommit && buildInfo.dirty !== false) fail('Build is marked dirty; an expected commit requires a clean build')
-  passed.push(`staging build provenance (${buildInfo.commit}${buildInfo.dirty ? ', dirty' : ''})`)
-
-  const status = await get(origin, '/development')
-  if (!status.ok) fail(`GET /development: expected HTTP 200, got ${status.status}`)
-  if (!contentType(status).includes('text/html')) fail(`GET /development: expected HTML, got ${contentType(status) || 'no content-type'}`)
-  const statusHtml = await status.text()
-  const previewTitle = '<title>Entwicklungsvorschau · realm-festival</title>'
-  if (!statusHtml.includes(previewTitle)) fail('GET /development: expected preview title is missing')
-  if (!statusHtml.includes(buildInfo.commit)) fail('GET /development: build commit does not match build-info.json')
-  passed.push('development status page')
 
   const worker = await get(origin, '/sw.js')
   if (!worker.ok) fail(`GET /sw.js: expected HTTP 200, got ${worker.status}`)
@@ -140,7 +168,9 @@ async function main() {
   console.log(`Staging smoke passed: ${origin}`)
 }
 
-main().catch((error) => {
-  console.error(`Staging smoke failed: ${error.message}`)
-  process.exitCode = 1
-})
+if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url) {
+  main().catch((error) => {
+    console.error(`Staging smoke failed: ${error.message}`)
+    process.exitCode = 1
+  })
+}

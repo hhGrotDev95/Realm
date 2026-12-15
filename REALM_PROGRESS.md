@@ -1712,7 +1712,7 @@ Build-10-Zustellbelege bleiben Build 10 zugeordnet. Auf Build 11 bleiben geplant
   und beide Portalprüfungen sind bestanden. Der [Staging-Lauf](https://github.com/hhGrotDev95/Realm/actions/runs/49560357857)
   hat Migration 0023 angewendet und die Version ausgeliefert. Direkt danach
   meldete der automatische Versionsabgleich noch den Vorgänger `7138da0`.
-  GitHub hat den erneuten Jobstart abgelehnt. Der Lauf bleibt rot.
+  Der erste Versuch schlug fehl. Der zweite Durchlauf war erfolgreich.
 - Nachgeholt und bestanden mit sauberer Buildinfo `dda45965`: Staging-Check,
   App-Link-Prüfung, zwölf Origin-Tests, Anmeldungspflicht der privaten Entwürfe
   und Kartenversion. Die vier öffentlichen Festivaldokumente blieben laut
@@ -1735,3 +1735,47 @@ Build-10-Zustellbelege bleiben Build 10 zugeordnet. Auf Build 11 bleiben geplant
   Nächster Schritt ist der Abgleich der CI und der ausgelieferten Version dieser
   Werkzeuge. Die Freigabe echter Wege erfordert weiterhin eine Vor-Ort-Prüfung
   oder einen bestätigten Aufbauplan. Keine neue Geräteabnahme, 3/17 Gates.
+
+## Versionsprüfung auf Staging, Kartenwerkzeuge und Build 13 (15.12.2026, Codex)
+
+- [PR #72](https://github.com/hhGrotDev95/Realm/pull/72) wurde als `dda45965`
+  zusammengeführt. [Fünf CI-Prüfungen](https://github.com/hhGrotDev95/Realm/actions/runs/49557758904)
+  bestanden. Die erste Versionsabfrage im [Staging-Lauf](https://github.com/hhGrotDev95/Realm/actions/runs/49560357857)
+  sah noch den Vorgänger. Die direkte Nachprüfung und der zweite Lauf
+  bestätigten den erwarteten Commit, App, API und Apple-Domainzuordnung.
+- Apple nahm Realm 1.0 (13) aus diesem Stand für internes TestFlight an.
+  Signaturen, Profile und die 53 gebündelten Webdateien wurden geprüft.
+  Die Verarbeitung begann. Die letzte bestätigte Installation ist Build 12.
+- Mit den exportierten App-Dateien, lokaler Testdatenbank und simulierter
+  iOS-Schnittstelle zeigten Chromium und WebKit vier geplante Erinnerungen,
+  nach Entfernen eines Favoriten drei und nach der Verlegung und Absage zwei.
+  Beide Zeiten blieben beim Neuladen ohne API erhalten. Nach dem Ausschalten
+  war die Liste leer. Der lokale Testplan wurde entfernt und lieferte HTTP 404.
+- Auf `codex/realm-staging-version-check` prüft `scripts/check-staging.mjs`
+  bei gültigen, abweichenden Versionsdaten den erwarteten Commit bis zu
+  fünfmal. Die neuen Tests in `tests/staging-version.test.mjs` decken
+  verzögerte und dauerhaft falsche Daten sowie sofortige Abbrüche ab.
+  15 Tests und der öffentliche Lesecheck für `dda45965` bestanden lokal.
+  Ablauf und Grenzen stehen in `docs/STAGING.md`, der Gerätestand in
+  `docs/WINTER_RELEASE_PLAN.md` und `docs/PROJECT_STATUS.json`.
+  Die neue Prüfung wird mit [PR #74](https://github.com/hhGrotDev95/Realm/pull/74) ausgeliefert.
+- [PR #73](https://github.com/hhGrotDev95/Realm/pull/73) ist als `ec389251`
+  in `main` enthalten. Die Platzierungswerkzeuge und der Versionsabgleich
+  werden gemeinsam geprüft. Die produktive Geländefreigabe bleibt offen.
+- Beim ersten WebKit-Lauf für `ec389251` lief die Abmeldebestätigung ins
+  Zeitlimit, beim Branch (e277a591) die Geländeübernahme. Beide Fälle
+  bestanden lokal auch vor der Anpassung. Der Test in
+  `tests/reminder-browser.mjs` wartet jetzt vor dem Abmelden auf das sichtbare
+  Profilfenster. `tests/admin-editing-browser.mjs` klickt relativ zur Karte
+  und prüft nach jedem Setzen, Rückgängig und Wiederholen die Punktzahl.
+  Beide Testsuiten bestanden danach in Chromium und WebKit. Keine
+  abgeschwächten Prüfungen. Die GitHub-Prüfungen des neuen Stands folgen.
+- Das Kartenpaket ändert auch die gebündelte Web-App. Für Build 14 aus
+  `ec389251` wurden Archiv, lokale Distribution, 53 Dateien, Signaturen,
+  App-Links, Kartenlogik und native Erinnerungen geprüft. Die lokale
+  Simulation mit diesem Paket ergab dieselben Zeiten und Löschungen wie
+  Build 13. Erst nach grüner CI und verifiziertem Staging intern hochladen.
+  PR #74 selbst ändert keine App-Dateien.
+- Nächster Gerätenachweis ist das Update auf Build 13 mit Profil und
+  Favoriten sowie der Empfang der automatischen Erinnerungen bei unveränderter
+  Uhr. Keine externe Beta oder Store-Einreichung. Weiterhin 3/17.

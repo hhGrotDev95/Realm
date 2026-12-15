@@ -759,6 +759,7 @@ try {
       await waitForPlanSchedule(page, ['1-maduk'], 'automatic reminder before logout')
       await closePlanSettings(page)
       await page.getByRole('button', { name: 'Profil & Einstellungen' }).click()
+      await waitForSheetInViewport(page)
       await page.getByRole('button', { name: 'Abmelden', exact: true }).click()
       await page.getByText('Sichere deinen Recovery-Code, bevor du dich abmeldest.').waitFor()
       await page.getByLabel('Ich habe meinen Recovery-Code sicher gespeichert.').check()
