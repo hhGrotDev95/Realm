@@ -41,6 +41,7 @@ const RETENTION = {
   faqEvents: 365 * DAY,
   importSnapshots: 180 * DAY,
   auditLog: 730 * DAY,
+  mapDrafts: 30 * DAY,
   adminSessions: 1 * DAY, // after expiry
 }
 const FLAGS_TO_HIDE = 2
@@ -350,7 +351,7 @@ app.get('/api/festivals', async (c) => {
 
 /** Everything the visitor app needs to render a festival, in one cacheable document. */
 app.get('/api/festivals/:slug', async (c) => {
-  const f = await c.env.DB.prepare('SELECT * FROM festivals WHERE slug = ?').bind(c.req.param('slug')).first<FestivalRow>()
+  const f = await c.env.DB.prepare('SELECT * FROM festivals WHERE slug = ?').bind(c.req.param('slug')).first<FestivalRow & { map_revision: number }>()
   if (!f || (f.status === 'draft' && !canAccess(await resolveAdmin(c), f.id))) throw new HttpError(404, 'Festival nicht gefunden')
   const db = c.env.DB
   const [days, stages, acts, pois, faqs] = await db.batch([
@@ -361,7 +362,7 @@ app.get('/api/festivals/:slug', async (c) => {
     db.prepare("SELECT id, question, answer, category, keywords, source, updated_at AS updatedAt, question_en, answer_en, keywords_en FROM faqs WHERE festival_id = ? AND status = 'published' ORDER BY sort, category, question").bind(f.id),
   ])
   return c.json({
-    festival: { slug: f.slug, name: f.name, location: f.location, status: f.status, theme: JSON.parse(f.theme), modules: JSON.parse(f.modules), siteMap: f.site_map, mapPlan: f.map_plan ? JSON.parse(f.map_plan) : null, timezone: f.timezone, updatedAt: f.updated_at },
+    festival: { slug: f.slug, name: f.name, location: f.location, status: f.status, theme: JSON.parse(f.theme), modules: JSON.parse(f.modules), siteMap: f.site_map, mapPlan: f.map_plan ? JSON.parse(f.map_plan) : null, timezone: f.timezone, updatedAt: f.updated_at, ...(c.req.query('editor') === 'map' ? { mapRevision: f.map_revision } : {}) },
     // legal notice and privacy information: the festival's own, and the platform's (Welle 7)
     legal: { imprint: f.imprint, privacy: f.privacy, minAge: f.min_age, platform: await platformLegal(c.env.DB) },
     days: days.results,
@@ -1113,7 +1114,7 @@ async function festivalBySlug(c: Context<App>) {
   if (!f || !canAccess(c.get('admin') ?? null, f.id)) throw new HttpError(404, 'Festival nicht gefunden')
   return f
 }
-const invalidateMapPlan = (db: D1Database, id: string) => db.prepare("UPDATE festivals SET map_plan = json_set(map_plan, '$.verified', json('false')) WHERE id = ? AND map_plan IS NOT NULL").bind(id)
+const invalidateMapPlan = (db: D1Database, id: string) => db.prepare("UPDATE festivals SET map_revision = map_revision + 1, map_plan = json_set(map_plan, '$.verified', json('false')) WHERE id = ?").bind(id)
 const touch = (db: D1Database, id: string) => db.prepare('UPDATE festivals SET updated_at = ? WHERE id = ?').bind(Date.now(), id)
 
 function daysFrom(start: string, count: number) {
@@ -1584,6 +1585,11 @@ const SITE_MAP_MAX = 900_000 // characters of the data: URL (~650 kB image)
 app.put('/api/admin/festivals/:slug/map', async (c) => {
   const f = await festivalBySlug(c)
   const b = await body(c)
+  const base = b.baseRevision
+  if (typeof base !== 'number' || !Number.isSafeInteger(base) || base < 0) throw new HttpError(428, 'Bitte den Karteneditor neu laden, bevor du speicherst.')
+  const conflict = () => new HttpError(409, 'Die Karte wurde inzwischen geändert. Deine Änderungen wurden nicht übernommen.')
+  const current = await c.env.DB.prepare('SELECT map_revision FROM festivals WHERE id = ?').bind(f.id).first<number>('map_revision')
+  if (current !== base) throw conflict()
   const coord = (x: unknown, name: string, max: number) => {
     if (typeof x !== 'number' || !Number.isFinite(x) || x < 0 || x > max) throw new HttpError(400, `${name} liegt außerhalb der Karte`)
     return Math.round(x)
@@ -1657,19 +1663,74 @@ app.put('/api/admin/festivals/:slug/map', async (c) => {
       mapPlan = JSON.stringify(plan)
     } catch (error) { throw new HttpError(400, error instanceof Error ? error.message : 'Ungültige Kartendaten') }
   }
-  await db.batch([
-    ...(mapPlan !== undefined ? [db.prepare('UPDATE festivals SET map_plan = ? WHERE id = ?').bind(mapPlan, f.id)] : b.pois !== undefined || b.stages !== undefined || siteMap !== undefined ? [invalidateMapPlan(db, f.id)] : []),
-    ...(siteMap !== undefined ? [db.prepare('UPDATE festivals SET site_map = ? WHERE id = ?').bind(siteMap, f.id)] : []),
-    ...stages.map((s) => db.prepare('UPDATE stages SET x = ?, y = ? WHERE festival_id = ? AND id = ?').bind(s.x, s.y, f.id, s.id)),
-    ...(b.pois !== undefined
-      ? [
-          db.prepare('DELETE FROM pois WHERE festival_id = ?').bind(f.id),
-          ...pois.map((p) => db.prepare('INSERT INTO pois (festival_id, id, cat, name, x, y, detail, status, important) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)').bind(f.id, p.id, p.cat, p.name, p.x, p.y, p.detail, p.status, p.important ? 1 : 0)),
-        ]
-      : []),
-    touch(db, f.id),
-  ])
-  return c.json({ stages: stages.length, pois: pois.length, siteMap: siteMap === undefined ? undefined : !!siteMap })
+  const matches = 'EXISTS (SELECT 1 FROM festivals WHERE id = ? AND map_revision = ?)'
+  const writes = stages.map(s => db.prepare(`UPDATE stages SET x = ?, y = ? WHERE festival_id = ? AND id = ? AND ${matches}`).bind(s.x, s.y, f.id, s.id, f.id, base))
+  if (b.pois !== undefined) {
+    writes.push(db.prepare(`DELETE FROM pois WHERE festival_id = ? AND ${matches}`).bind(f.id, f.id, base))
+    for (const p of pois) writes.push(db.prepare(`INSERT INTO pois (festival_id, id, cat, name, x, y, detail, status, important)
+      SELECT ?, ?, ?, ?, ?, ?, ?, ?, ? WHERE ${matches}`).bind(f.id, p.id, p.cat, p.name, p.x, p.y, p.detail, p.status, p.important ? 1 : 0, f.id, base))
+  }
+  if (typeof b.draftRevision === 'string') {
+    writes.push(db.prepare(`DELETE FROM map_drafts WHERE festival_id = ? AND admin_id = ? AND revision = ? AND base_revision = ? AND ${matches}`)
+      .bind(f.id, c.get('admin')!.id, b.draftRevision, base, f.id, base))
+  }
+  writes.push(db.prepare(`UPDATE festivals SET map_revision = map_revision + 1, updated_at = ?,
+    map_plan = CASE WHEN ? THEN ? ELSE json_set(map_plan, '$.verified', json('false')) END,
+    site_map = CASE WHEN ? THEN ? ELSE site_map END WHERE id = ? AND map_revision = ?`)
+    .bind(Date.now(), Number(mapPlan !== undefined), mapPlan ?? null, Number(siteMap !== undefined), siteMap ?? null, f.id, base))
+  const results = await db.batch(writes)
+  if (!results.at(-1)?.meta.changes) throw conflict()
+  return c.json({ mapRevision: base + 1, stages: stages.length, pois: pois.length, siteMap: siteMap === undefined ? undefined : !!siteMap })
+})
+
+const draftConflict = () => new HttpError(409, 'Dein Zwischenstand wurde in einem anderen Tab geändert oder entfernt.')
+const draftPath = '/api/admin/festivals/:slug/map-draft'
+
+app.get(draftPath, async c => {
+  const f = await festivalBySlug(c)
+  const account = c.get('admin')!
+  c.header('Cache-Control', 'private, no-store')
+  if (!account.session) return c.json({ enabled: false, draft: null })
+  const row = await c.env.DB.prepare(`SELECT revision, base_revision AS baseRevision, updated_at AS updatedAt, content
+    FROM map_drafts WHERE festival_id = ? AND admin_id = ? AND updated_at >= ?`)
+    .bind(f.id, account.id, Date.now() - RETENTION.mapDrafts).first<{ revision: string; baseRevision: number; updatedAt: number; content: string }>()
+  return c.json({ enabled: true, draft: row && { ...row, content: JSON.parse(row.content) } })
+})
+
+app.put(draftPath, async c => {
+  const f = await festivalBySlug(c)
+  const account = c.get('admin')!
+  if (!account.session) throw new HttpError(403, 'Zwischenstände benötigen ein persönliches Konto.')
+  const { revision, baseRevision, content } = await body(c)
+  if (typeof baseRevision !== 'number' || !Number.isSafeInteger(baseRevision) || baseRevision < 0 ||
+      (revision !== null && typeof revision !== 'string') || !content || typeof content !== 'object' ||
+      !('version' in content) || content.version !== 1 || !('data' in content) || !content.data) throw new HttpError(400, 'Ungültiger Kartenentwurf')
+  const serialized = JSON.stringify(content)
+  if (new TextEncoder().encode(serialized).length > 1_500_000) throw new HttpError(413, 'Der Zwischenstand ist zu groß.')
+  const next = randomId('draft'), now = Date.now(), cutoff = now - RETENTION.mapDrafts
+  const db = c.env.DB
+  const result = revision === null
+    ? await db.prepare(`INSERT INTO map_drafts (festival_id, admin_id, revision, base_revision, content, updated_at) VALUES (?, ?, ?, ?, ?, ?)
+        ON CONFLICT(festival_id, admin_id) DO UPDATE SET revision = excluded.revision, base_revision = excluded.base_revision,
+        content = excluded.content, updated_at = excluded.updated_at WHERE map_drafts.updated_at < ?`)
+      .bind(f.id, account.id, next, baseRevision, serialized, now, cutoff).run()
+    : await db.prepare(`UPDATE map_drafts SET revision = ?, content = ?, updated_at = ?
+        WHERE festival_id = ? AND admin_id = ? AND revision = ? AND base_revision = ? AND updated_at >= ?`)
+      .bind(next, serialized, now, f.id, account.id, revision, baseRevision, cutoff).run()
+  if (!result.meta.changes) throw draftConflict()
+  return c.json({ revision: next, updatedAt: now })
+})
+
+app.delete(draftPath, async c => {
+  const f = await festivalBySlug(c)
+  const account = c.get('admin')!
+  if (!account.session) throw new HttpError(403, 'Zwischenstände benötigen ein persönliches Konto.')
+  const { revision } = await body(c)
+  if (typeof revision !== 'string') throw new HttpError(400, 'Version des Zwischenstands fehlt.')
+  const result = await c.env.DB.prepare('DELETE FROM map_drafts WHERE festival_id = ? AND admin_id = ? AND revision = ?')
+    .bind(f.id, account.id, revision).run()
+  if (!result.meta.changes) throw draftConflict()
+  return c.body(null, 204)
 })
 
 type ImportRow = { row: number; id?: string; day: number; stage: string; artist: string; start: number; end: number; genre?: string; bio?: string }
@@ -2098,6 +2159,7 @@ async function housekeeping(db: D1Database, now: number) {
     db.prepare('DELETE FROM import_snapshots WHERE created_at < ?').bind(now - R.importSnapshots),
     db.prepare('DELETE FROM moderation_decisions WHERE created_at < ?').bind(now - 60 * DAY),
     db.prepare('DELETE FROM audit_log WHERE created_at < ?').bind(now - R.auditLog),
+    db.prepare('DELETE FROM map_drafts WHERE updated_at < ?').bind(now - R.mapDrafts),
     db.prepare('DELETE FROM admin_sessions WHERE expires_at < ?').bind(now - R.adminSessions),
     db.prepare('DELETE FROM admin_invites WHERE expires_at < ?').bind(now - R.adminSessions),
     db.prepare('DELETE FROM rate WHERE window < ?').bind(now - 2 * 60 * MIN),

@@ -20,7 +20,7 @@ await run([
   'd1', 'execute', 'realm', '--local', '--persist-to', persist, '--command',
   "INSERT INTO festivals (id, slug, name, status, created_at, updated_at) VALUES ('fdraft', 'geheim', 'Geheimfestival', 'draft', 0, 0), ('farch', 'vorbei', 'Vorbei Fest', 'archived', 0, 0)",
 ])
-const server = spawn('npx', ['wrangler', 'dev', '--local', '--port', String(PORT), '--persist-to', persist, '--var', 'ADMIN_TOKEN:test-admin-token', '--var', 'ALLOWED_ORIGINS:https://realm.app,capacitor://localhost', '--var', 'APP_LINKS_APP_ID:WWD3BX28GT.app.realm.festival', '--test-scheduled'], { stdio: 'ignore', detached: true })
+const server = spawn('npx', ['wrangler', 'dev', '--local', '--port', String(PORT), '--persist-to', persist, '--var', 'ADMIN_TOKEN:test-admin-token', '--var', 'ALLOWED_ORIGINS:https://realm.app,capacitor://localhost', '--var', 'APP_LINKS_APP_ID:WWD3BX28GT.app.realm.festival', '--test-scheduled'], { stdio: process.env.REALM_TEST_LOG ? 'inherit' : 'ignore', detached: true })
 
 for (let i = 0; ; i++) {
   try {
@@ -57,6 +57,7 @@ async function newGuest(nickname) {
 /** publish with every confirmation of the go-live checklist (audit D10) */
 const publish = (slug) => api('PATCH', `/api/admin/festivals/${slug}`, 'test-admin-token', { status: 'published', confirm: ['terrain', 'warnings', 'modules', 'moderation', 'preview'] }, null)
 
+const mapVersion = async (slug, token = 'test-admin-token') => (await api('GET', `/api/festivals/${slug}?editor=map`, token, undefined, null)).data.festival.mapRevision
 let passed = 0
 const test = async (name, fn) => {
   await fn()
@@ -560,7 +561,7 @@ try {
     assert.equal(refused.status, 400)
     assert.deepEqual(refused.data.checks.filter((x) => !x.ok).map((x) => x.id), ['entrance', 'medical', 'faq', 'terrain', 'warnings', 'modules', 'moderation', 'preview'])
     assert.match(refused.data.checks.find((x) => x.id === 'modules').text, /Crew & Freunde, Crew-Chat/)
-    assert.equal((await api('PUT', `/api/admin/festivals/${slug}/map`, A, { pois: [{ id: 'ein', cat: 'entrance', name: 'Haupteingang', x: 100, y: 100 }, { id: 'san', cat: 'medical', name: 'Sanität', x: 200, y: 200 }] }, null)).status, 200)
+    assert.equal((await api('PUT', `/api/admin/festivals/${slug}/map`, A, { baseRevision: await mapVersion(slug), pois: [{ id: 'ein', cat: 'entrance', name: 'Haupteingang', x: 100, y: 100 }, { id: 'san', cat: 'medical', name: 'Sanität', x: 200, y: 200 }] }, null)).status, 200)
     await api('PUT', `/api/admin/festivals/${slug}/modules`, A, { faqbot: false }, null)
     const partial = await api('PATCH', '/api/admin/festivals/' + slug, A, { status: 'published', confirm: ['terrain', 'preview'] }, null)
     assert.deepEqual(partial.data.checks.filter((x) => !x.ok).map((x) => x.id), ['warnings', 'modules', 'moderation'])
@@ -664,7 +665,7 @@ try {
 
   await test('map editor: site plan, stage positions and pins; stage pins derive from stages', async () => {
     const A = 'test-admin-token'
-    const put = (body) => api('PUT', '/api/admin/festivals/nordlicht/map', A, body, null)
+    const put = async body => api('PUT', '/api/admin/festivals/nordlicht/map', A, { baseRevision: await mapVersion('nordlicht'), ...body }, null)
     const doc = () => api('GET', '/api/festivals/nordlicht', null, undefined, null).then((r) => r.data)
     assert.equal((await api('PUT', '/api/admin/festivals/nordlicht/map', lea.token, { pois: [] }, null)).status, 401)
     const before = await doc()
@@ -697,8 +698,30 @@ try {
     assert.equal(cleared.pois.length, after.pois.length)
   })
 
+  await test('concurrent map saves: only one complete layout wins, unversioned edits are rejected', async () => {
+    const url = '/api/admin/festivals/nordlicht/map'
+    const put = body => api('PUT', url, 'test-admin-token', body, null)
+    const baseRevision = await mapVersion('nordlicht')
+    assert.equal((await put({ pois: [] })).status, 428)
+    const layouts = [220, 810].map(x => ({
+      baseRevision, stages: [{ id: 'pier', x, y: 200 }],
+      siteMap: x === 220 ? 'data:image/png;base64,AAAA' : null,
+      pois: [{ id: 'point' + x, cat: 'water', name: 'Wasser', x, y: 250 }],
+    }))
+    const results = await Promise.all(layouts.map(put))
+    assert.deepEqual(results.map(r => r.status).sort(), [200, 409])
+    const winner = layouts[results.findIndex(r => r.status === 200)]
+    const saved = (await api('GET', '/api/festivals/nordlicht', null, undefined, null)).data
+    assert.equal(saved.stages.find(s => s.id === 'pier').x, winner.stages[0].x)
+    assert.equal(saved.festival.siteMap, winner.siteMap)
+    assert.deepEqual(saved.pois.filter(p => p.cat !== 'stage').map(p => p.id), [winner.pois[0].id])
+    assert.equal(await mapVersion('nordlicht'), baseRevision + 1)
+    assert.equal((await put({ baseRevision, pois: [], siteMap: null })).status, 409)
+    assert.equal((await put({ baseRevision: baseRevision + 1, siteMap: null })).status, 200)
+  })
+
   await test('map plans: validated atomic review, tenant isolation and legacy invalidation', async () => {
-    const put = body => api('PUT', '/api/admin/festivals/nordlicht/map', 'test-admin-token', body, null)
+    const put = async body => api('PUT', '/api/admin/festivals/nordlicht/map', 'test-admin-token', { baseRevision: await mapVersion('nordlicht'), ...body }, null)
     const doc = () => api('GET', '/api/festivals/nordlicht', null, undefined, null).then(r => r.data)
     const before = await doc(), stages = before.stages.map(({ id, x, y }) => ({ id, x, y }))
     const pois = [{ id: 'a', cat: 'info', name: 'Alpha', x: 100, y: 200 }, { id: 'b', cat: 'info', name: 'Beta', x: 900, y: 200 }]
@@ -958,7 +981,7 @@ try {
     assert.equal((await api('DELETE', '/api/me/steps', mate.token, undefined, N)).status, 204)
     assert.equal((await api('POST', `/api/crews/${c.id}/leave`, mate.token, undefined, N)).status, 204, 'leaving must work in an archived festival')
     // going live again needs the checklist (audit D10): earlier tests replaced Nordlicht's map, so restore its essentials
-    await api('PUT', '/api/admin/festivals/nordlicht/map', A, { pois: [{ id: 'en1', cat: 'entrance', name: 'Eingang Hafenspitze', x: 120, y: 120 }, { id: 'md1', cat: 'medical', name: 'Sanität am Hafentor', x: 160, y: 200 }] }, null)
+    await api('PUT', '/api/admin/festivals/nordlicht/map', A, { baseRevision: await mapVersion('nordlicht'), pois: [{ id: 'en1', cat: 'entrance', name: 'Eingang Hafenspitze', x: 120, y: 120 }, { id: 'md1', cat: 'medical', name: 'Sanität am Hafentor', x: 160, y: 200 }] }, null)
     await api('PUT', '/api/admin/festivals/nordlicht/faq/sanitaet', A, { question: 'Wo ist die Sanität?', answer: 'Am Hafentor, rund um die Uhr besetzt.', category: 'Sicherheit', status: 'published' }, null)
     assert.equal((await publish('nordlicht')).status, 200)
     await api('DELETE', '/api/admin/festivals/nordlicht/faq/sanitaet', A, undefined, null)
@@ -1101,6 +1124,38 @@ try {
     assert.equal((await api('POST', '/api/admin/totp/enable', ola, { code: code(secret, s0) }, null)).status, 200)
     // festival A only: the list, writes, drafts and festival-scoped routes of B do not exist for Ola
     assert.deepEqual((await api('GET', '/api/admin/festivals', ola, undefined, null)).data.map((f) => f.slug), [R])
+    const draftUrl = `/api/admin/festivals/${R}/map-draft`
+    const baseRevision = await mapVersion(R, ola)
+    const draft = { revision: null, baseRevision, content: { version: 1, data: { drawing: [{ x: 10, y: 20 }] } } }
+    const first = await api('PUT', draftUrl, ola, draft, null)
+    assert.equal(first.status, 200)
+    assert.equal((await api('PUT', draftUrl, ola, draft, null)).status, 409)
+    assert.equal((await api('GET', draftUrl, A, undefined, null)).data.draft, null)
+    assert.equal((await api('PUT', draftUrl, A, draft, null)).status, 403)
+    assert.equal((await api('GET', '/api/admin/festivals/nordlicht/map-draft', ola, undefined, null)).status, 404)
+    const next = await api('PUT', draftUrl, ola, { ...draft, revision: first.data.revision }, null)
+    assert.equal(next.status, 200)
+    assert.equal((await api('DELETE', draftUrl, ola, first.data, null)).status, 409)
+    const privateCopy = await api('GET', draftUrl, ola, undefined, null)
+    assert.match(privateCopy.headers.get('cache-control'), /no-store/)
+    assert.deepEqual(privateCopy.data.draft.content, draft.content)
+    assert.equal(await mapVersion(R, ola), baseRevision)
+    assert.equal((await api('DELETE', draftUrl, ola, next.data, null)).status, 204)
+    assert.equal((await api('GET', draftUrl, ola, undefined, null)).data.draft, null)
+    assert.equal((await api('PUT', draftUrl, ola, { ...draft, revision: next.data.revision }, null)).status, 409)
+    const restored = await api('PUT', draftUrl, ola, draft, null)
+    const mapUrl = `/api/admin/festivals/${R}/map`
+    const snapshot = (await api('GET', `/api/festivals/${R}`, ola, undefined, null)).data
+    const change = { baseRevision, draftRevision: restored.data.revision, siteMap: snapshot.festival.siteMap }
+    assert.equal((await api('PUT', mapUrl, ola, { ...change, baseRevision: baseRevision + 1 }, null)).status, 409)
+    assert.equal((await api('GET', draftUrl, ola, undefined, null)).data.draft.revision, restored.data.revision)
+    assert.equal((await api('PUT', mapUrl, ola, change, null)).status, 200)
+    assert.equal((await api('GET', draftUrl, ola, undefined, null)).data.draft, null)
+    const expired = await api('PUT', draftUrl, ola, { ...draft, baseRevision: baseRevision + 1 }, null)
+    assert.equal(expired.status, 200)
+    await run(['d1', 'execute', 'realm', '--local', '--persist-to', persist, '--command', 'UPDATE map_drafts SET updated_at = 0'])
+    assert.equal((await api('GET', draftUrl, ola, undefined, null)).data.draft, null)
+    assert.equal((await api('PUT', draftUrl, ola, { ...draft, baseRevision: baseRevision + 1 }, null)).status, 200)
     assert.equal((await api('PUT', `/api/admin/festivals/${R}/faq/ola-test`, ola, { question: 'Gibt es Pfand?', answer: 'Ja, 2 Euro.', category: 'Allgemein', status: 'draft' }, null)).status, 200)
     for (const [m, path, b, f] of [
       ['GET', '/api/admin/festivals/nordlicht/chat?kind=crew', undefined, null],

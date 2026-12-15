@@ -9,7 +9,8 @@ function actionLabel(action: string) {
   if (action.includes('/timetable/')) return 'Live-Timetable geändert'
   // The audit endpoint records dry runs at this same path and has no payload details.
   if (action.includes('/import')) return 'Timetable-Import geprüft oder durchgeführt'
-  if (action.includes('/map')) return 'Karte gespeichert'
+  if (action.endsWith('/map-draft')) return action.startsWith('DELETE') ? 'Kartenentwurf entfernt' : 'Kartenentwurf gesichert'
+  if (action.endsWith('/map')) return 'Karte gespeichert'
   if (action.includes('/faq')) return 'FAQ geändert'
   if (action.includes('/legal')) return 'Rechtstexte geändert'
   if (action.includes('/theme')) return 'Branding gespeichert'

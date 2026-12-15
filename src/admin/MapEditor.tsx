@@ -1,10 +1,13 @@
 import { ImageUp, Plus, Minus, Trash2, X, Undo2, Redo2, ExternalLink } from 'lucide-react'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { adminApi } from '../api'
+import { adminApi, ApiError } from '../api'
 import { FESTIVAL, POIS, STAGES, type Poi, type PoiCat } from '../data'
 import { Ground } from '../screens/MapGround'
 import { poiIcon, pinInk } from '../screens/mapIcons'
-import { useAdminForm } from './Editing'
+import { useAdminDraft } from './Editing'
+import { useMapDraft } from './useMapDraft'
+import { MapDraftStatus } from './MapDraftStatus'
+import type { EditorState, MapSketch } from './mapSketch'
 import { AreaInspector, AREA_LABEL, AREA_COLOR } from './AreaInspector'
 import { StageTemplates } from './StageTemplates'
 import { templatePoints, templateLabel, areaFrame, transformArea, resizeHandle, resizeFromHandle, type StageTemplate } from '../map/shapes'
@@ -47,7 +50,6 @@ async function readSiteMap(file: File): Promise<string> {
   throw new Error('Geländeplan ist auch komprimiert zu groß')
 }
 
-type EditorState = { siteMap: string | null; stages: Record<string, Point>; pois: Poi[]; plan: MapPlan }
 type Mode = MapTool
 const AREA_PRESETS = [{ name: 'Festivalgelände', kind: 'zone', color: '#334155' }, { name: 'Zeltplatz', kind: 'camping', color: '#84cc16' }, { name: 'See', kind: 'water', color: '#0369a1' }, { name: 'Parkplatz', kind: 'zone', color: '#64748b' }] as const
 const inMap = (p: Point) => p.x >= 0 && p.x <= MAP_W && p.y >= 0 && p.y <= MAP_H
@@ -84,8 +86,10 @@ export function MapEditor({ token, flash, slug, reload }: { token: string; flash
   const geoValues = (geo: GeoAnchor | null) => ({ lat: geo ? String(geo.lat) : '', lng: geo ? String(geo.lng) : '', width: String(geo?.widthMeters ?? 1000) })
   const [geoInput, setGeoInput] = useState(() => geoValues(plan.geo))
   const geoPending = JSON.stringify(geoInput) !== JSON.stringify(geoValues(plan.geo))
-  const form = useAdminForm('Karte', { data, geoInput, coordinateInput, drawing, frameDrawing }, busy)
-  const dirty = JSON.stringify(data) !== JSON.stringify({ siteMap: FESTIVAL.siteMap, stages: Object.fromEntries(STAGES.map(s => [s.id, { x: s.x, y: s.y }])), pois: POIS.filter(p => p.cat !== 'stage'), plan: FESTIVAL.mapPlan ?? emptyPlan() })
+  const [base] = useState(FESTIVAL.mapRevision)
+  const [conflict, setConflict] = useState(false)
+  const [original] = useState(() => JSON.stringify(data))
+  const dirty = useMemo(() => JSON.stringify(data) !== original, [data, original])
   const tiles = useMapTiles(), svg = useRef<SVGSVGElement>(null), fileRef = useRef<HTMLInputElement>(null)
   const satelliteUrl = useMemo(() => {
     if (!viewGeo) return null
@@ -133,9 +137,20 @@ export function MapEditor({ token, flash, slug, reload }: { token: string; flash
     const id = nextId('area', design.areas.map(a => a.id))
     const area: MapArea = { walkable: !template && ['zone', 'camping', 'green'].includes(areaKind), id, name: template?.name ?? areaPreset?.name ?? AREA_LABEL[areaKind], kind: template ? 'stage' : areaKind, points, color: template?.color ?? areaPreset?.color ?? AREA_COLOR[areaKind], height: template || ['stage', 'building'].includes(areaKind) ? 8 : 0, blocked: !!template || ['building', 'restricted', 'water'].includes(areaKind), label: { x: points.reduce((n, p) => n + p.x, 0) / points.length, y: points.reduce((n, p) => n + p.y, 0) / points.length }, labelSize: 24, labelAngle: 0 }
     if (template) { const frame = areaFrame(area); area.label = templateLabel(template, frame.center, frame.depth); area.labelSize = Math.max(8, Math.min(20, frame.width / (area.name.length * .6))) }
-    changePlan(p => ({ ...p, design: { ...(p.design ?? emptyDesign()), source: mergeMapSources(p.design?.source ?? 'own', drawing.length ? draftSource : 'own'), areas: [...(p.design?.areas ?? []), area] } })); setDrawing([]); setCursor(null); setMode('select'); select('area:' + id)
+    changePlan(p => ({ ...p, design: { ...(p.design ?? emptyDesign()), source: mergeMapSources(p.design?.source ?? 'own', drawing.length ? draftSource : 'own'), areas: [...(p.design?.areas ?? []), area] } })); setDrawing([]); setRemoved([]); setCursor(null); setMode('select'); select('area:' + id)
   }
-  const changeMode = (next: Mode) => { drag.current = null; cameraDrag.current = null; setCursor(null); setMode(next); select(null); setLastNode(null); setActiveWall(null) }
+  const [removed, setRemoved] = useState<Point[]>([])
+  const sketch = frameDrawing.length ? 'frame' : drawing.length ? 'area' : mode === 'frame' || mode === 'area' ? mode : null
+  const editPoint = (redo = false) => {
+    const vertices = sketch === 'frame' ? frameDrawing : drawing
+    const setVertices = sketch === 'frame' ? setFrameDrawing : setDrawing
+    const point = redo ? removed.at(-1) : vertices.at(-1)
+    if (!point) return
+    setVertices(redo ? [...vertices, point] : vertices.slice(0, -1))
+    setRemoved(redo ? removed.slice(0, -1) : [...removed, point])
+    if (mode !== sketch && sketch) changeMode(sketch)
+  }
+  const changeMode = (next: Mode) => { if (!drawing.length && !frameDrawing.length && mode !== next) setRemoved([]); drag.current = null; cameraDrag.current = null; setCursor(null); setMode(next); select(null); setLastNode(null); setActiveWall(null) }
   const position = (id: string): Point | undefined => {
     if (id.startsWith('size:')) { const area = design.areas.find(a => a.id === id.slice(5)); return area ? resizeHandle(area) : undefined }
     if (id.startsWith('vertex:')) { const [, area, i] = id.split(':'); return design.areas.find(a => a.id === area)?.points[Number(i)] }
@@ -178,7 +193,10 @@ export function MapEditor({ token, flash, slug, reload }: { token: string; flash
   }
   const connect = (node: string) => { const p = plan.nodes.find(n => n.id === node); if (p) routePoint(p, node) }
   const addAt = (p: Point) => {
-    if (mode === 'frame' || mode === 'area') setDraftSource(previous => mergeMapSources((mode === 'frame' ? frameDrawing.length : drawing.length) === 0 ? 'own' : previous, activeSource))
+    if (mode === 'frame' || mode === 'area') {
+      setRemoved([])
+      setDraftSource(previous => mergeMapSources((mode === 'frame' ? frameDrawing.length : drawing.length) === 0 ? 'own' : previous, activeSource))
+    }
     if (mode === 'frame') { if (frameDrawing.length < 4) setFrameDrawing(v => [...v, p]); return }
     if (mode === 'pan' || mode === 'select') { select(null); return }
     if (needsFrame) return flash('err', 'Zuerst die vier Geländepunkte setzen und das Gelände übernehmen.')
@@ -219,14 +237,15 @@ export function MapEditor({ token, flash, slug, reload }: { token: string; flash
     try {
       const next = frameWorkspace(data, frameDrawing, viewGeo)
       if (draftSource !== 'own') next.plan = { ...next.plan, design: { ...(next.plan.design ?? emptyDesign()), source: mergeMapSources(next.plan.design?.source ?? 'own', draftSource) } }
-      update(() => next); setGeoInput(geoValues(next.plan.geo)); setCoordinateInput(''); setFrameDrawing([]); setReferenceImage(null)
+      update(() => next); setGeoInput(geoValues(next.plan.geo)); setCoordinateInput(''); setFrameDrawing([]); setRemoved([]); setReferenceImage(null)
       if (reference === 'image') setReference('none')
       setViewport(fitCamera(next.plan.boundary, next.plan.geo)); changeMode('select'); setAvailableStep(v => Math.max(v, 2))
     } catch (e) { flash('err', errText(e)) }
   }
   const pointerDown = (e: React.PointerEvent<SVGSVGElement>) => {
     startedOnPin.current = false; suppressClick.current = false
-    if (!['pan', 'select'].includes(mode) && e.button !== 1) return
+    if (e.button === 0) e.currentTarget.focus({ preventScroll: true })
+    if (!['pan', 'select', 'area', 'frame'].includes(mode) && e.button !== 1) return
     if (e.button !== 0 && e.button !== 1) return
     e.preventDefault(); e.currentTarget.setPointerCapture(e.pointerId)
     cameraDrag.current = { start: { x: e.clientX, y: e.clientY }, view: viewport, scale: viewport.width / e.currentTarget.getBoundingClientRect().width, moved: false }
@@ -246,15 +265,85 @@ export function MapEditor({ token, flash, slug, reload }: { token: string; flash
     const first = !current.moved; current.moved = true; current.last = point; move(current.id, point, first)
   }
   const drawingKey = (e: React.KeyboardEvent) => {
-    if (e.key === 'Escape') { e.preventDefault(); setDrawing([]); setFrameDrawing([]); changeMode('select') }
+    if (e.key === 'Escape') { e.preventDefault(); setDrawing([]); setFrameDrawing([]); setRemoved([]); changeMode('select') }
     if (e.key === 'Enter' && mode === 'area' && drawing.length >= 3) { e.preventDefault(); createArea(drawing) }
     if (e.key === 'Enter' && mode === 'frame' && frameDrawing.length === 4) { e.preventDefault(); applyFrame() }
-    if (e.key === 'Backspace' && ['area', 'frame'].includes(mode)) { e.preventDefault(); if (mode === 'frame') setFrameDrawing(v => v.slice(0, -1)); else setDrawing(v => v.slice(0, -1)) }
+    if (e.key === 'Backspace' && ['area', 'frame'].includes(mode)) { e.preventDefault(); editPoint() }
   }
   const undo = (redo = false) => { drag.current = null; const next = redo ? history.future[0] : history.past.at(-1); if (!next) return; setGeoInput(geoValues(next.plan.geo)); setCoordinateInput(''); if (JSON.stringify(next.plan.geo) !== JSON.stringify(plan.geo)) setViewport(fitCamera(next.plan.boundary, next.plan.geo)); setHistory(h => redo ? { past: [...h.past, h.present], present: next, future: h.future.slice(1) } : { past: h.past.slice(0, -1), present: next, future: [h.present, ...h.future] }); select(null); setLastNode(null); setActiveWall(null) }
-  const save = async () => { setBusy(true); try { parseMapPlan(plan); await admin.saveMap(slug, { siteMap: data.siteMap === FESTIVAL.siteMap ? undefined : data.siteMap, mapPlan: plan, stages: Object.entries(data.stages).map(([id, p]) => ({ id, ...p })), pois: data.pois.map(({ confirmedMin: _c, ...p }) => ({ ...p, name: p.name.trim(), detail: p.detail.trim() })) }); form.saved(); await reload(); flash('ok', 'Karte gespeichert') } catch (e) { flash('err', errText(e)) } finally { setBusy(false) } }
   const applyGeo = () => { try { const geo = { lat: Number(geoInput.lat), lng: Number(geoInput.lng), widthMeters: Number(geoInput.width) }; if (!geoInput.lat.trim() || !geoInput.lng.trim()) throw new Error('Breiten- und Längengrad fehlen'); parseMapPlan({ ...plan, geo }); changePlan(p => ({ ...p, geo })); setGeoInput(geoValues(geo)); setCoordinateInput(''); setReference('none'); setReferenceFailed(false); setViewport(FULL_MAP); tiles.enable(true) } catch (e) { flash('err', errText(e)) } }
   const unfinished = drawing.length > 0 || frameDrawing.length > 0
+  const sketchData: MapSketch = {
+    version: 1, data, step, availableStep, advanced, drawing, frameDrawing, draftSource,
+    draftGeo, viewport, areaKind, preset: areaPreset?.name, aerial: reference === 'aerial', providerChoice, geoInput,
+  }
+  const draft = useMapDraft(admin, slug, base, sketchData, dirty || unfinished || geoPending, busy)
+  const locked = draft.state === 'loading' || !!draft.candidate || draft.state === 'published' || base === undefined
+  const pendingEdit = draft.state !== 'published' && (!draft.synced || !!coordinateInput)
+  useAdminDraft('Karte', pendingEdit, busy)
+  const resume = (s: MapSketch) => {
+    if (!draft.candidate) return
+    if (pendingEdit && !window.confirm('Deine ungesicherten Eingaben durch den persönlichen Zwischenstand ersetzen?')) return
+    setCoordinateInput(''); setRemoved([]); setReferenceImage(null)
+    setHistory({ past: [], present: s.data, future: [] })
+    setGeoInput(s.geoInput); setDraftGeo(s.draftGeo); setDraftSource(s.draftSource)
+    setDrawing(s.drawing); setFrameDrawing(s.frameDrawing)
+    setStep(s.step); setAvailableStep(s.availableStep); setAdvanced(s.advanced)
+    setAreaKind(s.areaKind); setAreaPreset(AREA_PRESETS.find(p => p.name === s.preset) ?? null)
+    setExtras(!!s.drawing.length)
+    setViewport(limitCamera(s.viewport, s.data.plan.geo ?? s.draftGeo))
+    setProviderChoice(s.providerChoice); setReference(s.aerial ? 'aerial' : 'none')
+    changeMode(s.frameDrawing.length ? 'frame' : s.drawing.length ? 'area' : 'select')
+    draft.resume(draft.candidate, s)
+  }
+  const discard = async () => {
+    if (!window.confirm('Deinen persönlichen Zwischenstand endgültig löschen? Die Festivalkarte bleibt erhalten.')) return
+    setBusy(true)
+    try { await draft.discard() } finally { setBusy(false) }
+  }
+  const refresh = async () => {
+    if ((pendingEdit || conflict || draft.state === 'conflict') && !window.confirm('Aktuelle Festivalkarte laden? Nicht gesicherte Änderungen gehen verloren.')) return
+    setBusy(true)
+    try { await draft.beforePublish(); await reload() }
+    catch (e) { flash('err', errText(e)) } finally { setBusy(false) }
+  }
+  const save = async () => {
+    if (locked || conflict || base === undefined || draft.state === 'conflict') return
+    setBusy(true)
+    try {
+      parseMapPlan(plan)
+      const backup = await draft.beforePublish()
+      if (backup.conflict) return
+      await admin.saveMap(slug, {
+        baseRevision: base, draftRevision: backup.revision,
+        siteMap: data.siteMap === FESTIVAL.siteMap ? undefined : data.siteMap, mapPlan: plan,
+        stages: Object.entries(data.stages).map(([id, p]) => ({ id, ...p })),
+        pois: data.pois.map(({ confirmedMin: _c, ...p }) => ({ ...p, name: p.name.trim(), detail: p.detail.trim() })),
+      })
+      draft.published()
+      await reload()
+      flash('ok', 'Karte gespeichert')
+    } catch (e) {
+      if (e instanceof ApiError && e.status === 409) setConflict(true)
+      flash('err', errText(e))
+    } finally { setBusy(false) }
+  }
+  const editingPoints = unfinished || !!sketch && removed.length > 0
+  const canUndo = editingPoints ? unfinished : history.past.length > 0
+  const canRedo = editingPoints ? removed.length > 0 : history.future.length > 0
+  const rewind = (redo = false) => {
+    if (busy || previewOpen || drag.current || cameraDrag.current || !(redo ? canRedo : canUndo)) return
+    if (editingPoints) editPoint(redo)
+    else undo(redo)
+  }
+  const shortcut = (e: React.KeyboardEvent) => {
+    if (e.defaultPrevented || e.altKey || !(e.ctrlKey || e.metaKey) || previewOpen || e.nativeEvent.isComposing) return
+    if ((e.target as Element).closest('input, textarea, select, [contenteditable], [role="dialog"]')) return
+    const key = e.key.toLowerCase()
+    if (key !== 'z' && key !== 'y') return
+    e.preventDefault()
+    if (!e.repeat) rewind(key === 'y' || e.shiftKey)
+  }
   const chooseStep = (next: number) => {
     if (unfinished) return
     setStep(next); setExtras(false)
@@ -263,7 +352,9 @@ export function MapEditor({ token, flash, slug, reload }: { token: string; flash
   const continueReady = step === 0 ? !!viewGeo : step === 1 ? !!plan.geo && !polygonInvalid(plan.boundary) : true
   const nextStep = () => { if (!continueReady || unfinished) return; setAvailableStep(v => Math.max(v, Math.min(7, step + 1))); chooseStep(Math.min(7, step + 1)) }
   const canEdit = advanced || !!plan.geo && !polygonInvalid(plan.boundary)
-  return <div className="map-workbench">
+  return <>
+    <MapDraftStatus draft={draft} slug={slug} base={base} sketch={sketchData} conflict={conflict} resume={resume} discard={discard} refresh={refresh} />
+    <div className="map-workbench" onKeyDown={shortcut} inert={locked} aria-disabled={locked}>
     <section className="card map-workbench-header">
       <div className="row" style={{ gap: 12, flexWrap: 'wrap' }}><div className="grow"><h2 className="admin-h">Geländekarte · {FESTIVAL.name}</h2><p className="small muted">Ein Schritt nach dem anderen. Gespeicherte Pläne bleiben jederzeit bearbeitbar.</p></div><span className={`tag ${plan.verified ? 'ok' : ''}`}>{plan.verified ? 'Wege freigegeben' : 'Wege im Entwurf'}</span></div>
       <MapWorkflow step={step} available={availableStep} locked={unfinished} choose={chooseStep} />
@@ -278,16 +369,17 @@ export function MapEditor({ token, flash, slug, reload }: { token: string; flash
       </>}
       {(advanced || step === 1) && <>
       <h3 className="admin-h">Gelände mit vier Punkten festlegen</h3>
-      <div className="map-editor-toolbar"><button className="btn secondary" disabled={!viewGeo || drawing.length > 0} aria-pressed={mode === 'frame'} onClick={() => changeMode('frame')}>{frameDrawing.length ? 'Geländepunkte weiterzeichnen' : 'Gelände neu abgrenzen'}</button>{frameDrawing.length > 0 && <><span className="small">{frameDrawing.length} / 4 Eckpunkte</span><button className="btn primary" disabled={frameDrawing.length !== 4} onClick={applyFrame}>Gelände übernehmen</button><button className="btn ghost sm" onClick={() => setFrameDrawing(v => v.slice(0, -1))}>Letzten Geländepunkt entfernen</button><button className="btn ghost sm" onClick={() => { setFrameDrawing([]); changeMode('pan') }}>Geländepunkte verwerfen</button></>}</div>
+      <div className="map-editor-toolbar"><button className="btn secondary" disabled={!viewGeo || drawing.length > 0} aria-pressed={mode === 'frame'} onClick={() => changeMode('frame')}>{frameDrawing.length ? 'Geländepunkte weiterzeichnen' : 'Gelände neu abgrenzen'}</button>{frameDrawing.length > 0 && <><span className="small">{frameDrawing.length} / 4 Eckpunkte</span><button className="btn primary" disabled={frameDrawing.length !== 4} onClick={applyFrame}>Gelände übernehmen</button><button className="btn ghost sm" onClick={() => editPoint()}>Letzten Geländepunkt entfernen</button><button className="btn ghost sm" onClick={() => { setFrameDrawing([]); changeMode('pan') }}>Geländepunkte verwerfen</button></>}</div>
       <p className="tiny muted">Vier Punkte der Reihe nach um das ganze Gelände setzen. Erst „Gelände übernehmen“ ändert den Plan. Vorhandene geografische Positionen bleiben erhalten; die Wegefreigabe wird zurückgesetzt.</p>
       </>}
     </section>}
     <div className="map-workbench-grid">
       <section className="card map-editor-surface">
+        {(mode === 'frame' || mode === 'area') && <p className="tiny muted">Klicken setzt einen Punkt. Ziehen verschiebt die Karte. Mausrad zoomt. Rückgängig: Strg+Z / ⌘Z · Wiederholen: Strg+Y / ⇧⌘Z.</p>}
         <div className="map-toolstrip" role="toolbar" aria-label="Kartenwerkzeuge" onKeyDown={e => { if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(e.key)) return; const buttons = [...e.currentTarget.querySelectorAll<HTMLButtonElement>('button:not(:disabled)')]; const i = buttons.indexOf(document.activeElement as HTMLButtonElement); const n = e.key === 'Home' ? 0 : e.key === 'End' ? buttons.length - 1 : (i + (e.key === 'ArrowRight' ? 1 : -1) + buttons.length) % buttons.length; e.preventDefault(); buttons[n]?.focus() }}>
           {MAP_TOOLS.map(tool => { const Icon = tool.icon; const disabled = !advanced && 'step' in tool && tool.step > availableStep || (tool.id === 'frame' ? !viewGeo || drawing.length > 0 : !['select', 'pan'].includes(tool.id) && (!canEdit || frameDrawing.length > 0 || drawing.length > 0 && tool.id !== 'area')); return <button key={tool.id} className="map-tool" title={tool.label} aria-label={tool.label} aria-pressed={tool.id === 'stage' ? step === 2 && mode === 'select' : mode === tool.id} disabled={disabled} onClick={() => { if ('step' in tool && !unfinished) { setStep(tool.step); setAvailableStep(v => Math.max(v, tool.step)) }; if (tool.id === 'area') setExtras(true); changeMode(tool.id === 'stage' ? 'select' : tool.id) }}><Icon size={20} aria-hidden="true" /><span>{tool.short}</span></button> })}
         </div>
-        <div className="map-canvas-actions"><button className="btn ghost sm" disabled={!history.past.length || unfinished} onClick={() => undo()} aria-label="Rückgängig"><Undo2 size={16} /></button><button className="btn ghost sm" disabled={!history.future.length || unfinished} onClick={() => undo(true)} aria-label="Wiederholen"><Redo2 size={16} /></button>{(mode === 'way' || mode === 'wall') && <button className="btn secondary sm" onClick={() => { setLastNode(null); setActiveWall(null) }}>Neue Linie beginnen</button>}<button className="btn ghost sm" onClick={() => setPreviewOpen(true)}>3D-Vorschau</button><button className="btn ghost sm" aria-expanded={extras} onClick={() => setExtras(v => !v)}>Weitere Flächen</button></div>
+        <div className="map-canvas-actions"><button className="btn ghost sm" disabled={!canUndo || busy} onClick={() => rewind()} title="Rückgängig (Strg+Z oder ⌘Z)" aria-keyshortcuts="Control+Z Meta+Z" aria-label="Rückgängig"><Undo2 size={16} /></button><button className="btn ghost sm" disabled={!canRedo || busy} onClick={() => rewind(true)} title="Wiederholen (Strg+Y oder ⇧⌘Z)" aria-keyshortcuts="Control+Y Control+Shift+Z Meta+Shift+Z" aria-label="Wiederholen"><Redo2 size={16} /></button>{(mode === 'way' || mode === 'wall') && <button className="btn secondary sm" onClick={() => { setLastNode(null); setActiveWall(null) }}>Neue Linie beginnen</button>}<button className="btn ghost sm" onClick={() => setPreviewOpen(true)}>3D-Vorschau</button><button className="btn ghost sm" aria-expanded={extras} onClick={() => setExtras(v => !v)}>Weitere Flächen</button></div>
         <details className="map-disclosure" open={advanced || undefined}><summary>Kartenunterlage & Ansicht</summary>
         <div className="row" style={{ gap: 8, flexWrap: 'wrap', marginBottom: 10 }}>
           <button className="btn secondary sm" disabled={!viewGeo} onClick={() => { setReference('none'); tiles.enable(!tiles.enabled) }}>{tiles.enabled ? 'Kartenunterlage ausblenden' : 'OpenStreetMap laden'}</button>
@@ -338,10 +430,10 @@ export function MapEditor({ token, flash, slug, reload }: { token: string; flash
     {(advanced || extras || step === 1) && <section className="card map-location-steps">
       <h3 className="admin-h">Weitere Bereiche einzeichnen</h3><p className="small muted">Festivalgelände, Camping und Grünflächen sind zunächst frei begehbar. Auf diesen Flächen braucht es keine einzelnen Wege. Seen und Sperrflächen bleiben gesperrt.</p>
       <div className="map-editor-toolbar">{AREA_PRESETS.map(preset => <button key={preset.name} className="btn secondary sm" disabled={needsFrame || drawing.length > 0 || frameDrawing.length > 0} onClick={() => { setAreaKind(preset.kind); setAreaPreset(preset); changeMode('area') }}>{preset.name} zeichnen</button>)}</div>
-      <p className="tiny muted">Eckpunkte anklicken und zum Schließen auf den ersten Punkt klicken oder Enter drücken. Danach den Namen bearbeiten – oder den vorläufigen Namen behalten und später ändern. Zum Verschieben während des Zeichnens die mittlere Maustaste oder „Karte verschieben“ nutzen; anschließend das Zeichenwerkzeug erneut wählen.</p>
+      <p className="tiny muted">Zum Schließen auf den ersten Punkt klicken oder Enter drücken. Den Namen kannst du auch später ändern.</p>
     </section>}
     {(advanced || extras || mode === 'area' || drawing.length > 0) && <section className="card map-design-tools"><div className="row" style={{ gap: 12, flexWrap: 'wrap' }}><label className="admin-field"><span>Neue Fläche</span><select aria-label="Neue Fläche" className="field" value={areaKind} disabled={needsFrame || drawing.length > 0 || frameDrawing.length > 0} onChange={e => { setAreaKind(e.target.value as MapArea['kind']); setAreaPreset(null) }}>{AREA_KINDS.map(k => <option value={k} key={k}>{AREA_LABEL[k]}</option>)}</select></label><button className="btn secondary sm" disabled={needsFrame || drawing.length > 0 || frameDrawing.length > 0} onClick={() => { const x = viewport.x + viewport.width / 2, y = viewport.y + viewport.height / 2; createArea([{ x: x - 60, y: y - 40 }, { x: x + 60, y: y - 40 }, { x: x + 60, y: y + 40 }, { x: x - 60, y: y + 40 }]) }}>Rechteck setzen</button></div>
-      {(mode === 'area' || drawing.length > 0) && <div className="map-editor-toolbar" style={{ marginTop: 10 }}><span className="small">{drawing.length} Eckpunkte · zum Zeichnen auf die Karte klicken</span><button className="btn primary sm" disabled={drawing.length < 3} onClick={() => createArea(drawing)}>Fläche abschließen</button><button className="btn ghost sm" disabled={!drawing.length} onClick={() => setDrawing(v => v.slice(0, -1))}>Letzten Eckpunkt entfernen</button><button className="btn ghost sm" disabled={!drawing.length} onClick={() => setDrawing([])}>Zeichnung verwerfen</button></div>}
+      {(mode === 'area' || drawing.length > 0) && <div className="map-editor-toolbar" style={{ marginTop: 10 }}><span className="small">{drawing.length} Eckpunkte · zum Zeichnen auf die Karte klicken</span><button className="btn primary sm" disabled={drawing.length < 3} onClick={() => createArea(drawing)}>Fläche abschließen</button><button className="btn ghost sm" disabled={!drawing.length} onClick={() => editPoint()}>Letzten Eckpunkt entfernen</button><button className="btn ghost sm" disabled={!drawing.length} onClick={() => { setDrawing([]); setRemoved([]); setCursor(null) }}>Zeichnung verwerfen</button></div>}
     </section>}
     {(advanced || step === 2) && <details className="map-disclosure" open={advanced || undefined}><summary>Stageformen hinzufügen</summary><StageTemplates disabled={needsFrame || drawing.length > 0 || frameDrawing.length > 0 || design.areas.length >= 60} add={template => { const width = Math.min(120, viewport.width * .6), depth = template.id === 'round' ? width : Math.min(80, viewport.height * .4); createArea(templatePoints(template, { x: viewport.x + viewport.width / 2, y: viewport.y + viewport.height / 2 }, width, depth), template) }} />
     </details>}
@@ -383,8 +475,9 @@ export function MapEditor({ token, flash, slug, reload }: { token: string; flash
       <label className="row small"><input type="checkbox" checked={advanced} onChange={e => setAdvanced(e.target.checked)} /> Alle Einstellungen anzeigen</label>
       {advanced && <button className="btn ghost sm" aria-pressed={mode === 'boundary'} onClick={() => changeMode('boundary')}>Gelände umranden</button>}
       {geoPending && <p role="status" className="small">Die geänderten Koordinaten zuerst mit „Standort übernehmen“ anwenden.</p>}
-      <button className="btn primary" disabled={!dirty || busy || drawing.length > 0 || frameDrawing.length > 0 || design.areas.some(a => !a.name.trim() || polygonInvalid(a.points)) || geoPending || !!coordinateInput || data.pois.some(p => !p.name.trim()) || (plan.verified && !!issues.length)} onClick={save}>{busy ? 'Speichere …' : dirty ? 'Karte speichern' : 'Gespeichert'}</button>
+      <button className="btn primary" disabled={!dirty || busy || conflict || draft.state === 'conflict' || unfinished || design.areas.some(a => !a.name.trim() || polygonInvalid(a.points)) || geoPending || !!coordinateInput || data.pois.some(p => !p.name.trim()) || (plan.verified && !!issues.length)} onClick={save}>{busy ? 'Speichere …' : dirty ? 'Karte speichern' : 'Gespeichert'}</button>
     </section>
     {previewOpen && <DesignPreview plan={plan} pois={points} onClose={() => setPreviewOpen(false)} />}
-  </div>
+    </div>
+  </>
 }

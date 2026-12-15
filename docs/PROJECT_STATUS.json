@@ -1,7 +1,7 @@
 {
   "projectName": "Realm · Winter 2027",
   "reviewedAt": "2026-12-15",
-  "reviewedHandoff": "## Build 12 am iPhone bestätigt und Nachtprogramm geprüft (15.12.2026, Codex)",
+  "reviewedHandoff": "## Kartenpaket zur Veröffentlichung auf Staging freigegeben (15.12.2026, Codex)",
   "releaseDate": "2027-01-22",
   "reviewedGateStates": {
     "A1": false,
@@ -52,13 +52,13 @@
       "owner": "Hannes + Entwicklung"
     },
     {
-      "title": "Geführten PC-Karteneditor erproben",
-      "text": "Staging liefert den Karteneditor aus PR #70 aus. Am PC den Ablauf von Standort und Gelände über Stages, Durchgänge und Wege bis zum Speichern mit freigegebenen Veranstalterdaten erproben.",
+      "title": "Kartenentwürfe im Adminportal erproben",
+      "text": "Nach bestätigter Auslieferung mit einem persönlichen Konto drei Geländepunkte setzen, auf die Sicherungsbestätigung warten und nach dem Neuladen weiterzeichnen. Erst „Karte speichern“ übernimmt die Änderungen in die gemeinsame Karte.",
       "owner": "Hannes + Entwicklung"
     },
     {
-      "title": "Bearbeitung durch mehrere Admins absichern",
-      "text": "Entwurfsschutz und Fehlererhalt sind enthalten. Dauerhaft gespeicherte Entwürfe und Versionskonflikte zwischen mehreren Admins bleiben ein späteres Paket.",
+      "title": "Kartenbearbeitung am PC vereinfachen",
+      "text": "Als Nächstes: Positionierung von Flächen, Bühnen und Ständen und eine besser erkennbare Routenkontrolle. Andere Adminformulare haben noch keinen eigenen Versionsschutz.",
       "owner": "Entwicklung"
     }
   ],
@@ -268,7 +268,7 @@
     {
       "label": "GitHub · Native Erinnerungen PR #67",
       "url": "https://github.com/hhGrotDev95/Realm/pull/67",
-      "description": "Glocke und 15/30 Minuten am iPhone geprüft. PR mit dem Karteneditor abgeglichen; noch nicht übernommen.",
+      "description": "Glocke und 15/30 Minuten am iPhone geprüft. PR #67 ist in main enthalten.",
       "group": "Code"
     },
     {
@@ -285,6 +285,16 @@
     }
   ],
   "recent": [
+    {
+      "date": "2026-12-15",
+      "title": "Private Kartenentwürfe und Schutz vor Überschreiben",
+      "summary": "Das zur Veröffentlichung freigegebene Paket sichert offene Zeichnungen pro persönlichem Konto und Festival. Geänderte Karten und Zwischenstände in anderen Tabs werden erkannt. Für Besucher zählt nur die bewusst gespeicherte Karte."
+    },
+    {
+      "date": "2026-12-15",
+      "title": "Kartenpunkte einzeln korrigieren",
+      "summary": "Lokal getestet: Beim Zeichnen von Gelände und Flächen verschiebt Ziehen die Karte, ein Klick setzt einen Punkt. Rückgängig und Wiederholen funktionieren per Taste und Schaltfläche."
+    },
     {
       "date": "2026-12-15",
       "title": "Build 12: Glocke und Vorlauf nach Neustart bestätigt",
@@ -372,7 +382,7 @@
   },
   "web": {
     "label": "Web-Stand separat nachprüfbar",
-    "summary": "Staging meldete am 15.12. den sauberen Main-Stand 6be954c mit dem PC-Karteneditor aus PR #70. PR #67 ist damit abgeglichen, aber noch nicht in main. Web-Veröffentlichungen aktualisieren keine installierte iPhone-App.",
+    "summary": "PR #67 mit den Erinnerungen ist in main enthalten. Die Veröffentlichung der Kartenentwürfe und des Versionsschutzes ist freigegeben. Den tatsächlich ausgelieferten Stand zeigt /development. Web-Deploys aktualisieren die installierte iPhone-App nicht.",
     "url": "https://realm-staging.heidlhannes95.workers.dev/development"
   },
   "gateOverrides": {
