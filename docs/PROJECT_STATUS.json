@@ -1,7 +1,7 @@
 {
   "projectName": "Realm · Winter 2027",
   "reviewedAt": "2026-12-15",
-  "reviewedHandoff": "## Build 12 am iPhone bestätigt und Nachtprogramm geprüft (15.12.2026, Codex)",
+  "reviewedHandoff": "## PR #67 mit automatischen Erinnerungen übernommen (15.12.2026, Codex)",
   "releaseDate": "2027-01-22",
   "reviewedGateStates": {
     "A1": false,
@@ -261,14 +261,14 @@
     },
     {
       "label": "Native Erinnerungen",
-      "url": "https://github.com/hhGrotDev95/Realm/blob/codex/realm-native-reminders/docs/NATIVE_REMINDERS.md",
+      "url": "https://github.com/hhGrotDev95/Realm/blob/main/docs/NATIVE_REMINDERS.md",
       "description": "Verhalten, technische Grenzen und noch ausstehender Geräteablauf.",
       "group": "Dokumentation"
     },
     {
       "label": "GitHub · Native Erinnerungen PR #67",
       "url": "https://github.com/hhGrotDev95/Realm/pull/67",
-      "description": "Glocke und 15/30 Minuten am iPhone geprüft. PR mit dem Karteneditor abgeglichen; noch nicht übernommen.",
+      "description": "Nach grüner CI in main übernommen. Glocke und 15/30 Minuten am iPhone geprüft; automatische Zustellung noch offen.",
       "group": "Code"
     },
     {
@@ -287,8 +287,8 @@
   "recent": [
     {
       "date": "2026-12-15",
-      "title": "Build 12: Glocke und Vorlauf nach Neustart bestätigt",
-      "summary": "Die 30-Minuten-Auswahl und der Planstatus blieben bei Hannes erhalten. Der Erinnerungszweig enthält jetzt den PC-Karteneditor aus PR #70. Ein Browsertest prüft Änderungen in der Prager Festivalnacht."
+      "title": "Erinnerungen für Mein Plan in main übernommen",
+      "summary": "PR #67 enthält die Glocke und die Auswahl mit 15 oder 30 Minuten Vorlauf. Build 12 behält die Auswahl und den Planstatus nach dem Neustart. Die Verlegung über Mitternacht und die Absage wurden im Browser mit simulierter iPhone-Schnittstelle geprüft."
     },
     {
       "date": "2026-12-03",
@@ -372,7 +372,7 @@
   },
   "web": {
     "label": "Web-Stand separat nachprüfbar",
-    "summary": "Staging meldete am 15.12. den sauberen Main-Stand 6be954c mit dem PC-Karteneditor aus PR #70. PR #67 ist damit abgeglichen, aber noch nicht in main. Web-Veröffentlichungen aktualisieren keine installierte iPhone-App.",
+    "summary": "Seit 937a04c1 enthält main den PC-Karteneditor und die Erinnerungen für Mein Plan. Die verlinkte Versionsseite zeigt den tatsächlich ausgelieferten Web-Stand. Im Web muss die App für Erinnerungen geöffnet bleiben. iPhone-Updates laufen separat über TestFlight.",
     "url": "https://realm-staging.heidlhannes95.workers.dev/development"
   },
   "gateOverrides": {
