@@ -1762,6 +1762,20 @@ Build-10-Zustellbelege bleiben Build 10 zugeordnet. Auf Build 11 bleiben geplant
 - [PR #73](https://github.com/hhGrotDev95/Realm/pull/73) ist als `ec389251`
   in `main` enthalten. Die Platzierungswerkzeuge und der Versionsabgleich
   werden gemeinsam geprüft. Die produktive Geländefreigabe bleibt offen.
+- Beim ersten WebKit-Lauf für `ec389251` lief die Abmeldebestätigung ins
+  Zeitlimit, beim Branch (e277a591) die Geländeübernahme. Beide Fälle
+  bestanden lokal auch vor der Anpassung. Der Test in
+  `tests/reminder-browser.mjs` wartet jetzt vor dem Abmelden auf das sichtbare
+  Profilfenster. `tests/admin-editing-browser.mjs` klickt relativ zur Karte
+  und prüft nach jedem Setzen, Rückgängig und Wiederholen die Punktzahl.
+  Beide Testsuiten bestanden danach in Chromium und WebKit. Keine
+  abgeschwächten Prüfungen. Die GitHub-Prüfungen des neuen Stands folgen.
+- Das Kartenpaket ändert auch die gebündelte Web-App. Für Build 14 aus
+  `ec389251` wurden Archiv, lokale Distribution, 53 Dateien, Signaturen,
+  App-Links, Kartenlogik und native Erinnerungen geprüft. Die lokale
+  Simulation mit diesem Paket ergab dieselben Zeiten und Löschungen wie
+  Build 13. Erst nach grüner CI und verifiziertem Staging intern hochladen.
+  PR #74 selbst ändert keine App-Dateien.
 - Nächster Gerätenachweis ist das Update auf Build 13 mit Profil und
   Favoriten sowie der Empfang der automatischen Erinnerungen bei unveränderter
   Uhr. Keine externe Beta oder Store-Einreichung. Weiterhin 3/17.
