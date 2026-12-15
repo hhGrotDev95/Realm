@@ -1,7 +1,7 @@
 {
   "projectName": "Realm · Winter 2027",
   "reviewedAt": "2026-12-15",
-  "reviewedHandoff": "## Interner Build 13 und Versionsprüfung auf Staging (15.12.2026, Codex)",
+  "reviewedHandoff": "## Versionsprüfung auf Staging, Kartenwerkzeuge und Build 13 (15.12.2026, Codex)",
   "releaseDate": "2027-01-22",
   "reviewedGateStates": {
     "A1": false,
@@ -53,12 +53,12 @@
     },
     {
       "title": "Kartenentwürfe im Adminportal erproben",
-      "text": "Mit einem persönlichen Konto drei Geländepunkte setzen, auf die Sicherungsbestätigung warten und nach dem Neuladen weiterzeichnen. Erst „Karte speichern“ übernimmt die Änderungen in die gemeinsame Karte.",
+      "text": "Mit einem persönlichen Konto drei Geländepunkte setzen, auf „Privater Zwischenstand gesichert“ warten und nach dem Neuladen „Weiterzeichnen“ wählen. Erst „Karte speichern“ übernimmt die Änderungen in die gemeinsame Karte.",
       "owner": "Hannes + Entwicklung"
     },
     {
-      "title": "Kartenbearbeitung am PC vereinfachen",
-      "text": "Als Nächstes: Positionierung von Flächen, Bühnen und Ständen und eine besser erkennbare Routenkontrolle. Andere Adminformulare haben noch keinen eigenen Versionsschutz.",
+      "title": "Platzierung und Routentests im Adminportal prüfen",
+      "text": "Nach dem Versionsabgleich Stände an einer Bühne ausrichten und eine Teststrecke durch eine eingezeichnete Sperre unterbrechen. Die rote Markierung sollte direkt am Hindernis liegen.",
       "owner": "Entwicklung"
     }
   ],
@@ -282,6 +282,12 @@
       "url": "https://github.com/hhGrotDev95/Realm/pull/70",
       "description": "Geprüftes, zur Veröffentlichung freigegebenes PC-Kartenpaket mit abschließenden CI- und Auslieferungsbelegen.",
       "group": "Code"
+    },
+    {
+      "label": "Persönliche Kartenentwürfe auf Staging",
+      "url": "https://github.com/hhGrotDev95/Realm/pull/72",
+      "description": "Zwischenstände und Versionsschutz. Nach der Auslieferung wurde die korrekte Version dda45965 separat bestätigt.",
+      "group": "Code"
     }
   ],
   "recent": [
@@ -292,8 +298,13 @@
     },
     {
       "date": "2026-12-15",
+      "title": "Platzierung und Wegvorschau zur Veröffentlichung freigegeben",
+      "summary": "Der PC-Editor erhält Hilfslinien, eine Streckenvorschau, korrigierte Stage-Vorlagen und einen Routentest direkt auf der Karte. Neun Kartentestgruppen und alle 22 lokalen Adminfälle sind bestanden. Den aktuellen Online-Stand zeigt die Versionsseite."
+    },
+    {
+      "date": "2026-12-15",
       "title": "Private Kartenentwürfe und Schutz vor Überschreiben",
-      "summary": "Das zur Veröffentlichung freigegebene Paket sichert offene Zeichnungen pro persönlichem Konto und Festival. Geänderte Karten und Zwischenstände in anderen Tabs werden erkannt. Für Besucher zählt nur die bewusst gespeicherte Karte."
+      "summary": "PR #72 ist auf Staging verifiziert. Der erste Versionsabruf sah noch den Vorgänger. Bei der Nachprüfung waren die Version und alle vier veröffentlichten Festivaldokumente korrekt. Die gespeicherten Skizzen bleiben pro Konto und Festival getrennt."
     },
     {
       "date": "2026-12-15",
@@ -387,7 +398,7 @@
   },
   "web": {
     "label": "Web-Stand separat nachprüfbar",
-    "summary": "Die privaten Kartenentwürfe aus PR #72 wurden mit dda45965 auf Staging geprüft. Die verlinkte Versionsseite zeigt den jeweils ausgelieferten Stand. Erinnerungen im Web erfordern eine geöffnete App. iPhone-Updates werden separat über TestFlight verteilt.",
+    "summary": "Private Kartenentwürfe und Versionsschutz sind seit dda45965 auf Staging bestätigt. Die Platzierungswerkzeuge wurden mit PR #73 in main übernommen. Die Versionsseite zeigt den ausgelieferten Stand. Erinnerungen im Web erfordern eine geöffnete App. iPhone-Updates laufen separat über TestFlight.",
     "url": "https://realm-staging.heidlhannes95.workers.dev/development"
   },
   "gateOverrides": {

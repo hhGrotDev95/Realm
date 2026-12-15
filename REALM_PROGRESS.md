@@ -1704,7 +1704,39 @@ Build-10-Zustellbelege bleiben Build 10 zugeordnet. Auf Build 11 bleiben geplant
   prüfen. Dieser Eintrag dokumentiert die Freigabe, nicht den Abschluss der
   Pipeline. Kein neuer iPhone-Build, Freigabestand weiterhin 3/17.
 
-## Interner Build 13 und Versionsprüfung auf Staging (15.12.2026, Codex)
+## Kartenentwürfe auf Staging und Freigabe der Platzierungswerkzeuge (15.12.2026, Codex)
+
+- [PR #72](https://github.com/hhGrotDev95/Realm/pull/72) wurde als
+  `dda45965` in `main` übernommen. Alle fünf [PR-Prüfungen](https://github.com/hhGrotDev95/Realm/actions/runs/49555305347),
+  die [main-CI](https://github.com/hhGrotDev95/Realm/actions/runs/49557758904)
+  und beide Portalprüfungen sind bestanden. Der [Staging-Lauf](https://github.com/hhGrotDev95/Realm/actions/runs/49560357857)
+  hat Migration 0023 angewendet und die Version ausgeliefert. Direkt danach
+  meldete der automatische Versionsabgleich noch den Vorgänger `7138da0`.
+  Der erste Versuch schlug fehl. Der zweite Durchlauf war erfolgreich.
+- Nachgeholt und bestanden mit sauberer Buildinfo `dda45965`: Staging-Check,
+  App-Link-Prüfung, zwölf Origin-Tests, Anmeldungspflicht der privaten Entwürfe
+  und Kartenversion. Die vier öffentlichen Festivaldokumente blieben laut
+  SHA-256 unverändert. Drei Wiederaufnahme-/Konfliktfälle und der geführte
+  Kartenablauf liefen nach einem ersten Lade-Timeout in Chrome erfolgreich mit
+  den ausgelieferten Dateien und isolierten API-Antworten. Keine Live-Schreibprobe.
+- Der Auftrag umfasst jetzt auch die Veröffentlichung von `codex/realm-map-placement`
+  auf Staging. Die getrennte Arbeitskopie `realm-admin` baut auf dem geprüften
+  Merge auf. `MapEditor`, `mapPlacement`, `StageTemplates` und die Styles ergänzen
+  Platzierung per Klick, Zentrieren, Hilfslinien mit Alt-Ausnahme und ein
+  zweispaltiges Vorlagenraster in der Seitenleiste. Die Karte bleibt beim Ziehen
+  auch ohne automatische Scrollkorrektur unter dem Zeiger.
+- `mapNetwork`, `LinePreview` und `RouteOverlay` zeigen die nächste Strecke mit
+  Länge, blockierte Verbindungen und den Testweg zwischen A und B. Die erste
+  Unterbrechung kann gezielt angesteuert werden. Die Besucher-Routenlogik,
+  API, Datenbank, native Quellen und TestFlight bleiben in diesem Paket unverändert.
+- Lokal bestanden: Build, neun Gruppen in `tests/map-plan.test.mts`, 22 Fälle
+  in `tests/admin-editing-browser.mjs` mit Chrome und isolierten Daten sowie
+  Diff-Prüfung. Bedienhinweise in `docs/MAP_PLANNING.md` und `docs/ADMIN_EDITING.md`.
+  Nächster Schritt ist der Abgleich der CI und der ausgelieferten Version dieser
+  Werkzeuge. Die Freigabe echter Wege erfordert weiterhin eine Vor-Ort-Prüfung
+  oder einen bestätigten Aufbauplan. Keine neue Geräteabnahme, 3/17 Gates.
+
+## Versionsprüfung auf Staging, Kartenwerkzeuge und Build 13 (15.12.2026, Codex)
 
 - [PR #72](https://github.com/hhGrotDev95/Realm/pull/72) wurde als `dda45965`
   zusammengeführt. [Fünf CI-Prüfungen](https://github.com/hhGrotDev95/Realm/actions/runs/49557758904)
@@ -1726,7 +1758,10 @@ Build-10-Zustellbelege bleiben Build 10 zugeordnet. Auf Build 11 bleiben geplant
   15 Tests und der öffentliche Lesecheck für `dda45965` bestanden lokal.
   Ablauf und Grenzen stehen in `docs/STAGING.md`, der Gerätestand in
   `docs/WINTER_RELEASE_PLAN.md` und `docs/PROJECT_STATUS.json`.
-  Die neue Prüfung selbst muss noch über PR, CI und Staging ausgeliefert werden.
+  Die neue Prüfung wird mit [PR #74](https://github.com/hhGrotDev95/Realm/pull/74) ausgeliefert.
+- [PR #73](https://github.com/hhGrotDev95/Realm/pull/73) ist als `ec389251`
+  in `main` enthalten. Die Platzierungswerkzeuge und der Versionsabgleich
+  werden gemeinsam geprüft. Die produktive Geländefreigabe bleibt offen.
 - Nächster Gerätenachweis ist das Update auf Build 13 mit Profil und
   Favoriten sowie der Empfang der automatischen Erinnerungen bei unveränderter
   Uhr. Keine externe Beta oder Store-Einreichung. Weiterhin 3/17.
