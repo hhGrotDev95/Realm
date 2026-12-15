@@ -1631,3 +1631,23 @@ Build-10-Zustellbelege bleiben Build 10 zugeordnet. Auf Build 11 bleiben geplant
   jeweils am neuen PR-Stand prüfen. Nächster Gerätenachweis: echte automatische
   Zustellung und Entfernen eines Favoriten, anschließend Verlegung/Absage mit
   getrennten Testdaten und automatischer Uhr.
+
+## PR #67 mit automatischen Erinnerungen übernommen (15.12.2026, Codex)
+
+- PR #67 ist als `937a04c1` in `main` integriert. Der Git-Baum stimmt mit dem
+  geprüften PR-Stand `38a692e8` überein. Alle fünf Jobs der [PR-CI](https://github.com/hhGrotDev95/Realm/actions/runs/49548382706)
+  und [Branch-CI](https://github.com/hhGrotDev95/Realm/actions/runs/49548369307)
+  sowie die [Portalprüfung](https://github.com/hhGrotDev95/Realm/actions/runs/49548382642)
+  sind bestanden. Keine offenen Review-Threads beim Merge.
+- Der Nachtrag auf `codex/realm-reminders-release-status` aktualisiert nur
+  diese Übergabe, den Winterplan und die Projektübersicht. Owner-Build,
+  15/15 Owner-Tests, Diff-Prüfung und unabhängige Durchsicht ohne Befund.
+  Für die Auslieferung
+  sind die [main-CI](https://github.com/hhGrotDev95/Realm/actions/runs/49551885999),
+  die nachgelagerte Staging-Prüfung mit exaktem Commit und der
+  [öffentliche Web-Stand](https://realm-staging.heidlhannes95.workers.dev/development)
+  maßgeblich. Das Portal hat einen [eigenen Lauf](https://github.com/hhGrotDev95/Realm/actions/runs/49551886119).
+- Kein neuer iPhone-Build. Build 12 bestätigt die Auswahl und den Planstatus
+  nach Neustart. Nächster Schritt: tatsächliche automatische Zustellung nach
+  Favoritenwechsel, Verlegung und Absage mit getrennten Testdaten prüfen.
+  Zielgeräteprüfung und externe Beta bleiben offen, weiterhin 3/17.
