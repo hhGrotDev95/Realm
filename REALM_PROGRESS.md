@@ -1703,3 +1703,30 @@ Build-10-Zustellbelege bleiben Build 10 zugeordnet. Auf Build 11 bleiben geplant
   dem Worker-Update an. Danach Buildinfo, Besucherantworten und Kartenablauf
   prüfen. Dieser Eintrag dokumentiert die Freigabe, nicht den Abschluss der
   Pipeline. Kein neuer iPhone-Build, Freigabestand weiterhin 3/17.
+
+## Interner Build 13 und Versionsprüfung auf Staging (15.12.2026, Codex)
+
+- [PR #72](https://github.com/hhGrotDev95/Realm/pull/72) wurde als `dda45965`
+  zusammengeführt. [Fünf CI-Prüfungen](https://github.com/hhGrotDev95/Realm/actions/runs/49557758904)
+  bestanden. Die erste Versionsabfrage im [Staging-Lauf](https://github.com/hhGrotDev95/Realm/actions/runs/49560357857)
+  sah noch den Vorgänger. Die direkte Nachprüfung und der zweite Lauf
+  bestätigten den erwarteten Commit, App, API und Apple-Domainzuordnung.
+- Apple nahm Realm 1.0 (13) aus diesem Stand für internes TestFlight an.
+  Signaturen, Profile und die 53 gebündelten Webdateien wurden geprüft.
+  Die Verarbeitung begann. Die letzte bestätigte Installation ist Build 12.
+- Mit den exportierten App-Dateien, lokaler Testdatenbank und simulierter
+  iOS-Schnittstelle zeigten Chromium und WebKit vier geplante Erinnerungen,
+  nach Entfernen eines Favoriten drei und nach der Verlegung und Absage zwei.
+  Beide Zeiten blieben beim Neuladen ohne API erhalten. Nach dem Ausschalten
+  war die Liste leer. Der lokale Testplan wurde entfernt und lieferte HTTP 404.
+- Auf `codex/realm-staging-version-check` prüft `scripts/check-staging.mjs`
+  bei gültigen, abweichenden Versionsdaten den erwarteten Commit bis zu
+  fünfmal. Die neuen Tests in `tests/staging-version.test.mjs` decken
+  verzögerte und dauerhaft falsche Daten sowie sofortige Abbrüche ab.
+  15 Tests und der öffentliche Lesecheck für `dda45965` bestanden lokal.
+  Ablauf und Grenzen stehen in `docs/STAGING.md`, der Gerätestand in
+  `docs/WINTER_RELEASE_PLAN.md` und `docs/PROJECT_STATUS.json`.
+  Die neue Prüfung selbst muss noch über PR, CI und Staging ausgeliefert werden.
+- Nächster Gerätenachweis ist das Update auf Build 13 mit Profil und
+  Favoriten sowie der Empfang der automatischen Erinnerungen bei unveränderter
+  Uhr. Keine externe Beta oder Store-Einreichung. Weiterhin 3/17.

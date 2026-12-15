@@ -53,7 +53,9 @@ npm run check:staging -- https://realm-staging.heidlhannes95.workers.dev
 npm run check:app-links -- https://realm-staging.heidlhannes95.workers.dev WWD3BX28GT.app.realm.festival
 ```
 
-`build:staging` erzeugt zusätzlich die Statusseite. Sie zeigt ausdrücklich an, wenn der Build aus einem veränderten Arbeitsverzeichnis stammt. Der Staging-Check liest nur Daten: App-Shell, Service Worker, Manifest/Asset, Festival-Dokument und API-404. Er ersetzt weder Browser-/Mehrbenutzertests noch einen Lasttest.
+`build:staging` erzeugt zusätzlich die Statusseite. Sie zeigt an, ob es zum Build-Zeitpunkt lokale Änderungen gab. Der Staging-Check liest die Versionsangaben, App-Shell, Service Worker, Manifest und Asset, Festival-Dokument und API-404. Browser-, Mehrbenutzer- und Lasttests laufen separat.
+
+Beim automatischen Deployment erwartet `check:staging` den vollständigen Git-Commit als zweites Argument. Direkt nach der Veröffentlichung können `/build-info.json` und `/development` noch unterschiedliche Stände liefern. Zeigen gültige Antworten einen abweichenden Commit, werden nur die beiden Versionsangaben nach 2, 4, 8 und 16 Sekunden erneut abgerufen. Spätestens nach fünf Versuchen müssen beide den erwarteten Stand zeigen. Der Check wiederholt weder Migrationen noch das Deployment. Fehlerhafte Antworten, eine falsche Umgebung oder ein als verändert markierter Build bei vorgegebenem Commit führen direkt zum Abbruch. Ohne vorgegebenen Commit bleibt es bei einem Versuch. Die isolierten Tests laufen mit `node --test tests/staging-version.test.mjs`.
 
 Die Konsole verwendet ein persönliches Konto mit Zwei-Faktor-Anmeldung. Das erste Plattform-Konto ist seit 30.10.2026 eingerichtet und TOTP aktiviert. Die Einladung wurde über einen nur vorübergehend gesetzten `ADMIN_TOKEN` erzeugt; der Bootstrap-Schlüssel wurde danach entfernt. Persönliche Sitzungen funktionieren unabhängig davon. Passwörter und MFA-Geheimnisse gehören nicht in diese Dokumentation.
 

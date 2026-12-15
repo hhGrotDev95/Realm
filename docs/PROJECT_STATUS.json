@@ -1,7 +1,7 @@
 {
   "projectName": "Realm · Winter 2027",
   "reviewedAt": "2026-12-15",
-  "reviewedHandoff": "## Kartenpaket zur Veröffentlichung auf Staging freigegeben (15.12.2026, Codex)",
+  "reviewedHandoff": "## Interner Build 13 und Versionsprüfung auf Staging (15.12.2026, Codex)",
   "releaseDate": "2027-01-22",
   "reviewedGateStates": {
     "A1": false,
@@ -43,7 +43,7 @@
   "nextActions": [
     {
       "title": "Automatische Erinnerungen am iPhone prüfen",
-      "text": "In einem getrennten Testplan mit automatischer Uhr den tatsächlichen Empfang nach einem Favoritenwechsel prüfen. Danach Verlegung, Absage und Widerruf der Mitteilungsberechtigung kontrollieren.",
+      "text": "Build 13 als Update installieren und Profil und Favoriten prüfen. Danach mit automatischer Uhr vier Test-Acts favorisieren, einen entfernen und Verlegung, Absage und tatsächliche 30-Minuten-Zustellung prüfen.",
       "owner": "Hannes + Entwicklung"
     },
     {
@@ -53,7 +53,7 @@
     },
     {
       "title": "Kartenentwürfe im Adminportal erproben",
-      "text": "Nach bestätigter Auslieferung mit einem persönlichen Konto drei Geländepunkte setzen, auf die Sicherungsbestätigung warten und nach dem Neuladen weiterzeichnen. Erst „Karte speichern“ übernimmt die Änderungen in die gemeinsame Karte.",
+      "text": "Mit einem persönlichen Konto drei Geländepunkte setzen, auf die Sicherungsbestätigung warten und nach dem Neuladen weiterzeichnen. Erst „Karte speichern“ übernimmt die Änderungen in die gemeinsame Karte.",
       "owner": "Hannes + Entwicklung"
     },
     {
@@ -287,6 +287,11 @@
   "recent": [
     {
       "date": "2026-12-15",
+      "title": "Build 13 bei Apple eingegangen",
+      "summary": "Apple hat Realm 1.0 (13) für internes TestFlight angenommen. Die Wegführung über freigegebene Flächen ist enthalten. Ein simulierter Test mit den gebündelten Dateien prüfte das Umplanen und Ausschalten. Die Zustellung am iPhone steht aus."
+    },
+    {
+      "date": "2026-12-15",
       "title": "Private Kartenentwürfe und Schutz vor Überschreiben",
       "summary": "Das zur Veröffentlichung freigegebene Paket sichert offene Zeichnungen pro persönlichem Konto und Festival. Geänderte Karten und Zwischenstände in anderen Tabs werden erkannt. Für Besucher zählt nur die bewusst gespeicherte Karte."
     },
@@ -377,12 +382,12 @@
     }
   ],
   "device": {
-    "label": "Build 12 · Glocke und Neustart bestätigt",
-    "summary": "Hannes bestätigt das TestFlight-Update mit erhaltenem Profil und Favoriten. Über die Glocke unter „Mein Plan“ ließ sich der Vorlauf von 15 auf 30 Minuten ändern. Nach vollständigem Neustart waren 30 Minuten und „Auf dem iPhone geplant“ für einen Favoriten mit ausreichend Vorlauf weiterhin sichtbar. Der tatsächliche Empfang dieser automatischen Mitteilung ist noch offen."
+    "label": "Build 13 · intern hochgeladen",
+    "summary": "Apple hat die Verarbeitung von Build 13 gestartet. Die letzte bestätigte Installation ist Build 12. Profil, Favoriten, die Glocke und 30 Minuten Vorlauf blieben dort nach dem Neustart erhalten. Offen sind die Installation von Build 13 und der tatsächliche Empfang automatischer Erinnerungen."
   },
   "web": {
     "label": "Web-Stand separat nachprüfbar",
-    "summary": "Seit 937a04c1 enthält main den PC-Karteneditor und die Erinnerungen für Mein Plan. Das Update für private Kartenentwürfe ist zur Veröffentlichung freigegeben. Die verlinkte Versionsseite zeigt den tatsächlich ausgelieferten Web-Stand. Im Web muss die App für Erinnerungen geöffnet bleiben. iPhone-Updates laufen separat über TestFlight.",
+    "summary": "Die privaten Kartenentwürfe aus PR #72 wurden mit dda45965 auf Staging geprüft. Die verlinkte Versionsseite zeigt den jeweils ausgelieferten Stand. Erinnerungen im Web erfordern eine geöffnete App. iPhone-Updates werden separat über TestFlight verteilt.",
     "url": "https://realm-staging.heidlhannes95.workers.dev/development"
   },
   "gateOverrides": {
@@ -409,7 +414,7 @@
     "B5": {
       "state": "blocked",
       "owner": "Hannes + Entwicklung",
-      "note": "Interne Verteilung bis Build 12 über TestFlight und Installation bestätigt. Vollständige Zielgeräte-/Web-Abnahme und Unterlagen für externe Beta fehlen; November-Ziele verstrichen."
+      "note": "Interner Upload von Build 13 bestätigt. Auf dem iPhone ist die Installation bis Build 12 belegt. Vollständige Zielgeräte- und Web-Abnahme sowie Unterlagen für die externe Beta fehlen."
     },
     "C0": {
       "state": "blocked",
